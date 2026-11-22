@@ -11,24 +11,35 @@ const LOOP_SRC = '/videos/hero-loop.mp4'
 const LOOP_POSTER = '/videos/hero-loop-poster.webp'
 
 /**
- * Les deux jeux d'images de la séquence, et ce qui les distingue.
+ * Les deux jeux d'images de la séquence, et ce qui les sépare.
  *
- * `complet` : 240 images de 1600 px, 10,8 Mo. Le parcours tel qu'il a été
- * tourné, une image par pas de défilement.
+ * `complet` : 240 images de 1600 px en paysage, 10,8 Mo. Le parcours tel
+ * qu'il a été tourné.
  *
- * `mobile` : une image sur trois, 81 au total, en 750 px — 2,0 Mo. Trois fois
- * moins d'images ne veut pas dire un défilement trois fois plus saccadé :
- * `dessine()` interpole entre deux images consécutives, et le pas réel reste
- * continu (voir plus bas). C'est ce qui permet de descendre à ce poids sans
- * que le mouvement s'en ressente.
+ * `mobile` : 121 images RECADRÉES EN PORTRAIT, 498 × 1080, 5,2 Mo.
  *
- * La première image du jeu mobile tient lieu de poster sur téléphone : elle
- * est chargée tout de suite, et la séquence démarre donc exactement sur
- * l'image déjà affichée, sans rupture.
+ * LE RECADRAGE EST TOUT L'INTÉRÊT DE CE JEU. Un téléphone tenu droit présente
+ * un canvas de 750 × 1624 px. Une image paysage de 750 px de large y était
+ * agrandie 3,85 fois pour couvrir la hauteur, et seuls 195 px de sa largeur —
+ * 26 % — restaient visibles : une bande centrale floue où la scène n'était
+ * plus reconnaissable. Les images sont donc recoupées au format du téléphone,
+ * 9:19,5, en gardant toute la hauteur d'origine. Le facteur d'agrandissement
+ * tombe à 1,5, et la scène entière reste dans le cadre.
+ *
+ * Le recadrage est CENTRÉ, parce que le travelling l'est : la caméra avance
+ * sur l'axe porte d'entrée → couloir → escalier → chambre → baie vitrée, et ce
+ * qu'il faut voir est au milieu du premier plan au dernier.
+ *
+ * Les images viennent de la vidéo source relue sans perte, et non des WebP
+ * déjà compressés : une génération de compression en moins avant un
+ * agrandissement.
+ *
+ * La première image du jeu mobile tient lieu d'image fixe : la séquence
+ * démarre donc exactement sur ce qui est déjà affiché.
  */
 const SEQUENCES = {
   complet: { nombre: 240, dossier: 'hero-walkthrough' },
-  mobile: { nombre: 81, dossier: 'hero-mobile' },
+  mobile: { nombre: 121, dossier: 'hero-mobile' },
 }
 
 const cheminFrame = (dossier, n) =>
@@ -138,6 +149,15 @@ export function Hero() {
 
   // --- Rendu canvas (séquence d'images, pas de scrubbing vidéo) ---
 
+  /**
+   * Remplit le canvas avec l'image, centrée, sans la déformer — l'équivalent
+   * d'un `object-fit: cover`.
+   *
+   * `imageSmoothingQuality` à `'high'` : le jeu mobile reste agrandi d'un
+   * facteur 1,5, et c'est le seul réglage qui distingue un rééchantillonnage
+   * correct d'un escalier de pixels sur les arêtes de l'escalier et des
+   * menuiseries.
+   */
   const drawCover = (canvas, img) => {
     const ctx = canvas.getContext('2d')
     if (!ctx) return
@@ -146,6 +166,10 @@ export function Hero() {
     const iw = img.naturalWidth
     const ih = img.naturalHeight
     if (!iw || !ih) return
+
+    ctx.imageSmoothingEnabled = true
+    ctx.imageSmoothingQuality = 'high'
+
     const scale = Math.max(cw / iw, ch / ih)
     const dw = iw * scale
     const dh = ih * scale
@@ -166,49 +190,30 @@ export function Hero() {
   }
 
   /**
-   * Dessine la position courante, en fondu entre les deux images qui
-   * l'encadrent.
+   * Dessine l'image la plus proche de la position courante. Une seule, jamais
+   * deux superposées.
    *
-   * POURQUOI INTERPOLER
+   * POURQUOI LE FONDU A DISPARU
    *
-   * Le jeu mobile ne retient qu'une image sur trois. Sans fondu, le décor
-   * sauterait d'une image à l'autre tous les trois pas de défilement, et le
-   * mouvement se verrait hacher — c'est exactement ce que l'allègement ne doit
-   * pas coûter. En superposant l'image suivante avec une opacité égale à la
-   * partie fractionnaire du rang, le passage redevient continu : l'œil suit un
-   * mouvement, pas une succession de photos.
+   * La version précédente superposait l'image suivante avec une opacité égale
+   * à la partie fractionnaire du rang, pour lisser un jeu de 81 images. Sur un
+   * travelling avant, deux images consécutives ne se ressemblent pas : elles
+   * montrent le même décor à deux distances. Les superposer ne lissait rien,
+   * cela dédoublait les arêtes — un fantôme sur chaque marche et chaque
+   * montant de porte, d'autant plus visible que l'image était déjà agrandie.
    *
-   * Le fondu ne s'applique que si les DEUX images sont chargées. Pendant le
-   * chargement progressif, on retombe sur la plus proche disponible, dessinée
-   * pleine — mieux vaut une image nette au bon endroit qu'un fondu avec une
-   * image qui n'est pas encore là.
+   * La fluidité est désormais obtenue en amont, sur la position elle-même
+   * (voir `avance`), et non sur ce qui est peint.
    */
   const dessine = () => {
     const canvas = canvasRef.current
     if (!canvas || nombreFrames === 0) return
 
     const position = Math.min(Math.max(currentFrameRef.current, 0), nombreFrames - 1)
-    const bas = Math.floor(position)
-    const haut = Math.min(bas + 1, nombreFrames - 1)
-    const fraction = position - bas
-
-    const chargees = loadedRef.current
-    const images = imagesRef.current
-
-    if (fraction > 0.01 && chargees[bas] && chargees[haut] && bas !== haut) {
-      const ctx = canvas.getContext('2d')
-      if (!ctx) return
-      ctx.globalAlpha = 1
-      drawCover(canvas, images[bas])
-      ctx.globalAlpha = fraction
-      drawCover(canvas, images[haut])
-      ctx.globalAlpha = 1
-      return
-    }
-
     const rang = plusProcheChargee(Math.round(position))
     if (rang < 0) return
-    const img = images[rang]
+
+    const img = imagesRef.current[rang]
     if (img) drawCover(canvas, img)
   }
 
@@ -291,14 +296,50 @@ export function Hero() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deroule, anime, decor])
 
-  // Position dans la séquence = avancement du défilement. Elle reste
-  // FRACTIONNAIRE : c'est elle qui permet le fondu entre deux images.
+  /**
+   * Rapproche la position affichée de la position visée, par petits pas.
+   *
+   * C'EST ICI QUE SE JOUE LA FLUIDITÉ, et non plus dans le dessin. Le
+   * défilement d'un téléphone arrive par à-coups — quelques dizaines de pixels
+   * d'un coup — et suivre cette valeur telle quelle ferait sauter la séquence
+   * d'une image à l'autre. En avançant d'une fraction de l'écart à chaque
+   * rafraîchissement, la position traverse les images intermédiaires au lieu
+   * de les enjamber : le mouvement se lit comme un travelling, une image à la
+   * fois, sans qu'aucune ne soit mélangée à une autre.
+   *
+   * La boucle s'arrête d'elle-même une fois l'écart négligeable, pour ne pas
+   * faire tourner une image par trame sur une page immobile.
+   */
+  const SUIVI = 0.22
+  const cibleRef = useRef(0)
+  const boucleRef = useRef(0)
+
+  const avance = () => {
+    const ecart = cibleRef.current - currentFrameRef.current
+
+    if (Math.abs(ecart) < 0.01) {
+      currentFrameRef.current = cibleRef.current
+      dessine()
+      boucleRef.current = 0
+      return
+    }
+
+    currentFrameRef.current += ecart * SUIVI
+    dessine()
+    boucleRef.current = requestAnimationFrame(avance)
+  }
+
+  // Arrêt de la boucle au démontage : sans cela elle survit à la navigation.
+  useEffect(() => () => cancelAnimationFrame(boucleRef.current), [])
+
   useMotionValueEvent(scrollYProgress, 'change', (p) => {
     const borne = Math.min(Math.max(p / SCRUB_END, 0), 1)
+
     if (anime && nombreFrames > 0) {
-      currentFrameRef.current = borne * (nombreFrames - 1)
-      dessine()
+      cibleRef.current = borne * (nombreFrames - 1)
+      if (!boucleRef.current) boucleRef.current = requestAnimationFrame(avance)
     }
+
     const actif = p > RECHERCHE_ACTIVE
     setSearchActive((prev) => (prev === actif ? prev : actif))
   })
@@ -357,8 +398,8 @@ export function Hero() {
              dépendre du défilement. */
           <img
             src={POSTER_MOBILE}
-            width={750}
-            height={422}
+            width={498}
+            height={1080}
             alt=""
             aria-hidden="true"
             decoding="async"
