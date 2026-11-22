@@ -4,20 +4,56 @@ import { EASE } from '../../lib/motion'
 import { ChevronDown } from 'lucide-react'
 import { SearchBar } from './SearchBar'
 import { EstimationCta } from './EstimationCta'
-import { useVideoAllegee } from '../../lib/useVideoAllegee'
+import { useDecorHero } from '../../lib/useDecorHero'
 
 const LOOP_SRC = '/videos/hero-loop.mp4'
-// Première image de la boucle. Sert de poster à la vidéo — ce que le visiteur
-// voit avant qu'elle n'ait assez de données pour démarrer — et d'image de
-// remplacement entière là où la vidéo ne se charge pas (voir `useVideoAllegee`).
+// Première image de la boucle vidéo — son poster, sur grand écran seulement.
 const LOOP_POSTER = '/videos/hero-loop-poster.webp'
-const FRAME_COUNT = 240
-// WebP, 1600 de large : la séquence pesait 35,2 Mo en JPEG 1920, elle en
-// pèse 10,8. Les 240 images sont toutes conservées — réduire leur nombre
-// aurait doublé le pas du défilement, et c'est la seule chose qui se serait
-// vue. La définition, elle, ne se voit pas : le canvas redessine à la taille
-// de la fenêtre, derrière un voile Ink et deux dégradés.
-const framePath = (n) => `/frames/hero-walkthrough/frame-${String(n).padStart(3, '0')}.webp`
+
+/**
+ * Les deux jeux d'images de la séquence, et ce qui les distingue.
+ *
+ * `complet` : 240 images de 1600 px, 10,8 Mo. Le parcours tel qu'il a été
+ * tourné, une image par pas de défilement.
+ *
+ * `mobile` : une image sur trois, 81 au total, en 750 px — 2,0 Mo. Trois fois
+ * moins d'images ne veut pas dire un défilement trois fois plus saccadé :
+ * `dessine()` interpole entre deux images consécutives, et le pas réel reste
+ * continu (voir plus bas). C'est ce qui permet de descendre à ce poids sans
+ * que le mouvement s'en ressente.
+ *
+ * La première image du jeu mobile tient lieu de poster sur téléphone : elle
+ * est chargée tout de suite, et la séquence démarre donc exactement sur
+ * l'image déjà affichée, sans rupture.
+ */
+const SEQUENCES = {
+  complet: { nombre: 240, dossier: 'hero-walkthrough' },
+  mobile: { nombre: 81, dossier: 'hero-mobile' },
+}
+
+const cheminFrame = (dossier, n) =>
+  `/frames/${dossier}/frame-${String(n).padStart(3, '0')}.webp`
+
+const POSTER_MOBILE = cheminFrame(SEQUENCES.mobile.dossier, 1)
+
+/**
+ * Densité du voile Ink, par mode de décor.
+ *
+ * Elle n'est pas décorative : c'est elle qui tient la lisibilité de l'accroche
+ * blanche posée par-dessus. Mesurée sur la bande centrale des images, la
+ * luminance de la séquence mobile va de 70 à 108 sur 255 selon l'endroit du
+ * parcours — la baie vitrée de la fin est nettement plus claire que la façade
+ * du début. À 20 % de voile, le titre passait sur les images sombres et
+ * s'effaçait sur les claires ; à 35 %, il tient sur toute la séquence.
+ *
+ * `complet` garde ses 20 % : le rendu sur grand écran ne change pas.
+ * `fixe` reste le plus dense, l'image ne bougeant jamais.
+ */
+const VOILE = {
+  complet: 'bg-ink/20',
+  mobile: 'bg-ink/35',
+  fixe: 'bg-ink/45',
+}
 
 // Répartition du scroll sur la section.
 const SCRUB_END = 0.68 // fin du parcours (dernière frame)
@@ -41,15 +77,18 @@ export function Hero() {
   const canvasRef = useRef(null)
   const loopRef = useRef(null)
   const imagesRef = useRef([])
-  const loadedRef = useRef(new Uint8Array(FRAME_COUNT))
+  // Redimensionné à chaque changement de jeu d'images (voir le chargement).
+  const loadedRef = useRef(new Uint8Array(0))
   const currentFrameRef = useRef(0)
 
   const [searchActive, setSearchActive] = useState(reduce)
-  // Vaut pour la vidéo ET pour la séquence : sur petit écran et en économie
-  // de données, ni l'une ni l'autre ne se charge — 10,8 Mo d'images pour un
-  // décor, sur un forfait mobile, ne se justifient pas davantage qu'une
-  // vidéo. Le poster tient alors le fond à lui seul.
-  const chargeDecor = useVideoAllegee()
+  // 'complet' | 'mobile' | 'fixe' — voir `useDecorHero` pour la règle, qui ne
+  // refuse l'animation que sur `prefers-reduced-motion` ou une économie de
+  // données explicitement signalée.
+  const decor = useDecorHero()
+  const anime = decor !== 'fixe'
+  const sequence = anime ? SEQUENCES[decor] : null
+  const nombreFrames = sequence?.nombre ?? 0
 
   // LA SECTION NE FAIT 300 vh QU'APRÈS LE PREMIER AFFICHAGE.
   //
@@ -58,11 +97,13 @@ export function Hero() {
   // pouvoir peindre quoi que ce soit. Rien de visible ne change : l'enfant est
   // en `sticky` et occupe 100 vh dans les deux cas, seule la longueur à
   // faire défiler arrive une image plus tard.
+  // `useEffect` s'exécute déjà après la première peinture : c'est tout ce qu'il
+  // fallait. La version précédente passait en plus par `requestAnimationFrame`,
+  // qui ne tourne pas tant que la page n'est pas composée — onglet ouvert en
+  // arrière-plan, fenêtre masquée — et laissait alors la section à 100 vh,
+  // c'est-à-dire une course de défilement nulle et tout le hero figé.
   const [deroule, setDeroule] = useState(false)
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setDeroule(true))
-    return () => cancelAnimationFrame(id)
-  }, [])
+  useEffect(() => setDeroule(true), [])
 
   // La hauteur de la section vient de changer : `useScroll` l'avait mesurée à
   // 100 vh, c'est-à-dire une course de défilement nulle, et rendait donc une
@@ -111,24 +152,63 @@ export function Hero() {
     ctx.drawImage(img, (cw - dw) / 2, (ch - dh) / 2, dw, dh)
   }
 
-  const nearestLoaded = (target) => {
-    const loaded = loadedRef.current
-    if (loaded[target]) return target
-    for (let d = 1; d < FRAME_COUNT; d++) {
-      const lo = target - d
-      const hi = target + d
-      if (lo >= 0 && loaded[lo]) return lo
-      if (hi < FRAME_COUNT && loaded[hi]) return hi
+  /** L'image chargée la plus proche d'un rang, ou -1 si aucune ne l'est. */
+  const plusProcheChargee = (rang) => {
+    const chargees = loadedRef.current
+    if (chargees[rang]) return rang
+    for (let d = 1; d < nombreFrames; d += 1) {
+      const bas = rang - d
+      const haut = rang + d
+      if (bas >= 0 && chargees[bas]) return bas
+      if (haut < nombreFrames && chargees[haut]) return haut
     }
     return -1
   }
 
-  const drawCurrent = () => {
+  /**
+   * Dessine la position courante, en fondu entre les deux images qui
+   * l'encadrent.
+   *
+   * POURQUOI INTERPOLER
+   *
+   * Le jeu mobile ne retient qu'une image sur trois. Sans fondu, le décor
+   * sauterait d'une image à l'autre tous les trois pas de défilement, et le
+   * mouvement se verrait hacher — c'est exactement ce que l'allègement ne doit
+   * pas coûter. En superposant l'image suivante avec une opacité égale à la
+   * partie fractionnaire du rang, le passage redevient continu : l'œil suit un
+   * mouvement, pas une succession de photos.
+   *
+   * Le fondu ne s'applique que si les DEUX images sont chargées. Pendant le
+   * chargement progressif, on retombe sur la plus proche disponible, dessinée
+   * pleine — mieux vaut une image nette au bon endroit qu'un fondu avec une
+   * image qui n'est pas encore là.
+   */
+  const dessine = () => {
     const canvas = canvasRef.current
-    if (!canvas) return
-    const idx = nearestLoaded(currentFrameRef.current)
-    if (idx < 0) return
-    const img = imagesRef.current[idx]
+    if (!canvas || nombreFrames === 0) return
+
+    const position = Math.min(Math.max(currentFrameRef.current, 0), nombreFrames - 1)
+    const bas = Math.floor(position)
+    const haut = Math.min(bas + 1, nombreFrames - 1)
+    const fraction = position - bas
+
+    const chargees = loadedRef.current
+    const images = imagesRef.current
+
+    if (fraction > 0.01 && chargees[bas] && chargees[haut] && bas !== haut) {
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return
+      ctx.globalAlpha = 1
+      drawCover(canvas, images[bas])
+      ctx.globalAlpha = fraction
+      drawCover(canvas, images[haut])
+      ctx.globalAlpha = 1
+      return
+    }
+
+    const rang = plusProcheChargee(Math.round(position))
+    if (rang < 0) return
+    const img = images[rang]
     if (img) drawCover(canvas, img)
   }
 
@@ -139,67 +219,88 @@ export function Hero() {
     const rect = canvas.getBoundingClientRect()
     canvas.width = Math.max(1, Math.round(rect.width * dpr))
     canvas.height = Math.max(1, Math.round(rect.height * dpr))
-    drawCurrent()
+    dessine()
   }
 
-  // Préchargement progressif des frames (par lots, jamais tout d'un bloc).
+  /**
+   * Chargement de la séquence : la première image tout de suite, le reste
+   * ensuite, par lots.
+   *
+   * La première est demandée seule et en priorité haute, parce qu'elle est ce
+   * que le visiteur a sous les yeux — sur téléphone, c'est aussi le poster. Les
+   * quatre-vingts suivantes arrivent derrière, six à la fois, pendant que la
+   * page est déjà utilisable. Rien n'est jamais tiré d'un bloc.
+   */
   useEffect(() => {
-    if (!deroule || !chargeDecor) return undefined
+    if (!deroule || !anime || !sequence) return undefined
 
-    const framesToLoad = reduce ? 1 : FRAME_COUNT
-    const images = new Array(FRAME_COUNT)
-    const loaded = new Uint8Array(FRAME_COUNT)
+    const { nombre, dossier } = sequence
+    const images = new Array(nombre)
+    const chargees = new Uint8Array(nombre)
     imagesRef.current = images
-    loadedRef.current = loaded
+    loadedRef.current = chargees
 
     resizeCanvas()
-    const onResize = () => resizeCanvas()
-    window.addEventListener('resize', onResize)
+    const surRedimensionnement = () => resizeCanvas()
+    window.addEventListener('resize', surRedimensionnement)
 
-    let cancelled = false
-    let next = 0
-    let active = 0
-    const CONCURRENCY = 6
+    let annule = false
+    let suivante = 0
+    let enCours = 0
+    const SIMULTANEES = 6
 
-    const pump = () => {
-      while (!cancelled && active < CONCURRENCY && next < framesToLoad) {
-        const i = next++
-        active++
-        const img = new Image()
-        img.decoding = 'async'
-        img.onload = () => {
-          if (cancelled) return
-          loaded[i] = 1
-          active--
-          drawCurrent()
-          pump()
-        }
-        img.onerror = () => {
-          if (cancelled) return
-          active--
-          pump()
-        }
-        img.src = framePath(i + 1)
-        images[i] = img
+    const demande = (i, prioritaire = false) => {
+      const img = new Image()
+      img.decoding = 'async'
+      if (prioritaire) img.fetchPriority = 'high'
+      img.onload = () => {
+        if (annule) return
+        chargees[i] = 1
+        enCours -= 1
+        dessine()
+        pompe()
+      }
+      img.onerror = () => {
+        if (annule) return
+        enCours -= 1
+        pompe()
+      }
+      img.src = cheminFrame(dossier, i + 1)
+      images[i] = img
+    }
+
+    const pompe = () => {
+      while (!annule && enCours < SIMULTANEES && suivante < nombre) {
+        const i = suivante
+        suivante += 1
+        enCours += 1
+        demande(i)
       }
     }
-    pump()
+
+    // La première, seule et devant.
+    enCours += 1
+    suivante = 1
+    demande(0, true)
+    pompe()
 
     return () => {
-      cancelled = true
-      window.removeEventListener('resize', onResize)
+      annule = true
+      window.removeEventListener('resize', surRedimensionnement)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reduce, deroule, chargeDecor])
+  }, [deroule, anime, decor])
 
-  // Frame affichée = position de scroll → index de frame disponible.
+  // Position dans la séquence = avancement du défilement. Elle reste
+  // FRACTIONNAIRE : c'est elle qui permet le fondu entre deux images.
   useMotionValueEvent(scrollYProgress, 'change', (p) => {
-    if (reduce) return
-    const clamped = Math.min(Math.max(p / SCRUB_END, 0), 1)
-    currentFrameRef.current = Math.round(clamped * (FRAME_COUNT - 1))
-    drawCurrent()
-    const active = p > RECHERCHE_ACTIVE
-    setSearchActive((prev) => (prev === active ? prev : active))
+    const borne = Math.min(Math.max(p / SCRUB_END, 0), 1)
+    if (anime && nombreFrames > 0) {
+      currentFrameRef.current = borne * (nombreFrames - 1)
+      dessine()
+    }
+    const actif = p > RECHERCHE_ACTIVE
+    setSearchActive((prev) => (prev === actif ? prev : actif))
   })
 
   return (
@@ -210,51 +311,54 @@ export function Hero() {
       style={{ height: reduce || !deroule ? '100vh' : '300vh' }}
     >
       <div className="sticky top-0 h-screen w-full overflow-hidden">
-        {chargeDecor ? (
+        {anime ? (
           <>
-            {/* Phase 1 — séquence d'images rendue sur canvas (façade → chambre) */}
+            {/* Phase 1 — séquence d'images rendue sur canvas (façade → chambre).
+                Jouée dans les deux modes animés ; seul le jeu d'images change,
+                1600 px sur grand écran, 750 px sur téléphone. */}
             <motion.canvas
               ref={canvasRef}
-              style={{ opacity: reduce ? 1 : canvasOpacity }}
+              style={{ opacity: canvasOpacity }}
               className="absolute inset-0 h-full w-full"
               aria-hidden="true"
             />
 
-            {/* Phase 2 — boucle d'ambiance, vidéo classique en lecture autonome.
+            {/* Phase 2 — boucle d'ambiance, sur grand écran seulement.
+
+                Elle n'est pas reprise sur téléphone : c'est 1,4 Mo de vidéo
+                pour un décor de fin de section, là où la séquence mobile tient
+                déjà tout le parcours en 2,0 Mo.
 
                 `preload="metadata"` et non `auto` : en `auto`, le navigateur
                 tirait le fichier entier au chargement de l'accueil, pour un
-                décor que le visiteur ne voit qu'après avoir fait défiler les
-                deux tiers de la section. */}
-            <motion.video
-              ref={loopRef}
-              style={{ opacity: reduce ? 0 : loopOpacity }}
-              className="absolute inset-0 h-full w-full object-cover"
-              src={LOOP_SRC}
-              poster={LOOP_POSTER}
-              autoPlay={!reduce}
-              loop
-              muted
-              playsInline
-              preload="metadata"
-              aria-hidden="true"
-              tabIndex={-1}
-            />
+                décor qu'on ne voit qu'après en avoir fait défiler les deux
+                tiers. */}
+            {decor === 'complet' ? (
+              <motion.video
+                ref={loopRef}
+                style={{ opacity: loopOpacity }}
+                className="absolute inset-0 h-full w-full object-cover"
+                src={LOOP_SRC}
+                poster={LOOP_POSTER}
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="metadata"
+                aria-hidden="true"
+                tabIndex={-1}
+              />
+            ) : null}
           </>
         ) : (
-          /* Petit écran ou économie de données : ni la séquence, ni la vidéo.
-
-             Le poster tient le fond à lui seul, en pleine opacité et sans
-             dépendre du défilement — s'il suivait `loopOpacity` comme la
-             vidéo qu'il remplace, le hero s'ouvrirait sur du noir, puisque
-             cette valeur part de zéro et qu'il n'y a plus de canvas derrière
-             pour occuper la place. Le reste de la section ne change pas : le
-             titre s'efface et le panneau de recherche se révèle au même
-             rythme. */
+          /* Mouvement réduit ou économie de données demandés : une image fixe,
+             et rien d'autre. C'est la première image de la séquence mobile —
+             celle par laquelle le parcours commence — à pleine opacité et sans
+             dépendre du défilement. */
           <img
-            src={LOOP_POSTER}
-            width={1600}
-            height={900}
+            src={POSTER_MOBILE}
+            width={750}
+            height={422}
             alt=""
             aria-hidden="true"
             decoding="async"
@@ -270,7 +374,7 @@ export function Hero() {
             et l'accroche blanche y devenait illisible. Le voile du parcours
             complet, lui, ne bouge pas. */}
         <div
-          className={`pointer-events-none absolute inset-0 ${chargeDecor ? 'bg-ink/20' : 'bg-ink/45'}`}
+          className={`pointer-events-none absolute inset-0 ${VOILE[decor]}`}
         />
         <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-ink/70 to-transparent" />
 

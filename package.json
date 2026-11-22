@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite",
     "dev:panne": "MODE=panne vite",
-    "build": "npm run check:api && vite build && node scripts/prerender-blog.mjs",
+    "build": "npm run check:api && npm run check:decor && vite build && node scripts/prerender-blog.mjs",
     "preview": "vite preview",
     "lint": "eslint .",
     "check:api": "node scripts/check-api-imports.mjs",
@@ -15,7 +15,8 @@
     "points:reference": "node scripts/points-reference.mjs",
     "blog:article": "node --env-file-if-exists=.env scripts/blog-article.mjs",
     "blog:prerender": "node scripts/prerender-blog.mjs",
-    "og": "python3 scripts/og-images.py"
+    "og": "python3 scripts/og-images.py",
+    "check:decor": "node scripts/test-decor-hero.mjs"
   },
   "dependencies": {
     "framer-motion": "^11.5.4",
