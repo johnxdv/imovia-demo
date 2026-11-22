@@ -6,9 +6,26 @@ import { SearchBar } from './SearchBar'
 import { EstimationCta } from './EstimationCta'
 import { useDecorHero } from '../../lib/useDecorHero'
 
-const LOOP_SRC = '/videos/hero-loop.mp4'
-// Première image de la boucle vidéo — son poster, sur grand écran seulement.
-const LOOP_POSTER = '/videos/hero-loop-poster.webp'
+/**
+ * La boucle d'ambiance, en deux versions comme la séquence.
+ *
+ * `complet` : la vidéo paysage d'origine, 1 920 × 1 080, 1,4 Mo.
+ *
+ * `mobile` : la même, RECADRÉE EN PORTRAIT à 498 × 1 080, 1,35 Mo. Servir la
+ * version paysage sur un téléphone tenu droit aurait reproduit le défaut
+ * corrigé sur la séquence : une bande centrale agrandie près de quatre fois,
+ * donc floue. Le recadrage est centré, comme celui des images, et pour la
+ * même raison — le mouvement est sur l'axe, et la baie vitrée qui fait la
+ * scène est au milieu.
+ *
+ * Elle est encodée depuis la vidéo d'origine, pas depuis la version déjà
+ * réduite : SSIM de 0,982, sans piste audio puisqu'elle est muette.
+ */
+const BOUCLES = {
+  complet: { src: '/videos/hero-loop.mp4', poster: '/videos/hero-loop-poster.webp' },
+  mobile: { src: '/videos/hero-loop-mobile.mp4', poster: null },
+}
+
 
 /**
  * Les deux jeux d'images de la séquence, et ce qui les sépare.
@@ -46,6 +63,17 @@ const cheminFrame = (dossier, n) =>
   `/frames/${dossier}/frame-${String(n).padStart(3, '0')}.webp`
 
 const POSTER_MOBILE = cheminFrame(SEQUENCES.mobile.dossier, 1)
+
+/**
+ * Poster de la boucle mobile : la DERNIÈRE image de la séquence.
+ *
+ * Ce n'est pas un choix d'habillage. La séquence s'achève sur la chambre et sa
+ * baie vitrée, et la boucle commence sur le même plan — vérifié image contre
+ * image, les deux sont indiscernables. En prenant cette image-là comme poster,
+ * le fondu de la séquence vers la vidéo part de ce qui est déjà à l'écran, et
+ * il reste invisible même tant que la vidéo n'a pas commencé à jouer.
+ */
+BOUCLES.mobile.poster = cheminFrame(SEQUENCES.mobile.dossier, SEQUENCES.mobile.nombre)
 
 /**
  * Densité du voile Ink, par mode de décor.
@@ -332,6 +360,85 @@ export function Hero() {
   // Arrêt de la boucle au démontage : sans cela elle survit à la navigation.
   useEffect(() => () => cancelAnimationFrame(boucleRef.current), [])
 
+  /**
+   * Quand va-t-on chercher la vidéo d'ambiance ?
+   *
+   * Pas au chargement de la page : c'est 1,35 Mo pour un décor que le visiteur
+   * ne verra qu'après avoir fait défiler les deux tiers de la section, et sur
+   * un téléphone ce mégaoctet entre en concurrence avec les images de la
+   * séquence, qui, elles, sont visibles tout de suite.
+   *
+   * Deux déclencheurs, le premier qui vient l'emporte : la séquence arrive aux
+   * sept dixièmes de sa course, ou la page devient inactive. Le seuil est
+   * calculé sur la séquence et non sur la section entière — le fondu vers la
+   * vidéo démarre à `SCRUB_END`, et il faut que le téléchargement ait commencé
+   * avant, pas pendant.
+   *
+   * CE DIFFÉRÉ NE VAUT QUE POUR LE TÉLÉPHONE. Sur grand écran, la source est
+   * posée au montage comme elle l'a toujours été : le comportement d'ordinateur
+   * ne change pas d'un iota.
+   */
+  const [boucleDemandee, setBoucleDemandee] = useState(false)
+  const SEUIL_BOUCLE = SCRUB_END * 0.7
+
+  useEffect(() => {
+    if (decor !== 'mobile' || boucleDemandee) return undefined
+
+    const auRepos = window.requestIdleCallback
+      ? window.requestIdleCallback(() => setBoucleDemandee(true), { timeout: 6000 })
+      : window.setTimeout(() => setBoucleDemandee(true), 4000)
+
+    return () => {
+      if (window.cancelIdleCallback) window.cancelIdleCallback(auRepos)
+      else window.clearTimeout(auRepos)
+    }
+  }, [decor, boucleDemandee])
+
+  /**
+   * Lance la lecture dès que la source est posée.
+   *
+   * `play()` rend une promesse, et iOS la rejette quand l'appareil est en mode
+   * économie d'énergie : la lecture automatique y est refusée même pour une
+   * vidéo muette. Ce refus est NORMAL et ne doit rien casser — on le laisse
+   * passer en silence, le poster reste affiché, et le visiteur voit une image
+   * fixe au lieu d'un mouvement. Sans ce `catch`, la promesse rejetée
+   * remonterait en erreur non interceptée dans la console.
+   */
+  /**
+   * Demande la lecture, et avale un refus.
+   *
+   * `play()` rend une promesse qu'iOS rejette quand l'appareil est en économie
+   * d'énergie : la lecture automatique y est refusée même pour une vidéo
+   * muette. C'est un cas NORMAL — le poster reste affiché, le visiteur voit
+   * une image fixe. Sans ce `catch`, la promesse rejetée remonterait en erreur
+   * non interceptée dans la console.
+   */
+  const tenteLecture = () => {
+    const video = loopRef.current
+    if (!video || !video.paused) return
+    const lecture = video.play()
+    if (lecture?.catch) lecture.catch(() => {})
+  }
+
+  useEffect(() => {
+    const video = loopRef.current
+    if (!video || decor !== 'mobile' || !boucleDemandee) return undefined
+
+    const tente = () => tenteLecture()
+
+    // PAS DE `load()` ICI. L'attribut `autoPlay` suffit : poser la source
+    // déclenche le chargement puis la lecture. Un `load()` par-dessus
+    // réinitialise l'élément au moment précis où le navigateur démarrait, et
+    // la vidéo restait figée à la seconde où elle en était — c'est ce qui
+    // l'empêchait de tourner sur téléphone alors qu'elle tournait sur
+    // ordinateur, où ce code ne passe pas.
+    //
+    // Reste le relais sur `canplay`, pour le cas où la lecture automatique a
+    // été refusée au premier essai.
+    video.addEventListener('canplay', tente)
+    return () => video.removeEventListener('canplay', tente)
+  }, [boucleDemandee, decor])
+
   useMotionValueEvent(scrollYProgress, 'change', (p) => {
     const borne = Math.min(Math.max(p / SCRUB_END, 0), 1)
 
@@ -339,6 +446,16 @@ export function Hero() {
       cibleRef.current = borne * (nombreFrames - 1)
       if (!boucleRef.current) boucleRef.current = requestAnimationFrame(avance)
     }
+
+    if (decor === 'mobile' && !boucleDemandee && p > SEUIL_BOUCLE) setBoucleDemandee(true)
+
+    // Relance au moment où la boucle entre en scène. Un navigateur met en
+    // pause une vidéo qu'il juge invisible — et celle-ci démarre justement
+    // alors qu'elle est encore à opacité nulle, deux secondes avant le fondu.
+    // Plutôt que de deviner laquelle des politiques d'économie l'a arrêtée, on
+    // redemande la lecture quand elle doit être vue. Sans effet si elle tourne
+    // déjà.
+    if (decor === 'mobile' && p > SCRUB_END) tenteLecture()
 
     const actif = p > RECHERCHE_ACTIVE
     setSearchActive((prev) => (prev === actif ? prev : actif))
@@ -364,32 +481,34 @@ export function Hero() {
               aria-hidden="true"
             />
 
-            {/* Phase 2 — boucle d'ambiance, sur grand écran seulement.
+            {/* Phase 2 — boucle d'ambiance, dans les deux modes animés.
 
-                Elle n'est pas reprise sur téléphone : c'est 1,4 Mo de vidéo
-                pour un décor de fin de section, là où la séquence mobile tient
-                déjà tout le parcours en 2,0 Mo.
+                Chaque mode a sa version : paysage sur grand écran, recadrée en
+                portrait sur téléphone (voir `BOUCLES`).
 
-                `preload="metadata"` et non `auto` : en `auto`, le navigateur
-                tirait le fichier entier au chargement de l'accueil, pour un
-                décor qu'on ne voit qu'après en avoir fait défiler les deux
-                tiers. */}
-            {decor === 'complet' ? (
-              <motion.video
-                ref={loopRef}
-                style={{ opacity: loopOpacity }}
-                className="absolute inset-0 h-full w-full object-cover"
-                src={LOOP_SRC}
-                poster={LOOP_POSTER}
-                autoPlay
-                loop
-                muted
-                playsInline
-                preload="metadata"
-                aria-hidden="true"
-                tabIndex={-1}
-              />
-            ) : null}
+                L'ÉLÉMENT EST MONTÉ TOUT DE SUITE, SA SOURCE NON. Il n'affiche
+                d'abord que son poster, qui ne coûte rien puisque c'est une
+                image déjà chargée par la séquence. La source n'arrive qu'au
+                déclenchement, et jusque-là rien n'est téléchargé. Sans ce
+                montage anticipé, l'élément apparaîtrait au milieu du fondu et
+                laisserait un trou noir le temps de se peindre.
+
+                `preload="metadata"` et non `auto` : même sans source, c'est ce
+                qui dit au navigateur de ne pas se précipiter. */}
+            <motion.video
+              ref={loopRef}
+              style={{ opacity: loopOpacity }}
+              className="absolute inset-0 h-full w-full object-cover"
+              src={decor === 'complet' || boucleDemandee ? BOUCLES[decor].src : undefined}
+              poster={BOUCLES[decor].poster}
+              autoPlay
+              loop
+              muted
+              playsInline
+              preload="metadata"
+              aria-hidden="true"
+              tabIndex={-1}
+            />
           </>
         ) : (
           /* Mouvement réduit ou économie de données demandés : une image fixe,
