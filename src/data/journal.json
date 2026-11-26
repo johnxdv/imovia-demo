@@ -1,6 +1,27 @@
 {
   "entrees": [
     {
+      "date": "2026-11-26",
+      "slug": "vendre-sa-maison-a-forbach-preparer-le-dossier-fixer-le-prix-tenir-le",
+      "titre": "Vendre sa maison à Forbach : préparer le dossier, fixer le prix, tenir le délai",
+      "sujet": "Vendre sa maison à Forbach : préparer le dossier, fixer le prix, tenir le délai",
+      "commune": "Forbach",
+      "codeInsee": "57227",
+      "motCle": "vendre maison Forbach",
+      "angle": "Le parcours concret d'un vendeur forbachois, du choix du prix de départ aux particularités du bâti de la ville (maisons de ville mitoyennes, anciennes cités, pavillons des années 70) qui font décrocher ou aboutir une vente.",
+      "genre": "guide pratique",
+      "seoCheck": {
+        "ok": true,
+        "manquants": [],
+        "occurrences": {
+          "agence": 1,
+          "vente": 1,
+          "estimation": 1
+        },
+        "corrections": 0
+      }
+    },
+    {
       "date": "2026-11-21",
       "slug": "maison-de-famille-en-indivision-comment-la-vendre-quand-les-heritiers",
       "titre": "Maison de famille en indivision : comment la vendre quand les héritiers ne sont pas d'accord",
