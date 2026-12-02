@@ -1,4 +1,3 @@
-import { PlanDivider } from './PlanDivider'
 import { Reveal } from './Reveal'
 
 const tones = {
@@ -25,7 +24,6 @@ export function PageHeader({ eyebrow, title, intro, children, eyebrowClassName =
           </Reveal>
         ) : null}
         {children}
-        <PlanDivider className="mt-12" />
       </div>
     </header>
   )

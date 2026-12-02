@@ -3,7 +3,6 @@ import { Phone, MapPin, Mail, Instagram, Linkedin } from 'lucide-react'
 import { agency } from '../../data/agency'
 import { useLangue } from '../../lib/langue'
 import { latestAvailable } from '../../lib/properties'
-import { PlanDivider } from '../ui/PlanDivider'
 
 // Colonne « Informations » — ordre et intitulés imposés.
 const infoLinks = (t) => [
@@ -54,7 +53,6 @@ export function Footer() {
     // plus bas.
     <footer className="border-t border-ink/10 bg-stone text-ink">
       <div className="container-page py-16 sm:py-24">
-        <PlanDivider className="mb-14" />
 
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-4">
           {/* IMMOVIA + coordonnées */}

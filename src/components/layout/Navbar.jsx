@@ -426,24 +426,16 @@ export function Navbar() {
 
             {/* ---- Droite : journal, contact, réglages, action ---------- */}
             <div className="flex items-center justify-end gap-3 sm:gap-5">
-              <NavLink
-                to="/blog"
-                className={({ isActive }) =>
-                  [
-                    'hidden whitespace-nowrap text-[0.95rem] transition-colors duration-300 lg:inline',
-                    isActive
-                      ? surFondPage
-                        ? 'text-brass'
-                        : 'text-[#C9A66B]'
-                      : surFondPage
-                        ? 'text-stone/80 hover:text-stone'
-                        : 'text-[#F2EBDF]/85 hover:text-[#F2EBDF]',
-                  ].join(' ')
-                }
-              >
-                {t('nav.journal')}
-              </NavLink>
+              {/* LE JOURNAL ET LES FAVORIS ONT QUITTÉ LA BARRE.
+                  Le journal reste atteignable depuis le panneau « L'agence »
+                  et le pied de page ; les favoris depuis le volet mobile et le
+                  pied de page. Aucune destination n'est perdue — c'est leur
+                  mise en avant qui l'est, et elle ne se justifiait pas : un
+                  cœur vide occupe la même place qu'un cœur plein, pour ne rien
+                  dire tant que le visiteur n'a rien retenu.
 
+                  Ce qui reste à droite est ce qui sert à TOUT LE MONDE,
+                  TOUT LE TEMPS : contact, réglages, et l'action principale. */}
               <NavLink
                 to="/contact"
                 className={({ isActive }) =>
@@ -462,7 +454,6 @@ export function Navbar() {
                 {t('nav.contact')}
               </NavLink>
 
-              {/* Le filet qui sépare les destinations des réglages. */}
               <span
                 aria-hidden="true"
                 className={`hidden h-5 w-px lg:block ${surFondPage ? 'bg-ink/15' : 'bg-[#F2EBDF]/25'}`}
@@ -470,23 +461,6 @@ export function Navbar() {
 
               <ThemeToggle surPhoto={!surFondPage} />
               <SelecteurLangue className="hidden sm:flex" surPhoto={!surFondPage} />
-
-              <Link
-                to="/favoris"
-                aria-label={`${t('nav.favoris')}${count ? ` (${count})` : ''}`}
-                className={[
-                  'relative hidden h-9 w-9 shrink-0 items-center justify-center rounded-full',
-                  'transition-colors duration-300 ease-plan hover:text-brass sm:inline-flex',
-                  surFondPage ? 'text-ink/70' : 'text-[#F2EBDF]/85',
-                ].join(' ')}
-              >
-                <Heart className="h-[1.15rem] w-[1.15rem]" strokeWidth={1.5} aria-hidden="true" />
-                {count > 0 ? (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brass px-1 font-mono text-[0.58rem] text-sur-or">
-                    {count}
-                  </span>
-                ) : null}
-              </Link>
 
               {/* « Estimer mon bien » reste : c'est l'entrée du tunnel
                   d'estimation, et la référence n'a pas d'équivalent à préserver

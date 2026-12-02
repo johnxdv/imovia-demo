@@ -36,12 +36,24 @@ import { photosSecteur } from '../../data/photos'
  * `src/data/photos.js`.
  */
 
-/** Les trois entrées de « Par où commencer », déjà présentes sur le site. */
-const POINTS = [
-  { to: '/acheter', cle: 'nav.acheter', texte: 'accueil.pointAcheter' },
-  { to: '/louer', cle: 'nav.louer', texte: 'accueil.pointLouer' },
-  { to: '/vendre', cle: 'nav.vendre', texte: 'accueil.pointVendre' },
-]
+/**
+ * CE QU'IMMOVIA MET EN AVANT.
+ *
+ * Ce sont les quatre engagements que le site porte déjà — proximité,
+ * confiance, exigence, innovation — avec leurs textes repris mot pour mot.
+ * Ils occupaient une section à eux, « Pourquoi nous choisir », faite de
+ * panneaux dépliables : il fallait cliquer quatre fois pour lire quatre
+ * paragraphes courts.
+ *
+ * Ils sont ici en clair, tous visibles d'un coup, juste sous la
+ * photographie — au moment où l'on vient de regarder le pays et où la
+ * question « et vous, qui êtes-vous ? » se pose d'elle-même.
+ *
+ * CE NE SONT PAS DES LIENS. C'est ce que l'agence dit d'elle, pas une
+ * navigation : une flèche à côté d'« Exigence » promettrait une page qui
+ * n'existe pas.
+ */
+const ENGAGEMENTS = ['proximite', 'confiance', 'exigence', 'innovation']
 
 export function ArtDeVivre() {
   const { t } = useLangue()
@@ -99,29 +111,29 @@ export function ArtDeVivre() {
         </p>
       </div>
 
-      {/* Les trois points, sous la photographie. */}
+      {/* Les engagements, sous la photographie. */}
       <div className="container-large py-16 sm:py-24">
-        <ul className="grid grid-cols-1 gap-x-12 gap-y-10 sm:grid-cols-3">
-          {POINTS.map((point, i) => (
-            <li key={point.to}>
-              <Link to={point.to} className="group block">
-                <span className="numero-pilier">{String(i + 1).padStart(2, '0')}</span>
-                <span className="mt-4 flex items-center gap-2 font-display text-[1.6rem] font-normal tracking-[-0.03em] text-ink transition-colors group-hover:text-brass">
-                  {t(point.cle)}
-                  <ArrowRight
-                    className="h-4 w-4 transition-transform duration-300 ease-plan group-hover:translate-x-1"
-                    strokeWidth={1.6}
-                    aria-hidden="true"
-                  />
-                </span>
-                <span className="mt-3 block max-w-[26rem] text-[0.95rem] leading-relaxed text-ink/65">
-                  {t(point.texte)}
-                </span>
-              </Link>
+        <p className="intitule-section">{t('accueil.aProposIntitule')}</p>
+
+        <ul className="mt-12 grid grid-cols-1 gap-x-12 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+          {ENGAGEMENTS.map((cle) => (
+            <li key={cle}>
+              <h3 className="font-display text-[1.6rem] font-normal tracking-[-0.03em] text-ink">
+                {t(`engagement.${cle}.titre`)}
+              </h3>
+              <p className="mt-4 text-[0.95rem] leading-relaxed text-ink/65">
+                {t(`engagement.${cle}.texte`)}
+              </p>
             </li>
           ))}
         </ul>
+
+        <Link to="/equipe" className="pilule-contour mt-12">
+          {t('accueil.faireConnaissance')}
+          <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+        </Link>
       </div>
+
     </section>
   )
 }

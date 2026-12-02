@@ -4,7 +4,6 @@ import { ArrowUpRight, Mail, Phone } from 'lucide-react'
 import { PageHeader } from '../components/ui/PageHeader'
 import { Section } from '../components/ui/Section'
 import { RevealGroup, RevealChild } from '../components/ui/Reveal'
-import { PlanFrame } from '../components/ui/PlanFrame'
 import { ContactConseillerModal } from '../components/team/ContactConseillerModal'
 import { team } from '../data/team'
 import { photoUrl, photoSrcSet } from '../lib/format'
@@ -40,7 +39,6 @@ export default function Equipe() {
                     className="h-full w-full object-cover grayscale transition-all duration-500 ease-plan group-hover:grayscale-0"
                   />
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/60 to-transparent" />
-                  <PlanFrame />
                 </div>
                 <div className="pt-5">
                   <h2 className="font-display text-xl text-stone">{m.nom}</h2>
@@ -85,7 +83,6 @@ export default function Equipe() {
                   className="h-full w-full scale-125 object-cover grayscale blur-2xl"
                 />
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/60 to-transparent" />
-                <PlanFrame />
               </div>
               <div className="pt-5">
                 <h2 className="font-display text-xl text-stone">Vous ?</h2>

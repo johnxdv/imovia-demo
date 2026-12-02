@@ -182,15 +182,30 @@ export function CarrouselBiens({ intitule, titre, chapeau, biens, lienTout, serr
     // bloc ; les séparer de deux respirations de 96 px en faisait deux
     // chapitres, et on redescendait en se demandant si on avait sauté quelque
     // chose.
-    <section className={`bg-ink pb-16 sm:pb-24 ${serre ? 'pt-2 sm:pt-4' : 'pt-16 sm:pt-24'}`}>
+    <section className={`bg-ink pb-16 sm:pb-24 ${serre ? 'pt-10 sm:pt-12' : 'pt-16 sm:pt-24'}`}>
       <div className="container-large">
-        <header className={serre ? 'mb-10 sm:mb-12' : 'mb-12 sm:mb-16'}>
-          <h2 className="font-display text-display-md font-normal text-ink">{titre}</h2>
-          {chapeau ? (
-            <p className="mt-6 max-w-[34ch] font-display text-[1.6rem] font-normal leading-[1.25] tracking-[-0.02em] text-ink/80">
-              {chapeau}
-            </p>
-          ) : null}
+        {/*
+          DEUX RUBANS, UN SEUL CHAPITRE.
+          Le premier porte le titre de section ; le second n'a droit qu'à une
+          ligne discrète — « En location ». Deux grands titres de même rang
+          l'un sous l'autre annonçaient deux sujets, alors qu'il n'y en a
+          qu'un : ce que l'agence a en vitrine. Le second reste un `<h2>`
+          pour la structure du document, mais il se compose comme une
+          étiquette.
+        */}
+        <header className={serre ? 'mb-6' : 'mb-12 sm:mb-16'}>
+          {serre ? (
+            <h2 className="intitule-section">{titre}</h2>
+          ) : (
+            <>
+              <h2 className="font-display text-display-md font-normal text-ink">{titre}</h2>
+              {chapeau ? (
+                <p className="mt-6 max-w-[34ch] font-display text-[1.6rem] font-normal leading-[1.25] tracking-[-0.02em] text-ink/80">
+                  {chapeau}
+                </p>
+              ) : null}
+            </>
+          )}
         </header>
 
         {/* Le rail et le ruban, côte à côte. Sous le gabarit ordinateur le rail

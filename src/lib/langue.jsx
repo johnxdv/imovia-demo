@@ -144,6 +144,7 @@ const TEXTES = {
     'Wohnungen und Gewerbeflächen, ab sofort zur Miete verfügbar.',
   ],
   'accueil.voirVentes': ['Voir tous les biens à vendre', 'Alle Verkaufsobjekte ansehen'],
+  'accueil.enLocation': ['En location', 'Zur Miete'],
   'accueil.voirLocations': ['Voir toutes les locations', 'Alle Mietobjekte ansehen'],
   'accueil.communesTitre': ['Trouvez votre bien, ', 'Finden Sie Ihre Immobilie, '],
   'accueil.communesTitreEm': ['commune par commune.', 'Gemeinde für Gemeinde.'],
@@ -188,6 +189,28 @@ const TEXTES = {
   'accueil.artPhraseB': [
     'Un pays de collines et de frontières, où l’on sait encore ce que veut dire être du coin.',
     'Ein Land der Hügel und der Grenzen, wo man noch weiß, was es heißt, von hier zu sein.',
+  ],
+  'accueil.aProposIntitule': ['À propos d’IMMOVIA', 'Über IMMOVIA'],
+  'accueil.faireConnaissance': ['Faire connaissance', 'Uns kennenlernen'],
+  'engagement.proximite.titre': ['Proximité', 'Nähe'],
+  'engagement.proximite.texte': [
+    'En étant entièrement disponibles pour vous, en connaissant chaque quartier, chaque rue et les réalités de notre secteur pour vous apporter des conseils pertinents.',
+    'Indem wir ganz für Sie da sind, jedes Viertel, jede Straße und die Gegebenheiten unseres Gebiets kennen, um Sie fundiert zu beraten.',
+  ],
+  'engagement.confiance.titre': ['Confiance', 'Vertrauen'],
+  'engagement.confiance.texte': [
+    'En construisant une relation basée sur la transparence, la sincérité et le respect de nos engagements.',
+    'Indem wir eine Beziehung aufbauen, die auf Transparenz, Aufrichtigkeit und der Einhaltung unserer Zusagen beruht.',
+  ],
+  'engagement.exigence.titre': ['Exigence', 'Anspruch'],
+  'engagement.exigence.texte': [
+    'En valorisant chaque bien grâce à une présentation soignée, des photos professionnelles, une communication de qualité et une sélection rigoureuse des acquéreurs.',
+    'Indem wir jedes Objekt durch eine sorgfältige Präsentation, professionelle Fotos, hochwertige Kommunikation und eine strenge Auswahl der Käufer aufwerten.',
+  ],
+  'engagement.innovation.titre': ['Innovation', 'Innovation'],
+  'engagement.innovation.texte': [
+    'En associant les méthodes traditionnelles qui ont fait leurs preuves aux outils numériques les plus performants pour offrir une visibilité maximale à votre bien.',
+    'Indem wir bewährte klassische Methoden mit den leistungsfähigsten digitalen Werkzeugen verbinden, um Ihrem Objekt größtmögliche Sichtbarkeit zu geben.',
   ],
   'accueil.pointAcheter': [
     'Découvrez nos biens disponibles et trouvez celui qui correspond à votre projet.',

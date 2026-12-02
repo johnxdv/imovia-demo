@@ -136,8 +136,24 @@ export function GrilleVilles() {
       sur une image demande un voile pour rester lisible ; écrit au-dessus, il
       se lit toujours, et la photographie reste entière.
     */
-    <section className="bg-[#436B78] py-20 text-[#F9F2E9] sm:py-28">
-      <div className="container-large">
+    /*
+      UN CARRÉ DANS UN CARRÉ — et c'est tout l'effet.
+
+      La référence ne pose pas son bleu pétrole d'un bord à l'autre de
+      l'écran : elle l'encastre. Le pavé coloré fait 1 376 px de large pour
+      une fenêtre de 1 440 — il reste 32 px d'ivoire de chaque côté, et le
+      pavé porte un rayon. On voit la page continuer derrière, et le bloc se
+      lit comme une carte posée dessus plutôt que comme une bande qui coupe
+      la page en deux.
+
+      Mon premier essai l'avait étendu au bord : le résultat était une bande,
+      pas une carte, et l'effet de profondeur disparaissait entièrement. La
+      section extérieure reste donc au fond de la page, et c'est l'élément
+      intérieur qui porte la couleur, le rayon et le rembourrage.
+    */
+    <section className="bg-ink px-5 py-10 sm:px-8 sm:py-14">
+      <div className="mx-auto w-full max-w-large overflow-hidden rounded-[10px] bg-[#436B78] py-20 text-[#F9F2E9] sm:py-28">
+        <div className="px-5 sm:px-8">
         <header className="mx-auto max-w-[46rem] text-center">
           <h2 className="font-display text-display-md font-normal leading-[1.15] tracking-[-0.05em]">
             <span className="block">{t('accueil.communesTitre')}</span>
@@ -252,6 +268,7 @@ export function GrilleVilles() {
               aria-hidden="true"
             />
           </Link>
+          </div>
         </div>
       </div>
     </section>

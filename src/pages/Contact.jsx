@@ -3,7 +3,6 @@ import { useSearchParams } from 'react-router-dom'
 import { Phone, Mail, MapPin, Clock, Check } from 'lucide-react'
 import { PageHeader } from '../components/ui/PageHeader'
 import { Section } from '../components/ui/Section'
-import { PlanFrame } from '../components/ui/PlanFrame'
 import { ConsentNotice } from '../components/ui/ConsentNotice'
 import { agency } from '../data/agency'
 
@@ -40,7 +39,6 @@ export default function Contact() {
           <div className="lg:col-span-7">
             {sent ? (
               <div className="relative border border-brass/30 p-8 sm:p-12">
-                <PlanFrame />
                 <Check className="h-8 w-8 text-brass" strokeWidth={1.5} aria-hidden="true" />
                 <h2 className="mt-6 text-display-md text-stone">Message bien reçu.</h2>
                 <p className="mt-4 max-w-md text-stone/75">
@@ -190,7 +188,6 @@ export default function Contact() {
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
               />
-              <PlanFrame />
             </div>
           </div>
         </div>

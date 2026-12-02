@@ -1,5 +1,4 @@
 import { DPE_SCALE, formatAnnees, formatEuros, formatNumber } from '../../lib/format'
-import { PlanDivider } from '../ui/PlanDivider'
 
 // Couleurs réglementaires de l'étiquette ÉNERGIE — dégradé vert → rouge, A à G.
 // Volontairement en dehors de la charte IMMOVIA : la conformité prime ici sur
@@ -165,7 +164,6 @@ export function EnergyDiagnostic({
       <h2 className="text-left font-display text-xl font-semibold text-ink sm:text-2xl">
         Diagnostics énergétiques
       </h2>
-      <PlanDivider className="mb-8 mt-4" />
 
       {mention ? <p className="text-base leading-relaxed text-ink/75">{mention}</p> : null}
 

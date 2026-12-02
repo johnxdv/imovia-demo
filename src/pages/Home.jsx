@@ -4,14 +4,11 @@ import { Hero } from '../components/home/Hero'
 import { CarrouselBiens } from '../components/home/CarrouselBiens'
 import { GrilleVilles } from '../components/home/GrilleVilles'
 import { BandeReseaux } from '../components/home/BandeReseaux'
-import { Newsletter } from '../components/home/Newsletter'
 import { ArtDeVivre } from '../components/home/ArtDeVivre'
-import { PourquoiNous } from '../components/home/PourquoiNous'
 import { AvisClients } from '../components/home/AvisClients'
 import { BlocAgence } from '../components/home/BlocAgence'
 import { Section } from '../components/ui/Section'
 import { Reveal, RevealGroup, RevealChild } from '../components/ui/Reveal'
-import { PlanFrame } from '../components/ui/PlanFrame'
 import { PropertyCard } from '../components/ui/PropertyCard'
 import { ArrowLink } from '../components/ui/ArrowLink'
 import { Button } from '../components/ui/Button'
@@ -95,7 +92,7 @@ const conseillers = [
 
 function EquipeTeaser() {
   return (
-    <Section tone="ink" divider dividerLabel="L'équipe">
+    <Section tone="ink">
       <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
         <div className="lg:col-span-5">
           <Reveal>
@@ -149,7 +146,6 @@ function EquipeTeaser() {
                   <span className="absolute inset-x-3 bottom-3 font-mono text-[0.62rem] uppercase tracking-micro text-stone">
                     {m.role}
                   </span>
-                  {m.invite ? <PlanFrame /> : null}
                 </div>
               )
               return (
@@ -177,7 +173,7 @@ function EquipeTeaser() {
 
 function RecrutementTeaser() {
   return (
-    <Section tone="stone" divider dividerLabel="Recrutement">
+    <Section tone="stone">
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
         <div className="lg:col-span-8">
           <Reveal>
@@ -242,7 +238,6 @@ export default function Home() {
       <Hero />
 
       <CarrouselBiens
-        intitule={t('accueil.railVente')}
         titre={
           <>
             {t('accueil.titreVente')}
@@ -254,38 +249,48 @@ export default function Home() {
         lienTout={{ to: '/acheter', label: t('accueil.voirVentes') }}
       />
 
+      {/* Le second ruban n'a qu'une étiquette : « En location ». Il se lit
+          dans la foulée du premier, pas comme un nouveau chapitre. */}
       <CarrouselBiens
-        intitule={t('accueil.railLocation')}
-        titre={
-          <>
-            {t('accueil.titreLocation')}
-            <em className="font-normal italic">{t('accueil.titreLocationEm')}</em>
-          </>
-        }
-        chapeau={t('accueil.chapeauLocation')}
+        titre={t('accueil.enLocation')}
         serre
         biens={aLouer}
         lienTout={{ to: '/louer', label: t('accueil.voirLocations') }}
       />
 
-      {/* LES VILLES VIENNENT JUSTE APRÈS LES DEUX RUBANS DE BIENS.
+      {/* LES VILLES, puis les réseaux, puis la respiration.
           On a vu ce qu'il y a à vendre et à louer ; la question suivante est
-          « où ? ». */}
+          « où ? », puis « à quoi ça ressemble », puis « qui êtes-vous ». */}
       <GrilleVilles />
 
-      {/* La respiration : une photographie du secteur, pleine page. */}
+      <BandeReseaux />
+
+      {/* La respiration : une photographie du secteur, pleine page, et ce
+          qu'IMMOVIA met en avant. */}
       <ArtDeVivre />
 
-      <PourquoiNous />
       <AvisClients />
-      <BandeReseaux />
-      <Newsletter />
       <VendreCTA />
       <EquipeTeaser />
       <RecrutementTeaser />
       <BlocAgence />
 
-      {/* LE JOURNAL N'EST PLUS SUR L'ACCUEIL.
+      {/* CE QUI A ÉTÉ RETIRÉ DE L'ACCUEIL, ET POURQUOI.
+
+          « Pourquoi nous choisir » : quatre piliers dépliables. Leur contenu
+          n'est pas perdu — il est devenu ce qu'IMMOVIA met en avant, sous la
+          photographie de la bande « vie en Moselle-Est », où il tombe au bon
+          moment plutôt que dans une section à lui.
+
+          « La lettre d'IMMOVIA » : un formulaire d'inscription qui n'était
+          relié à rien. Une page d'accueil n'a pas à porter un champ qui ne
+          mène nulle part.
+
+          Les trois étapes « Acheter / Louer / Vendre » : la barre les porte
+          déjà, et chacune a son panneau. Les répéter en bas de page, c'est
+          proposer une troisième fois ce qu'on a proposé deux fois.
+
+          LE JOURNAL N'EST PLUS SUR L'ACCUEIL non plus.
           Il reste atteignable depuis la barre (« Le journal », à droite du
           logo), depuis le panneau « L'agence » et depuis le pied de page. Les
           articles s'adressent d'abord aux moteurs ; leur donner une section de
