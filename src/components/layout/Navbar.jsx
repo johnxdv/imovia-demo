@@ -322,6 +322,9 @@ export function Navbar() {
           Aller au contenu
         </a>
 
+        {/* Le filet sur lequel la barre vient se poser à l'arrivée. */}
+        <span aria-hidden="true" className="intro-filet" />
+
         <div className="container-large">
           <div className="relative z-10 grid h-[72px] grid-cols-[auto_1fr_auto] items-center gap-4 lg:h-[94px] lg:grid-cols-[1fr_auto_1fr]">
             {/* ---- Gauche : la navigation ------------------------------- */}
@@ -329,13 +332,15 @@ export function Navbar() {
               aria-label="Navigation principale"
               className="hidden items-center gap-10 xl:gap-[5.25rem] lg:flex"
             >
-              {navBarre.map((item) => {
+              {navBarre.map((item, i) => {
                 const aUnPanneau = Boolean(PANNEAUX[item.to])
                 const label = CLE_NAV[item.to] ? t(CLE_NAV[item.to]) : item.label
 
                 return (
                   <div
                     key={item.to}
+                    className="intro-descend"
+                    style={{ '--rang': i }}
                     onMouseEnter={() => {
                       annulerFermeture()
                       setPanneau(aUnPanneau ? item.to : null)
@@ -383,12 +388,12 @@ export function Navbar() {
                 Il passe à gauche sous le gabarit ordinateur : au téléphone, la
                 navigation disparaît et il ne reste rien à sa gauche pour le
                 tenir au milieu. */}
-            <div className="justify-self-start lg:justify-self-center">
+            <div className="intro-descend justify-self-start lg:justify-self-center" style={{ '--rang': 4 }}>
               <Wordmark onClick={() => setOpen(false)} surFond={encreSombre} />
             </div>
 
             {/* ---- Droite : journal, contact, réglages, action ---------- */}
-            <div className="flex items-center justify-end gap-3 sm:gap-5">
+            <div className="intro-descend flex items-center justify-end gap-3 sm:gap-5" style={{ '--rang': 5 }}>
               {/* LE JOURNAL ET LES FAVORIS ONT QUITTÉ LA BARRE.
                   Le journal reste atteignable depuis le panneau « L'agence »
                   et le pied de page ; les favoris depuis le volet mobile et le

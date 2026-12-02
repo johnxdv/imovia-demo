@@ -4,6 +4,7 @@ import { Navbar } from './components/layout/Navbar'
 import { Footer } from './components/layout/Footer'
 import { ScrollToTop } from './components/layout/ScrollToTop'
 import { MetaRoute } from './components/layout/MetaRoute'
+import { useArrivee } from './lib/useArrivee'
 
 /**
  * Une page par morceau JavaScript, chargée à la demande.
@@ -47,6 +48,9 @@ const Seo = lazy(() => import('./pages/Seo'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
 export default function App() {
+  // Retire `data-intro` à la fin de la séquence, et la coupe au premier geste.
+  useArrivee()
+
   return (
     <div className="flex min-h-screen flex-col bg-ink">
       <ScrollToTop />

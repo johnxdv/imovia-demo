@@ -1,20 +1,64 @@
+import { useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { EASE } from '../../lib/motion'
 import { useLangue } from '../../lib/langue'
 import { RechercheHero } from './RechercheHero'
 
 /**
- * LA PHOTO D'ACCUEIL — un seul fichier, à remplacer tel quel.
+ * LA VIDÉO D'ACCUEIL — un seul fichier, à remplacer tel quel.
  *
- * C'est le visuel qui porte toute la page : il n'est ni découpé, ni décliné,
- * ni recomposé ailleurs. Déposer une autre image à la même adresse suffit à
- * changer l'accueil du site, sans toucher à une ligne de code.
+ * C'est le plan qui porte toute la page : un survol en drone, 7,6 secondes,
+ * en boucle et sans son. Déposer un autre fichier à la même adresse suffit à
+ * changer l'accueil du site.
  *
- * Format attendu : paysage, 2 000 px de large au moins, sujet dans la moitié
- * haute — le bas de l'image est couvert par l'accroche et le module de
- * recherche.
+ * ─── CE QU'IL A FALLU EN FAIRE ──────────────────────────────────────────
+ *
+ * La source était en HEVC avec une piste audio, 1080p, 9,7 Mo. Le HEVC est
+ * lu par Safari mais PAS par Chrome ni Firefox sur la plupart des systèmes :
+ * servi tel quel, l'accueil aurait été noir pour la majorité des visiteurs.
+ * Elle est donc transcodée en H.264, qui se lit partout.
+ *
+ * ─── L'AFFICHE N'EST PAS UN DÉTAIL ──────────────────────────────────────
+ *
+ * `poster` est la PREMIÈRE IMAGE de cette vidéo, extraite d'elle. Elle
+ * s'affiche instantanément pendant que les six méga-octets arrivent, et elle
+ * se raccorde donc au plan sans rupture — une autre photographie aurait fait
+ * un saut au démarrage. C'est aussi elle que voit quelqu'un dont le
+ * navigateur refuse la lecture automatique, ou qui a coupé les vidéos.
+ *
+ * ─── L'ARRIVÉE N'ATTEND PAS LA VIDÉO ────────────────────────────────────
+ *
+ * La séquence d'arrivée se déroule sur un minuteur, pas sur le chargement du
+ * fichier. C'est délibéré : la faire attendre aurait transformé une
+ * connexion lente en écran figé. L'affiche couvre l'écran dès le premier
+ * instant, la page se pose dessus, et la vidéo prend le relais quand elle
+ * est prête — sans que personne n'ait attendu.
  */
-const PHOTO = '/images/accueil-hero.jpg'
+const VIDEO = '/videos/accueil-drone.mp4'
+const VIDEO_LEGERE = '/videos/accueil-drone-540.mp4'
+const AFFICHE = '/videos/accueil-drone-poster.jpg'
+
+/**
+ * DEUX ENCODAGES, ET LE CHOIX SE FAIT AU MONTAGE.
+ *
+ * 6,4 Mo en 720p, 4,1 Mo en 540p. Sur un téléphone en données cellulaires,
+ * deux mégaoctets de différence pour une image qui sera de toute façon
+ * réduite à la largeur d'une paume, c'est le genre d'arbitrage qui ne se
+ * discute pas.
+ *
+ * Le choix est fait UNE FOIS, au montage, et non à chaque redimensionnement :
+ * changer la source d'une vidéo en cours de lecture la fait repartir de zéro,
+ * et personne ne veut voir le plan redémarrer parce qu'il a tourné son
+ * téléphone.
+ *
+ * `<source media>` aurait été plus déclaratif, mais les navigateurs ne
+ * réévaluent pas ces conditions de façon fiable — c'est une mécanique prévue
+ * pour les images, pas pour les vidéos.
+ */
+function sourceAdaptee() {
+  if (typeof window === 'undefined') return VIDEO
+  return window.innerWidth < 768 ? VIDEO_LEGERE : VIDEO
+}
 
 /**
  * Hero de la page d'accueil.
@@ -44,6 +88,7 @@ const PHOTO = '/images/accueil-hero.jpg'
 export function Hero() {
   const reduce = useReducedMotion()
   const { t } = useLangue()
+  const [source] = useState(sourceAdaptee)
 
   const apparait = (delai = 0) => ({
     initial: reduce ? false : { opacity: 0, y: 20 },
@@ -62,14 +107,19 @@ export function Hero() {
       {/* La photographie. `fetchPriority` haute et chargement immédiat : c'est
           le plus grand élément de l'écran, donc celui qui décide du temps
           d'affichage perçu. */}
-      <img
-        src={PHOTO}
-        alt=""
+      <video
+        src={source}
+        poster={AFFICHE}
+        autoPlay
+        muted
+        loop
+        playsInline
+        // `none` plutôt que `auto` : l'affiche tient l'écran, et rien dans la
+        // première seconde ne dépend de la vidéo. La laisser se précipiter sur
+        // le réseau l'aurait mise en concurrence avec la police et le CSS, qui
+        // eux décident de ce que le visiteur voit.
+        preload="none"
         aria-hidden="true"
-        width={2200}
-        height={1650}
-        fetchpriority="high"
-        decoding="async"
         className="absolute inset-0 -z-10 h-full w-full object-cover"
       />
 
@@ -113,7 +163,8 @@ export function Hero() {
         <div className="flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
           <motion.p
             {...apparait(0.05)}
-            className="font-display text-[length:clamp(2.4rem,4.45vw,4rem)] font-normal leading-[1.15] tracking-[-0.05em] text-[#F2EBDF]"
+            style={{ '--rang': 0 }}
+            className="intro-monte font-display text-[length:clamp(2.4rem,4.45vw,4rem)] font-normal leading-[1.15] tracking-[-0.05em] text-[#F2EBDF]"
           >
             <span className="block">{t('accueil.accrocheA')}</span>
             <span className="block">{t('accueil.accrocheB')}</span>
@@ -121,7 +172,8 @@ export function Hero() {
 
           <motion.h1
             {...apparait(0.18)}
-            className="max-w-[24rem] font-sans text-[1.25rem] font-normal leading-[1.3] tracking-[-0.0125em] text-[#F2EBDF]/85 lg:pb-2 lg:text-right"
+            style={{ '--rang': 1 }}
+            className="intro-monte max-w-[24rem] font-sans text-[1.25rem] font-normal leading-[1.3] tracking-[-0.0125em] text-[#F2EBDF]/85 lg:pb-2 lg:text-right"
           >
             {t('accueil.sousTitreA')}
             {/* L'italique est en serif, comme chez eux : c'est le contraste

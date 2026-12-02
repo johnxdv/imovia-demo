@@ -57,6 +57,36 @@
         }
       })()
     </script>
+
+    <!-- L'ARRIVÉE, DÉCIDÉE AVANT LE PREMIER AFFICHAGE.
+         Même raison que pour le thème : si ce choix se faisait dans
+         l'application, la page serait déjà peinte quand React s'exécute, et
+         le visiteur verrait la barre apparaître puis disparaître pour
+         rejouer son arrivée. Il faut donc trancher ici, de façon synchrone.
+
+         TROIS CONDITIONS, ET ELLES SONT TOUTES DES REFUS :
+           — seulement sur la page d'accueil, c'est la seule qui porte la
+             vidéo ;
+           — seulement à la première visite de la session, sinon on
+             imposerait deux secondes d'attente à chaque retour ;
+           — jamais si le système demande à réduire les animations.
+
+         Le drapeau est posé TOUT DE SUITE, avant même que la séquence ne
+         joue : si le visiteur recharge en cours d'animation, il ne la
+         revoit pas. -->
+    <script>
+      (function () {
+        try {
+          if (location.pathname !== '/') return
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+          if (sessionStorage.getItem('immovia-arrivee')) return
+          sessionStorage.setItem('immovia-arrivee', '1')
+          document.documentElement.setAttribute('data-intro', '1')
+        } catch (e) {
+          /* Pas de stockage de session : on n'anime pas, c'est le bon repli. */
+        }
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

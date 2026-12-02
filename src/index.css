@@ -348,6 +348,114 @@
   }
 
   /* Le ruban d'un carrousel : défilement horizontal au doigt, sans barre. */
+  /* ══════════════════════════════════════════════════════════════════════
+     L'ARRIVÉE — la première seconde du site.
+
+     La vidéo est là dès le premier instant ; le reste de la page se pose
+     dessus, pièce par pièce. La barre descend, puis l'accroche monte, puis
+     le module de recherche s'ouvre.
+
+     POURQUOI DES VOLETS ET PAS DES FONDUS. Un fondu vers le haut est le
+     mouvement par défaut de toutes les bibliothèques d'animation, et c'est
+     exactement ce qui le rend anonyme. Ici chaque élément est DÉCOUVERT par
+     un volet (`clip-path`) qui balaie dans le sens de son arrivée : la barre
+     se révèle du haut vers le bas, l'accroche du bas vers le haut, le champ
+     de recherche de la gauche vers la droite. Rien n'apparaît, tout se
+     dévoile — c'est le geste d'un instrument qui s'allume, pas d'un élément
+     qui surgit.
+
+     Aucun halo, aucun flou, aucun rebond : ce sont les trois marques des
+     animations faites à la va-vite, et elles se repèrent immédiatement.
+
+     TOUT EST PILOTÉ PAR UN SEUL ATTRIBUT. `data-intro` est posé sur <html>
+     par le script d'amorçage, AVANT le premier affichage — comme le thème.
+     Sans lui, aucune de ces règles ne s'applique et la page est simplement
+     là : un visiteur qui revient, ou qui demande à réduire les animations,
+     ne voit rien de tout ceci et n'attend pas une seconde.
+     ══════════════════════════════════════════════════════════════════════ */
+
+  /* Le filet qui se trace en haut, et sur lequel la barre vient se poser. */
+  .intro-filet {
+    @apply pointer-events-none absolute inset-x-0 top-0 z-10 h-px origin-left bg-[#F2EBDF]/30;
+    transform: scaleX(0);
+  }
+  html[data-intro] .intro-filet {
+    animation: intro-trait 640ms cubic-bezier(0.22, 1, 0.36, 1) 220ms both;
+  }
+
+  /* La barre : chaque pièce se découvre du haut vers le bas. */
+  html[data-intro] .intro-descend {
+    animation: intro-descend 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(680ms + var(--rang, 0) * 55ms);
+  }
+
+  /* Le contenu du hero : découvert du bas vers le haut. */
+  html[data-intro] .intro-monte {
+    animation: intro-monte 860ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(1120ms + var(--rang, 0) * 150ms);
+  }
+
+  /* Le champ de recherche s'ouvre de la gauche vers la droite. */
+  html[data-intro] .intro-ouvre {
+    animation: intro-ouvre 720ms cubic-bezier(0.22, 1, 0.36, 1) 1560ms both;
+  }
+  html[data-intro] .intro-contenu-champ {
+    animation: intro-apparait 460ms linear 2020ms both;
+  }
+
+  @keyframes intro-trait {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes intro-descend {
+    from {
+      opacity: 0;
+      transform: translateY(-9px);
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  @keyframes intro-monte {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+      clip-path: inset(100% 0 0 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  @keyframes intro-ouvre {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  @keyframes intro-apparait {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
   .ruban {
     @apply flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth;
     scrollbar-width: none;
