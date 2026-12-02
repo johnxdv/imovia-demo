@@ -34,11 +34,12 @@ const legalFooterLinks = (t) => [
 const socialIcons = { Instagram, LinkedIn: Linkedin }
 
 // Lien commun à toute la colonne, avec une zone tactile généreuse.
-const linkClass = 'inline-block py-1 -my-1 text-ink/70 transition-colors hover:text-brass'
+const linkClass =
+  'inline-block py-1 -my-1 text-[#F9F2E9]/75 transition-colors hover:text-[#F9F2E9]'
 
 function ColTitle({ children }) {
   return (
-    <h2 className="mb-5 font-mono text-[0.66rem] uppercase tracking-micro text-ink/45">{children}</h2>
+    <h2 className="mb-5 font-mono text-[0.66rem] uppercase tracking-micro text-[#F9F2E9]/55">{children}</h2>
   )
 }
 
@@ -47,22 +48,35 @@ export function Footer() {
   const { t, langue } = useLangue()
 
   return (
-    // Le pied de page se détache du corps du site par sa surface — un ton plus
-    // dense que le fond — et par le filet qui l'ouvre. Il ne change pas de
-    // monde : dans les deux thèmes, c'est la même famille de couleurs, un cran
-    // plus bas.
-    <footer className="border-t border-ink/10 bg-stone text-ink">
-      <div className="container-page py-16 sm:py-24">
+    /*
+      LE PIED DE PAGE EST UNE CARTE POSÉE SUR LA PAGE, pas une bande qui la
+      ferme. Relevé chez la référence à 1440 px : l'enveloppe garde le fond du
+      site et 32 px de marge latérale, 16 px en bas ; la carte fait 1 376 px,
+      porte un rayon de 8 px et le même bleu pétrole que le bloc des communes —
+      #436B78.
+
+      Les 16 px conservés SOUS la carte ne sont pas un oubli de symétrie :
+      sans eux, la carte toucherait le bas de la fenêtre et redeviendrait une
+      bande. C'est cette lisière d'ivoire qui dit qu'elle est posée.
+
+      La couleur est écrite en valeur fixe, comme les deux autres aplats de la
+      page : un bleu de marque n'a pas de version claire et une version
+      sombre, et l'encre ivoire posée dessus suit la même règle.
+    */
+    <footer className="bg-ink px-5 pb-4 sm:px-8">
+      <div className="mx-auto w-full max-w-large rounded-[8px] bg-[#436B78] px-6 pb-8 pt-12 text-[#F9F2E9] sm:px-8 sm:pb-8 sm:pt-[46px]">
 
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-4">
           {/* IMMOVIA + coordonnées */}
           <div>
-            <span className="font-display text-[1.7rem] font-normal tracking-[-0.02em] text-ink">{agency.name}</span>
+            <span className="font-display text-[1.7rem] font-normal tracking-[-0.02em] text-[#F9F2E9]">
+              {agency.name}
+            </span>
 
             <ul className="mt-6 space-y-4 text-sm">
               <li>
                 <a href={agency.phoneHref} className={`inline-flex items-center gap-2.5 ${linkClass}`}>
-                  <Phone className="h-4 w-4 shrink-0 text-brass" strokeWidth={1.6} aria-hidden="true" />
+                  <Phone className="h-4 w-4 shrink-0 text-[#F9F2E9]/60" strokeWidth={1.6} aria-hidden="true" />
                   <span className="font-mono">{agency.phone}</span>
                 </a>
               </li>
@@ -71,7 +85,7 @@ export function Footer() {
                   href={`mailto:${agency.email}`}
                   className={`inline-flex items-center gap-2.5 ${linkClass}`}
                 >
-                  <Mail className="h-4 w-4 shrink-0 text-brass" strokeWidth={1.6} aria-hidden="true" />
+                  <Mail className="h-4 w-4 shrink-0 text-[#F9F2E9]/60" strokeWidth={1.6} aria-hidden="true" />
                   <span className="font-mono">{agency.email}</span>
                 </a>
               </li>
@@ -82,7 +96,7 @@ export function Footer() {
                   rel="noreferrer noopener"
                   className={`inline-flex items-start gap-2.5 ${linkClass}`}
                 >
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brass" strokeWidth={1.6} aria-hidden="true" />
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#F9F2E9]/60" strokeWidth={1.6} aria-hidden="true" />
                   <span>
                     {agency.address.line1}
                     <br />
@@ -101,7 +115,7 @@ export function Footer() {
                 <li key={p.reference}>
                   <Link to={`/bien/${p.reference}`} className={`group flex flex-col ${linkClass}`}>
                     <span>{p.titre}</span>
-                    <span className="font-mono text-xs text-ink/40">
+                    <span className="font-mono text-xs text-[#F9F2E9]/45">
                       {p.ville} · {p.reference}
                     </span>
                   </Link>
@@ -154,13 +168,13 @@ export function Footer() {
             mentions légales que personne n'a relus. La phrase n'apparaît
             qu'en allemand, parce qu'elle n'a de sens que là. */}
         {langue === 'de' ? (
-          <p className="mt-14 max-w-3xl border-t border-ink/10 pt-8 text-[0.86rem] leading-relaxed text-ink/50">
+          <p className="mt-14 max-w-3xl border-t border-[#F9F2E9]/20 pt-8 text-[0.86rem] leading-relaxed text-[#F9F2E9]/60">
             {t('langue.contenuFr')}
           </p>
         ) : null}
 
-        <div className="mt-16 flex flex-col gap-8 border-t border-ink/10 pt-8 sm:flex-row sm:items-center sm:justify-between">
-          <p className="font-mono text-xs text-ink/45">
+        <div className="mt-16 flex flex-col gap-8 border-t border-[#F9F2E9]/20 pt-8 sm:flex-row sm:items-center sm:justify-between">
+          <p className="font-mono text-xs text-[#F9F2E9]/55">
             © {new Date().getFullYear()} {agency.name}. {t('pied.droits')}
           </p>
 
@@ -175,7 +189,7 @@ export function Footer() {
                     target="_blank"
                     rel="noreferrer noopener"
                     aria-label={s.label}
-                    className="-m-2 inline-flex items-center justify-center p-2 text-ink/60 transition-colors hover:text-brass"
+                    className="-m-2 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#F9F2E9]/25 text-[#F9F2E9]/80 transition-colors hover:border-[#F9F2E9] hover:text-[#F9F2E9]"
                   >
                     {Icon ? <Icon className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" /> : s.label}
                   </a>

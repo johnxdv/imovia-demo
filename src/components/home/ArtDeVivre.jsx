@@ -1,139 +1,149 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import { useLangue } from '../../lib/langue'
+import { useParallaxe } from '../../lib/useParallaxe'
 import { photosSecteur } from '../../data/photos'
 
 /**
- * « LA VIE EN MOSELLE-EST » — la respiration de la page.
+ * « LA VIE EN MOSELLE-EST » — un chapitre entier posé sur une seule image.
  *
- * ─── CE QUE CETTE SECTION REMPLACE ──────────────────────────────────────
+ * ─── CE QUE LA RÉFÉRENCE FAIT ICI, ET QUE J'AVAIS MANQUÉ ────────────────
  *
- * Le bloc « À propos d'IMMOVIA » : deux colonnes, trois paragraphes à gauche,
- * une photographie à droite. Du texte de présentation, disposé comme du texte
- * de présentation. La référence traite ce moment-là autrement, et mieux : une
- * photographie PLEINE PAGE, un intitulé discret sur un rail à gauche, et une
- * seule phrase posée dessus. Pas d'arguments, pas de liste — une image et une
- * adresse.
+ * Ma première version était une bande photographique de 86 vh avec une phrase
+ * dessus. La leur n'est pas une bande : c'est une SECTION DE 1,65 ÉCRAN, et
+ * tout le propos y descend par-dessus la même photographie — la phrase
+ * d'abord, puis des rangées numérotées. On ne traverse pas une illustration,
+ * on traverse un lieu.
  *
- * ─── LA PHRASE, ET SON ITALIQUE ─────────────────────────────────────────
+ * ─── LES TROIS COUCHES ──────────────────────────────────────────────────
  *
- * Chez eux : « Si le monde entier revient sans cesse sur la Côte d'Azur, ce
- * n'est pas un hasard. » en romain, puis, DANS LA FOULÉE et sans retour à la
- * ligne, « Entre mer et collines, de Cannes à Menton, un art de vivre. » en
- * italique. L'italique ne souligne pas un mot : il change de voix au milieu du
- * paragraphe, comme une incise. C'est ce mouvement-là qui est repris.
+ *   la fenêtre …… découpe, ne bouge jamais ;
+ *   la couche mobile …… translatée de −15 % à +15 % de la hauteur ;
+ *   l'image …… posée dedans, en `cover`.
  *
- * LES MOTS SONT CEUX DE L'AGENCE. « Entre Sarreguemines, Saint-Avold et
- * Forbach » vient de sa page À propos ; « confiance, proximité et engagement »
- * aussi. Rien n'a été écrit pour l'occasion : la refonte est visuelle, et une
- * phrase d'ambiance inventée sur une agence qu'on ne connaît pas se repère à
- * dix mètres.
+ * La loi du mouvement, relevée au pixel, est dans `useParallaxe`.
  *
- * ─── LA PHOTOGRAPHIE EST D'ICI ──────────────────────────────────────────
+ * ─── LE VOILE EST UNE RAMPE, PAS UN VOILE ───────────────────────────────
  *
- * La vallée de la Blies, entre Moselle et Sarre. Pas une villa de catalogue :
- * un lieu que les gens du secteur reconnaissent. Crédits et licence dans
- * `src/data/photos.js`.
+ * Chez eux : `linear-gradient(transparent 0 %, noir 100 %)` sur toute la
+ * hauteur. Ce n'est pas un assombrissement uniforme, c'est une pente. La
+ * phrase du haut repose donc sur l'image presque brute, tandis que les
+ * rangées du bas reposent sur du quasi-noir — ce qui permet d'y mettre du
+ * texte dense sans jamais écraser le premier plan. Un voile plat aurait
+ * terni la photographie partout pour ne servir qu'en bas.
+ *
+ * ─── LA HAUTEUR MINIMALE N'EST PAS DÉCORATIVE ───────────────────────────
+ *
+ * 165 vh. En dessous d'environ 118 vh, la course de ±15 % découvrirait un
+ * liseré en bas de l'image : la démonstration est dans `useParallaxe`. Ne pas
+ * la baisser sans refaire le calcul.
  */
 
-/**
- * CE QU'IMMOVIA MET EN AVANT.
- *
- * Ce sont les quatre engagements que le site porte déjà — proximité,
- * confiance, exigence, innovation — avec leurs textes repris mot pour mot.
- * Ils occupaient une section à eux, « Pourquoi nous choisir », faite de
- * panneaux dépliables : il fallait cliquer quatre fois pour lire quatre
- * paragraphes courts.
- *
- * Ils sont ici en clair, tous visibles d'un coup, juste sous la
- * photographie — au moment où l'on vient de regarder le pays et où la
- * question « et vous, qui êtes-vous ? » se pose d'elle-même.
- *
- * CE NE SONT PAS DES LIENS. C'est ce que l'agence dit d'elle, pas une
- * navigation : une flèche à côté d'« Exigence » promettrait une page qui
- * n'existe pas.
- */
+/** Ce qu'IMMOVIA met en avant — les engagements que le site porte déjà. */
 const ENGAGEMENTS = ['proximite', 'confiance', 'exigence', 'innovation']
 
 export function ArtDeVivre() {
   const { t } = useLangue()
+  const { sectionRef, coucheRef } = useParallaxe()
   const photo = photosSecteur.bliesVallee
 
   return (
-    <section className="bg-ink">
-      {/* LA BANDE PHOTOGRAPHIQUE.
-          `min-h-[86vh]` : chez eux l'image occupe presque tout l'écran, et
-          c'est ce qui fait la pause. Une bande de 40 % de hauteur serait une
-          illustration ; à 86 %, c'est un lieu où l'on entre. */}
-      <div className="relative isolate flex min-h-[86vh] items-center overflow-hidden">
-        <img
-          src={photo.src}
-          alt={photo.alt}
-          width={2200}
-          height={1467}
-          loading="lazy"
-          decoding="async"
-          className="absolute inset-0 -z-10 h-full w-full object-cover"
-        />
-        {/* Voile en noir littéral : il assombrit une photographie, et une
-            photographie ne s'éclaircit pas parce qu'on est passé en mode jour. */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-black/70 via-black/40 to-black/20"
-        />
+    <section
+      ref={sectionRef}
+      className="relative isolate min-h-[165vh] overflow-hidden bg-[#1A1613] text-[#F9F2E9]"
+    >
+      {/* ---- La fenêtre, puis la couche mobile, puis l'image ---------- */}
+      <div className="absolute inset-0 -z-10 overflow-clip">
+        <div ref={coucheRef} className="relative h-full w-full will-change-transform">
+          <img
+            src={photo.src}
+            alt={photo.alt}
+            width={2600}
+            height={1733}
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        </div>
+      </div>
 
-        <div className="container-large">
-          <div className="lg:flex lg:items-start lg:gap-4">
-            {/* Le rail, comme sur les carrousels. */}
-            <p className="intitule-rail mb-8 !text-[#F9F2E9]/70 lg:mb-0 lg:w-[198px] lg:shrink-0">
-              {t('accueil.vieMoselle')}
-            </p>
+      {/* La rampe. En noir littéral : elle assombrit une photographie, et une
+          photographie ne s'éclaircit pas parce qu'on est passé en mode jour. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-transparent via-black/45 to-black"
+      />
 
-            <p className="max-w-[46rem] font-display text-[length:clamp(1.9rem,3.4vw,3.1rem)] font-normal leading-[1.22] tracking-[-0.03em] text-[#F9F2E9]">
-              {t('accueil.artPhraseA')}{' '}
-              <em className="font-normal italic text-[#F9F2E9]/85">{t('accueil.artPhraseB')}</em>
+      {/* Le filet d'ouverture, 1 px d'ivoire à 20 % — leur détail. */}
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-[#F9F2E9]/20" />
+
+      <div className="container-large flex min-h-[165vh] flex-col justify-between py-24 sm:py-32">
+        {/* ---- La phrase, en haut ------------------------------------- */}
+        <div className="lg:flex lg:items-start lg:gap-4">
+          <p className="intitule-rail mb-8 !text-[#F9F2E9]/70 lg:mb-0 lg:w-[198px] lg:shrink-0">
+            {t('accueil.vieMoselle')}
+          </p>
+
+          <p className="max-w-[46rem] font-display text-[length:clamp(1.9rem,3.4vw,3.1rem)] font-normal leading-[1.22] tracking-[-0.03em]">
+            {t('accueil.artPhraseA')}{' '}
+            <em className="font-normal italic text-[#F9F2E9]/85">{t('accueil.artPhraseB')}</em>
+          </p>
+        </div>
+
+        {/* ---- Les rangées numérotées, en bas ------------------------- */}
+        <div className="mt-24">
+          <p className="intitule-rail !max-w-none !text-[#F9F2E9]/55">
+            {t('accueil.aProposIntitule')}
+          </p>
+
+          <ul className="mt-10">
+            {ENGAGEMENTS.map((cle, i) => (
+              <li
+                key={cle}
+                className="grid grid-cols-1 gap-x-16 gap-y-3 border-t border-[#F9F2E9]/15 py-7 lg:grid-cols-[1fr_1fr]"
+              >
+                <h3 className="flex items-baseline gap-4 font-display text-[length:clamp(1.4rem,2.2vw,2rem)] font-normal tracking-[-0.03em]">
+                  <span className="font-mono text-[0.72rem] tracking-[0.06em] text-[#C9A66B]">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  {t(`engagement.${cle}.titre`)}
+                </h3>
+                <p className="max-w-[34rem] text-[0.95rem] leading-relaxed text-[#F9F2E9]/70">
+                  {t(`engagement.${cle}.texte`)}
+                </p>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-12 flex flex-wrap items-center justify-between gap-6 border-t border-[#F9F2E9]/15 pt-8">
+            <Link
+              to="/equipe"
+              className="group/v inline-flex items-center gap-2 text-[0.95rem] text-[#F9F2E9] underline decoration-[#F9F2E9]/35 underline-offset-[6px] transition-colors hover:decoration-[#F9F2E9]"
+            >
+              {t('accueil.faireConnaissance')}
+              <ArrowRight
+                className="h-4 w-4 transition-transform duration-300 ease-plan group-hover/v:translate-x-1"
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
+            </Link>
+
+            {/* Le crédit : la licence l'exige, et sa place est au bas de
+                l'image qu'il concerne. */}
+            <p className="text-[0.62rem] text-[#F9F2E9]/35">
+              {photo.lieu} · {photo.auteur} ·{' '}
+              <a
+                href={photo.licenceHref}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="underline underline-offset-2 transition-colors hover:text-[#F9F2E9]/70"
+              >
+                {photo.licence}
+              </a>
             </p>
           </div>
         </div>
-
-        {/* Le crédit de la photographie, discret mais présent : la licence
-            l'exige, et une mention en bas d'image est l'usage. */}
-        <p className="absolute bottom-4 right-5 text-[0.62rem] text-white/40 sm:right-8">
-          {photo.lieu} · {photo.auteur} ·{' '}
-          <a
-            href={photo.licenceHref}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="underline underline-offset-2 transition-colors hover:text-white/70"
-          >
-            {photo.licence}
-          </a>
-        </p>
       </div>
-
-      {/* Les engagements, sous la photographie. */}
-      <div className="container-large py-16 sm:py-24">
-        <p className="intitule-section">{t('accueil.aProposIntitule')}</p>
-
-        <ul className="mt-12 grid grid-cols-1 gap-x-12 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-          {ENGAGEMENTS.map((cle) => (
-            <li key={cle}>
-              <h3 className="font-display text-[1.6rem] font-normal tracking-[-0.03em] text-ink">
-                {t(`engagement.${cle}.titre`)}
-              </h3>
-              <p className="mt-4 text-[0.95rem] leading-relaxed text-ink/65">
-                {t(`engagement.${cle}.texte`)}
-              </p>
-            </li>
-          ))}
-        </ul>
-
-        <Link to="/equipe" className="pilule-contour mt-12">
-          {t('accueil.faireConnaissance')}
-          <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-        </Link>
-      </div>
-
     </section>
   )
 }
