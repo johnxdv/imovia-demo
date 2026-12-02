@@ -1,17 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useReducedMotion } from 'framer-motion'
-import {
-  ShieldCheck,
-  ArrowRight,
-  MapPin,
-  Award,
-  Lightbulb,
-  ChevronLeft,
-  ChevronRight,
-  UserRound,
-} from 'lucide-react'
+import { UserRound } from 'lucide-react'
 import { Hero } from '../components/home/Hero'
+import { CarrouselBiens } from '../components/home/CarrouselBiens'
+import { GrilleVilles } from '../components/home/GrilleVilles'
+import { BandeReseaux } from '../components/home/BandeReseaux'
+import { Newsletter } from '../components/home/Newsletter'
+import { ArtDeVivre } from '../components/home/ArtDeVivre'
+import { PourquoiNous } from '../components/home/PourquoiNous'
+import { AvisClients } from '../components/home/AvisClients'
+import { JournalTeaser } from '../components/home/JournalTeaser'
+import { BlocAgence } from '../components/home/BlocAgence'
 import { Section } from '../components/ui/Section'
 import { Reveal, RevealGroup, RevealChild } from '../components/ui/Reveal'
 import { PlanFrame } from '../components/ui/PlanFrame'
@@ -21,57 +19,13 @@ import { Button } from '../components/ui/Button'
 import { photoUrl, localPhoto } from '../lib/format'
 import { PhotoLocale } from '../components/ui/PhotoLocale'
 import { team } from '../data/team'
-import { latestAvailable } from '../lib/properties'
+import { availableFor } from '../lib/properties'
+import { useLangue } from '../lib/langue'
 
 // Photo d'ouverture de la section « À propos » — les bords de la Sarre à
 // Sarreguemines, fournie par l'agence et déclinée en quatre largeurs. Le
 // recadrage reste au `object-cover` : l'image n'est jamais étirée.
 const SARREGUEMINES = localPhoto('/photos/sarreguemines', [480, 768, 1100, 1304])
-
-const valeurs = [
-  {
-    icon: MapPin,
-    titre: 'Proximité',
-    texte:
-      'En étant entièrement disponibles pour vous, en connaissant chaque quartier, chaque rue et les réalités de notre secteur pour vous apporter des conseils pertinents.',
-  },
-  {
-    icon: ShieldCheck,
-    titre: 'Confiance',
-    texte:
-      'En construisant une relation basée sur la transparence, la sincérité et le respect de nos engagements.',
-  },
-  {
-    icon: Award,
-    titre: 'Exigence',
-    texte:
-      'En valorisant chaque bien grâce à une présentation soignée, des photos professionnelles, une communication de qualité et une sélection rigoureuse des acquéreurs.',
-  },
-  {
-    icon: Lightbulb,
-    titre: 'Innovation',
-    texte:
-      'En associant les méthodes traditionnelles qui ont fait leurs preuves aux outils numériques les plus performants pour offrir une visibilité maximale à votre bien.',
-  },
-]
-
-const orientations = [
-  {
-    to: '/acheter',
-    titre: 'Acheter',
-    texte: 'Découvrez nos biens disponibles et trouvez celui qui correspond à votre projet.',
-  },
-  {
-    to: '/louer',
-    titre: 'Louer',
-    texte: 'Découvrez nos biens à louer et trouvez votre prochain chez-vous.',
-  },
-  {
-    to: '/vendre',
-    titre: 'Vendre',
-    texte: 'De l’estimation à la signature, nous vous accompagnons à chaque étape.',
-  },
-]
 
 function About() {
   return (
@@ -128,350 +82,11 @@ function About() {
   )
 }
 
-/**
- * Les quatre valeurs.
- *
- * Plus de trait de plan au-dessus du titre, et le titre remonte contre le haut
- * de l'encadré : la ligne dorée s'y ajoutait à un `py-20` déjà généreux, ce qui
- * poussait « Nos valeurs » au tiers de la hauteur de sa propre section.
- *
- * Le pictogramme est passé AU-DESSUS du titre À CÔTÉ de lui, et c'est ce qui
- * fait tout le gain de hauteur : les deux occupaient deux lignes et un `mt-5`
- * d'écart, ils n'en occupent plus qu'une. Le filet supérieur reste — c'est lui
- * qui sépare les quatre colonnes —, et l'alignement se fait sur la ligne de
- * base du titre plutôt que sur le haut du bloc, pour que l'œil lise « symbole
- * puis mot » et non deux objets superposés.
- */
-function Valeurs() {
-  return (
-    <Section tone="stone" py="py-16 sm:py-20">
-      <Reveal>
-        <h2 className="max-w-3xl text-display-md text-ink">Nos valeurs</h2>
-      </Reveal>
-      <RevealGroup className="mt-10 grid grid-cols-1 gap-x-10 gap-y-8 sm:grid-cols-2 sm:gap-y-10 lg:grid-cols-4">
-        {valeurs.map(({ icon: Icon, titre, texte }) => (
-          <RevealChild key={titre}>
-            <div className="border-t border-ink/15 pt-5">
-              <div className="flex items-center gap-3">
-                <Icon
-                  className="h-6 w-6 shrink-0 text-bottle"
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                />
-                <h3 className="font-display text-xl leading-none text-ink">{titre}</h3>
-              </div>
-              <p className="mt-3 text-sm leading-relaxed text-ink/70">{texte}</p>
-            </div>
-          </RevealChild>
-        ))}
-      </RevealGroup>
-    </Section>
-  )
-}
-
-/**
- * Par où commencer — trois lignes, plus trois cartes à photo.
- *
- * Les photographies d'intérieurs étaient trois images de banque qui ne
- * montraient aucun bien de l'agence et ne disaient rien de plus que le mot
- * « Acheter ». Les retirer rend la rubrique à son propos — trois portes
- * d'entrée — et lui fait gagner la moitié de sa hauteur.
- *
- * Chaque ligne est un lien plein format : toute la bande est cliquable, pas
- * seulement le titre. Le filet supérieur tient lieu de séparateur, le dernier
- * ferme la série. Au survol, la ligne se décale d'un cheveu et la flèche
- * avance — le même geste que les cartes de biens, pour que les deux rubriques
- * se répondent.
- *
- * Sur téléphone, le texte descriptif passe sous le titre plutôt qu'à côté :
- * côte à côte, il tombait à trois mots par ligne.
- */
-function Orientation() {
-  return (
-    <Section
-      tone="ink"
-      divider
-      dividerLabel="Par où commencer"
-      dividerClassName="mb-7 sm:mb-9"
-      py="pt-14 pb-20 sm:pt-16 sm:pb-24"
-    >
-      <RevealGroup className="border-b border-stone/15">
-        {orientations.map((o) => (
-          <RevealChild key={o.to}>
-            <Link
-              to={o.to}
-              className="group flex flex-col gap-2 border-t border-stone/15 py-5 transition-[padding] duration-300 ease-plan hover:pl-2 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brass sm:flex-row sm:items-baseline sm:gap-8 sm:py-7"
-            >
-              {/* Sur téléphone, la flèche se range au bout de la ligne du titre
-                  plutôt qu'en dessous du texte : seule sur sa ligne, elle
-                  ajoutait une rangée vide à chacun des trois blocs. */}
-              <div className="flex items-center justify-between gap-4 sm:w-44 sm:shrink-0 sm:justify-start">
-                <h3 className="font-display text-2xl text-stone">{o.titre}</h3>
-                <ArrowRight
-                  className="h-5 w-5 shrink-0 text-brass transition-transform duration-300 ease-plan group-hover:translate-x-1 sm:hidden"
-                  strokeWidth={1.6}
-                  aria-hidden="true"
-                />
-              </div>
-              <p className="flex-1 text-sm leading-relaxed text-stone/70">{o.texte}</p>
-              <ArrowRight
-                className="hidden h-5 w-5 shrink-0 self-center text-brass transition-transform duration-300 ease-plan group-hover:translate-x-1 sm:block"
-                strokeWidth={1.6}
-                aria-hidden="true"
-              />
-            </Link>
-          </RevealChild>
-        ))}
-      </RevealGroup>
-    </Section>
-  )
-}
-
 // Rythme du défilement automatique et délai de reprise après une action
 // manuelle — assez long pour ne pas reprendre la main sous les doigts du
 // visiteur, assez court pour que la bande reparte d'elle-même.
 const DEFILEMENT_MS = 4500
 const REPRISE_APRES_ACTION_MS = 9000
-
-/**
- * Carrousel « bande continue » des derniers biens.
- *
- * Le ruban affiche la liste deux fois de suite. Avancer incrémente simplement
- * l'index ; quand il atteint la longueur de la liste, le ruban a défilé d'un
- * tour complet et se retrouve visuellement identique à sa position de départ —
- * on le recale alors sur 0, transition coupée, sans que rien ne bouge à
- * l'écran. Reculer depuis 0 fait la manœuvre inverse. D'où une boucle sans fin,
- * sans carte vide, sans saut et sans doublon visible : on ne voit jamais deux
- * fois le même bien à l'écran puisque la seconde copie n'entre en scène que
- * lorsque la première est sortie.
- */
-function DerniersBiens() {
-  const biens = latestAvailable(6)
-  const reduce = useReducedMotion()
-
-  const [perView, setPerView] = useState(3)
-  const [index, setIndex] = useState(0)
-  const [anime, setAnime] = useState(true)
-  // Horodatage de la dernière action manuelle : le défilement automatique
-  // reprend de lui-même passé `REPRISE_APRES_ACTION_MS`.
-  const [derniereAction, setDerniereAction] = useState(0)
-
-  const total = biens.length
-  // En dessous de ce seuil, il n'y a pas de quoi faire défiler : la bande
-  // resterait immobile ou tournerait sur des cartes déjà visibles.
-  const bouclable = total > perView
-
-  // Biens visibles simultanément : 1 (téléphone), 2 (tablette), 3 (ordinateur).
-  useEffect(() => {
-    const compute = () => {
-      const w = window.innerWidth
-      setPerView(w < 640 ? 1 : w < 1024 ? 2 : 3)
-    }
-    compute()
-    window.addEventListener('resize', compute)
-    return () => window.removeEventListener('resize', compute)
-  }, [])
-
-  // Un changement de largeur peut laisser l'index hors de la plage utile.
-  useEffect(() => {
-    setIndex((i) => (total > 0 ? ((i % total) + total) % total : 0))
-  }, [perView, total])
-
-  // Sans animation, le recalage de fin de tour ne peut pas s'appuyer sur
-  // `onTransitionEnd` — il n'y a pas de transition. L'index boucle alors
-  // directement en arithmétique modulaire : même bien affiché, sans le
-  // déplacement du ruban, et sans risque de sortir de la bande.
-  const avancer = useCallback(() => {
-    if (!bouclable) return
-    if (reduce) {
-      setIndex((i) => (i + 1) % total)
-      return
-    }
-    setAnime(true)
-    setIndex((i) => i + 1)
-  }, [bouclable, reduce, total])
-
-  const reculer = useCallback(() => {
-    if (!bouclable) return
-    if (reduce) {
-      setIndex((i) => (i - 1 + total) % total)
-      return
-    }
-    if (index > 0) {
-      setAnime(true)
-      setIndex(index - 1)
-      return
-    }
-    // Depuis la première carte : on saute sans transition à la copie de droite,
-    // puis on recule d'un cran à la frame suivante. Le visiteur ne voit que le
-    // recul.
-    setAnime(false)
-    setIndex(total)
-  }, [bouclable, reduce, index, total])
-
-  // Filet de sécurité : l'index ne sort jamais du ruban, même si la fin de
-  // transition n'a pas été signalée.
-  useEffect(() => {
-    if (total > 0 && index > total) setIndex(index % total)
-  }, [index, total])
-
-  // Recalage après le saut sans transition (aller comme retour).
-  useEffect(() => {
-    if (anime || total === 0) return
-    const id = requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        setAnime(true)
-        setIndex((i) => (i === total ? total - 1 : i))
-      })
-    })
-    return () => cancelAnimationFrame(id)
-  }, [anime, total])
-
-  const action = (fn) => () => {
-    setDerniereAction(Date.now())
-    fn()
-  }
-
-  // Défilement automatique. Suspendu si l'animation est désactivée par le
-  // système (`prefers-reduced-motion`), si l'onglet est en arrière-plan, ou
-  // dans les secondes qui suivent une action manuelle.
-  useEffect(() => {
-    if (reduce || !bouclable) return
-    const id = setInterval(() => {
-      if (document.hidden) return
-      if (Date.now() - derniereAction < REPRISE_APRES_ACTION_MS) return
-      avancer()
-    }, DEFILEMENT_MS)
-    return () => clearInterval(id)
-  }, [reduce, bouclable, derniereAction, avancer])
-
-  // Balayage tactile — même déplacement qu'un appui sur les flèches.
-  const toucheX = useRef(null)
-  const onTouchStart = (e) => {
-    toucheX.current = e.touches[0].clientX
-  }
-  const onTouchEnd = (e) => {
-    if (toucheX.current == null) return
-    const delta = e.changedTouches[0].clientX - toucheX.current
-    toucheX.current = null
-    if (Math.abs(delta) < 45) return
-    setDerniereAction(Date.now())
-    if (delta < 0) avancer()
-    else reculer()
-  }
-
-  // Rondes et non carrées : elles ne bordent plus un bloc, elles flottent sur
-  // le ruban. Centrées verticalement sur la zone de défilement, au-dessus des
-  // cartes (`z-20`) mais sous les commandes de favori, qui restent à portée.
-  const arrowClass =
-    'absolute top-1/2 z-20 inline-flex h-11 w-11 -translate-y-1/2 touch-manipulation items-center justify-center rounded-full border border-ink/20 bg-stone text-ink shadow-[0_6px_18px_-6px_rgba(16,20,28,0.45)] transition-colors duration-300 ease-plan hover:border-brass hover:text-brass'
-
-  // Le ruban porte la liste deux fois : la seconde copie fournit les cartes qui
-  // entrent par la droite en fin de tour.
-  const ruban = bouclable ? [...biens, ...biens] : biens
-
-  return (
-    <Section
-      tone="stone"
-      divider
-      dividerLabel="Sélection"
-      dividerClassName="mb-7 sm:mb-9"
-      py="pt-14 pb-20 sm:pt-16 sm:pb-24"
-    >
-      <Reveal>
-        <h2 className="max-w-2xl text-display-md text-ink">Découvrez nos derniers biens.</h2>
-      </Reveal>
-
-      {/* Le ruban et ses deux flèches. La position relative est portée ICI, et
-          non par la fenêtre masquée : le `maskImage` qui estompe les deux bords
-          s'applique à tout ce que cette fenêtre contient, flèches comprises —
-          posées dedans, elles s'effaceraient exactement là où on les met. */}
-      <div className="relative mt-10">
-        <div
-        className="-mx-3 overflow-hidden"
-        role="region"
-        aria-roledescription="carrousel"
-        aria-label="Nos derniers biens"
-        onTouchStart={onTouchStart}
-        onTouchEnd={onTouchEnd}
-        style={
-          bouclable
-            ? {
-                // Fondu aux deux bords : la carte sortante s'efface vers la
-                // gauche pendant que la suivante se révèle par la droite.
-                maskImage:
-                  'linear-gradient(to right, transparent 0, #000 3.5%, #000 96.5%, transparent 100%)',
-                WebkitMaskImage:
-                  'linear-gradient(to right, transparent 0, #000 3.5%, #000 96.5%, transparent 100%)',
-              }
-            : undefined
-        }
-      >
-        <div
-          className={`flex ${anime && !reduce ? 'transition-transform duration-700 ease-plan' : ''}`}
-          style={{ transform: `translateX(-${index * (100 / perView)}%)` }}
-          onTransitionEnd={(e) => {
-            // L'évènement remonte depuis les cartes, qui ont leurs propres
-            // transitions au survol : seul le ruban lui-même compte.
-            if (e.target !== e.currentTarget) return
-            // Un tour complet : le ruban est visuellement à son point de
-            // départ, on y revient sans transition.
-            if (index >= total) {
-              setAnime(false)
-              setIndex(0)
-            }
-          }}
-        >
-          {ruban.map((p, i) => (
-            <div
-              key={`${p.reference}-${i}`}
-              className="shrink-0 grow-0 px-3"
-              style={{ flexBasis: `${100 / perView}%` }}
-            >
-              <PropertyCard property={p} simplifie />
-            </div>
-          ))}
-          </div>
-        </div>
-
-        {/* Les deux flèches, à mi-hauteur du ruban. Fond plein Warm Stone — le
-            fond de la section — plutôt que translucide : posées sur une photo,
-            des commandes translucides deviennent illisibles sur la moitié des
-            visuels du flux. Elles débordent à peine sur les cartes de bord,
-            que le masque estompe déjà. */}
-        {bouclable ? (
-          <>
-            <button
-              type="button"
-              onClick={action(reculer)}
-              aria-label="Voir le bien précédent"
-              className={`${arrowClass} left-0 -translate-x-1 sm:-translate-x-1/2`}
-            >
-              <ChevronLeft className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={action(avancer)}
-              aria-label="Voir le bien suivant"
-              className={`${arrowClass} right-0 translate-x-1 sm:translate-x-1/2`}
-            >
-              <ChevronRight className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
-            </button>
-          </>
-        ) : null}
-      </div>
-
-      {/* « Voir tous nos biens » seul en bas, contre le bord droit. */}
-      <Reveal delay={0.05}>
-        <div className="mt-9 flex justify-end">
-          <ArrowLink to="/acheter" className="!text-ink hover:!text-brass">
-            Voir tous nos biens
-          </ArrowLink>
-        </div>
-      </Reveal>
-    </Section>
-  )
-}
 
 function VendreCTA() {
   return (
@@ -514,34 +129,6 @@ function VendreCTA() {
         <span className="absolute bottom-0 right-0 h-8 w-8 border-b border-r border-brass/60" />
       </div>
     </section>
-  )
-}
-
-/**
- * Bandeau de contact — volontairement fin.
- *
- * La hauteur totale visée vaut environ trois fois celle du titre. C'est le
- * bouton — plus haut que le titre — qui commande la hauteur de la ligne : le
- * `py` ne fait que l'encadrer, réduit ici aux deux tiers d'une hauteur de titre
- * là où les autres sections respirent sur `py-20 sm:py-28`. Titre et bouton
- * sont centrés sur le même axe (`items-center`), et le bandeau garde les marges
- * latérales du site via `container-page`. Sur mobile, les deux éléments
- * s'empilent avec un écart serré plutôt que de reconstituer un bandeau haut.
- */
-function ContactTeaser() {
-  return (
-    <Section tone="stone" py="py-6 sm:py-7">
-      <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
-        <Reveal>
-          <h2 className="max-w-xl text-display-md text-ink">Parlons de votre projet.</h2>
-        </Reveal>
-        <Reveal delay={0.05}>
-          <Button to="/contact" variant="solidDark" size="lg">
-            Nous contacter
-          </Button>
-        </Reveal>
-      </div>
-    </Section>
   )
 }
 
@@ -664,18 +251,79 @@ function RecrutementTeaser() {
   )
 }
 
+/**
+ * LA PAGE D'ACCUEIL, DANS L'ORDRE DE LA RÉFÉRENCE.
+ *
+ * L'enchaînement suit celui des grandes agences éditoriales : on montre
+ * d'abord les biens — c'est ce qu'on est venu voir —, puis le territoire, puis
+ * l'agence, et seulement ensuite ce qu'elle dit d'elle-même.
+ *
+ *   1. le hero et sa recherche
+ *   2. les biens à vendre, en ruban
+ *   3. les biens à louer, en ruban
+ *   4. la grille des communes, comptée sur les biens réels
+ *   5. l'agence, en toutes lettres
+ *   6. les réseaux (emplacements à remplir)
+ *   7. la lettre d'information (formulaire prêt, non branché)
+ *   8. la bande « vivre en Moselle-Est » et ses trois points
+ *   9. les quatre piliers
+ *  10. les avis clients (emplacements à remplir)
+ *  11. l'appel à l'estimation
+ *  12. le journal
+ *  13. l'équipe, puis le recrutement
+ *  14. les coordonnées de l'agence
+ *
+ * AUCUNE SECTION D'IMMOVIA N'A ÉTÉ PERDUE. Quatre ont changé de forme sans
+ * changer de contenu : « Nos valeurs » est devenue les quatre piliers,
+ * « Par où commencer » les trois points numérotés, « Derniers biens » les deux
+ * rubans, et le bandeau de contact le bloc agence. Les textes sont les mêmes,
+ * aux virgules près.
+ */
 export default function Home() {
+  const { t } = useLangue()
+  const aVendre = availableFor('vente')
+  const aLouer = availableFor('location')
+
   return (
     <>
       <Hero />
+
+      <CarrouselBiens
+        intitule={t('accueil.aLaVente')}
+        titre={
+          <>
+            {t('accueil.titreVente')}
+            <em className="font-normal italic">{t('accueil.titreVenteEm')}</em>
+          </>
+        }
+        biens={aVendre}
+        lienTout={{ to: '/acheter', label: t('accueil.voirVentes') }}
+      />
+
+      <CarrouselBiens
+        intitule={t('accueil.aLaLocation')}
+        titre={
+          <>
+            {t('accueil.titreLocation')}
+            <em className="font-normal italic">{t('accueil.titreLocationEm')}</em>
+          </>
+        }
+        biens={aLouer}
+        lienTout={{ to: '/louer', label: t('accueil.voirLocations') }}
+      />
+
+      <GrilleVilles />
       <About />
-      <Valeurs />
-      <Orientation />
-      <DerniersBiens />
+      <BandeReseaux />
+      <Newsletter />
+      <ArtDeVivre />
+      <PourquoiNous />
+      <AvisClients />
       <VendreCTA />
-      <ContactTeaser />
+      <JournalTeaser />
       <EquipeTeaser />
       <RecrutementTeaser />
+      <BlocAgence />
     </>
   )
 }

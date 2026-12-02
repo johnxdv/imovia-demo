@@ -6,7 +6,7 @@
 export function Badge({ children, variant = 'muted', className = '' }) {
   const styles = {
     muted: 'bg-ink/60 text-stone backdrop-blur-sm border border-white/10',
-    brass: 'bg-brass text-ink border border-brass',
+    brass: 'bg-brass text-sur-or border border-brass',
     outline: 'border border-brass/50 text-brass',
   }
   return (

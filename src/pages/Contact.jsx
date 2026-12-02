@@ -108,7 +108,7 @@ export default function Contact() {
                 <div className="mt-6 flex items-center gap-6">
                   <button
                     type="submit"
-                    className="inline-flex items-center justify-center gap-2.5 bg-brass px-8 py-4 font-mono text-[0.72rem] uppercase tracking-micro text-ink transition-colors duration-300 ease-plan hover:bg-brass/90"
+                    className="inline-flex items-center justify-center gap-2.5 bg-brass px-8 py-4 font-mono text-[0.72rem] uppercase tracking-micro text-sur-or transition-colors duration-300 ease-plan hover:bg-brass/90"
                   >
                     Envoyer
                   </button>

@@ -1,46 +1,95 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Search, ChevronRight } from 'lucide-react'
+import { ArrowRight, ChevronRight } from 'lucide-react'
 import { allProperties, distinctValues } from '../../lib/properties'
+import { useLangue } from '../../lib/langue'
 
 const typesBien = distinctValues(allProperties, 'typeBien')
 const villes = distinctValues(allProperties, 'ville')
 
+/**
+ * Champ de saisie : un filet sous le texte, qui passe à l'or au focus. Pas de
+ * boîte — un module de recherche posé sur une photographie doit rester un
+ * objet plat, et c'est la ligne qui tient lieu de champ.
+ */
 const fieldClass =
-  'w-full appearance-none border-0 border-b border-brass/30 bg-transparent px-0 py-2.5 font-sans text-sm text-stone placeholder:text-stone/40 focus:border-brass focus:outline-none focus:ring-0'
+  'w-full appearance-none border-0 border-b border-ink/20 bg-transparent px-0 py-2.5 font-sans text-[0.95rem] text-ink placeholder:text-ink/35 focus:border-brass focus:outline-none focus:ring-0'
 
-// Description des champs — réutilisée par le mode pas-à-pas mobile.
-const stepFields = [
+/**
+ * Les trois transactions, en onglets.
+ *
+ * C'est le même état qu'avant — `form.transaction`, lu tel quel par `submit` —
+ * et les mêmes valeurs. Seul l'habillage change : une liste déroulante
+ * demandait d'ouvrir un menu pour comprendre ce qu'on cherchait, trois
+ * onglets le disent d'un coup d'œil.
+ */
+const transactions = (t) => [
+  { value: 'vente', label: t('nav.acheter') },
+  { value: 'location', label: t('nav.louer') },
+  { value: 'neuf', label: t('recherche.neuf') },
+]
+
+/**
+ * Description des champs — réutilisée par le mode pas-à-pas mobile.
+ *
+ * LES VALEURS NE SONT JAMAIS TRADUITES, LES LIBELLÉS LE SONT. `vente`,
+ * `location`, `neuf` et les noms de type partent dans l'URL et sont relus par
+ * `filterProperties` : traduire une valeur casserait la recherche, et un lien
+ * partagé depuis la version allemande ne rendrait rien.
+ *
+ * Les noms de type (« Appartement », « Terrain ») et les communes restent donc
+ * tels quels des deux côtés : ce sont des données du flux, pas des chaînes
+ * d'interface.
+ */
+const champs = (t) => [
   {
     key: 'transaction',
-    label: 'Transaction',
+    label: t('recherche.transaction'),
     type: 'select',
     options: [
-      { value: 'vente', label: 'Vente' },
-      { value: 'location', label: 'Location' },
-      { value: 'neuf', label: 'Neuf' },
+      { value: 'vente', label: t('recherche.vente') },
+      { value: 'location', label: t('recherche.location') },
+      { value: 'neuf', label: t('recherche.neuf') },
     ],
   },
   {
     key: 'typeBien',
-    label: 'Type de bien',
+    label: t('recherche.typeDeBien'),
     type: 'select',
-    options: [{ value: '', label: 'Tous' }, ...typesBien.map((t) => ({ value: t, label: t }))],
+    options: [
+      { value: '', label: t('recherche.tous') },
+      ...typesBien.map((v) => ({ value: v, label: v })),
+    ],
   },
   {
     key: 'ville',
-    label: 'Localisation',
+    label: t('recherche.localisation'),
     type: 'select',
-    options: [{ value: '', label: 'Toutes' }, ...villes.map((v) => ({ value: v, label: v }))],
+    options: [
+      { value: '', label: t('recherche.toutes') },
+      ...villes.map((v) => ({ value: v, label: v })),
+    ],
   },
-  { key: 'budgetMax', label: 'Budget max (€)', type: 'number', step: '10000', placeholder: 'Indifférent' },
-  { key: 'surfaceMin', label: 'Surface min (m²)', type: 'number', step: '5', placeholder: 'Indifférent' },
+  {
+    key: 'budgetMax',
+    label: t('recherche.budgetMax'),
+    type: 'number',
+    step: '10000',
+    placeholder: t('recherche.indifferent'),
+  },
+  {
+    key: 'surfaceMin',
+    label: t('recherche.surfaceMin'),
+    type: 'number',
+    step: '5',
+    placeholder: t('recherche.indifferent'),
+  },
 ]
 
 function Field({ label, children }) {
   return (
-    <label className="flex flex-col gap-2">
-      <span className="font-mono text-[0.62rem] uppercase tracking-micro text-stone/50">{label}</span>
+    <label className="flex flex-col gap-1.5">
+      <span className="font-mono text-[0.6rem] uppercase tracking-micro text-ink/45">{label}</span>
       {children}
     </label>
   )
@@ -49,11 +98,20 @@ function Field({ label, children }) {
 /**
  * Barre de recherche intégrée au hero. Compose une requête et redirige vers
  * la page Acheter ou Louer avec les critères pré-appliqués.
- * Desktop : les 5 champs en grille. Mobile (< sm) : mode pas-à-pas, un champ
- * à la fois, pour ne pas occuper tout l'écran.
+ *
+ * LA LOGIQUE N'A PAS BOUGÉ : mêmes champs, même état, même `submit`, mêmes
+ * paramètres d'URL, même destination. Ce qui change est la matière — un
+ * panneau clair posé sur la photographie, des onglets à la place de la liste
+ * des transactions, et un filet sous chaque champ au lieu d'une boîte.
+ *
+ * Desktop : les quatre champs restants en ligne. Mobile (< sm) : mode
+ * pas-à-pas, un champ à la fois, pour ne pas occuper tout l'écran.
  */
 export function SearchBar() {
   const navigate = useNavigate()
+  const { t } = useLangue()
+  const TRANSACTIONS = transactions(t)
+  const stepFields = champs(t)
   const [form, setForm] = useState({
     transaction: 'vente',
     typeBien: '',
@@ -112,130 +170,149 @@ export function SearchBar() {
     )
 
   return (
-    <form
-      onSubmit={submit}
-      className="border border-brass/25 bg-ink/70 p-5 backdrop-blur-md sm:p-6"
-      aria-label="Rechercher un bien"
-    >
-      {/* Desktop (≥ sm) — grille inchangée */}
-      <div className="hidden sm:block">
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-5 lg:gap-6">
-          <Field label="Transaction">
-            <select className={fieldClass} value={form.transaction} onChange={update('transaction')}>
-              <option value="vente">Vente</option>
-              <option value="location">Location</option>
-              <option value="neuf">Neuf</option>
-            </select>
-          </Field>
-
-          <Field label="Type de bien">
-            <select className={fieldClass} value={form.typeBien} onChange={update('typeBien')}>
-              <option value="">Tous</option>
-              {typesBien.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
-          </Field>
-
-          <Field label="Localisation">
-            <select className={fieldClass} value={form.ville} onChange={update('ville')}>
-              <option value="">Toutes</option>
-              {villes.map((v) => (
-                <option key={v} value={v}>
-                  {v}
-                </option>
-              ))}
-            </select>
-          </Field>
-
-          <Field label="Budget max (€)">
-            <input
-              type="number"
-              inputMode="numeric"
-              min="0"
-              step="10000"
-              placeholder="Indifférent"
-              className={`${fieldClass} font-mono`}
-              value={form.budgetMax}
-              onChange={update('budgetMax')}
-            />
-          </Field>
-
-          <Field label="Surface min (m²)">
-            <input
-              type="number"
-              inputMode="numeric"
-              min="0"
-              step="5"
-              placeholder="Indifférent"
-              className={`${fieldClass} font-mono`}
-              value={form.surfaceMin}
-              onChange={update('surfaceMin')}
-            />
-          </Field>
-        </div>
-
-        <div className="mt-6 flex justify-end">
-          <button
-            type="submit"
-            className="inline-flex items-center justify-center gap-2.5 bg-brass px-8 py-3.5 font-mono text-[0.72rem] uppercase tracking-micro text-ink transition-colors duration-300 ease-plan hover:bg-brass/90"
-          >
-            <Search className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-            Rechercher
-          </button>
-        </div>
+    <div>
+      {/* Les onglets débordent au-dessus du panneau, comme des intercalaires. */}
+      <div className="hidden sm:flex" role="group" aria-label={t('recherche.typeTransaction')}>
+        {TRANSACTIONS.map(({ value, label }) => {
+          const actif = form.transaction === value
+          return (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={actif}
+              onClick={() => setForm((f) => ({ ...f, transaction: value }))}
+              className={[
+                'min-w-[7.5rem] rounded-t-[4px] px-6 py-3 text-[0.82rem] transition-colors duration-300 ease-plan',
+                actif
+                  ? 'bg-white text-ink'
+                  : 'bg-black/35 text-[#F2EBDF]/80 backdrop-blur-sm hover:text-[#F2EBDF]',
+              ].join(' ')}
+            >
+              {label}
+            </button>
+          )
+        })}
       </div>
 
-      {/* Mobile (< sm) — pas-à-pas : un champ à la fois */}
-      <div className="sm:hidden">
-        <div className="mb-5 flex items-center justify-between">
-          <span className="font-mono text-[0.62rem] uppercase tracking-micro text-stone/50">
-            Étape {step + 1} / {stepFields.length}
-          </span>
-          <div className="flex gap-1.5" aria-hidden="true">
-            {stepFields.map((_, i) => (
-              <span
-                key={i}
-                className={`h-1 w-5 transition-colors ${i === step ? 'bg-brass' : 'bg-stone/25'}`}
+      <form
+        onSubmit={submit}
+        className="rounded-[4px] rounded-tl-none bg-white/95 p-5 shadow-[0_18px_50px_-24px_rgba(0,0,0,0.5)] backdrop-blur-md sm:p-7"
+        aria-label={t('recherche.rechercherUnBien')}
+      >
+        {/* Desktop (≥ sm) */}
+        <div className="hidden sm:block">
+          <div className="grid grid-cols-2 gap-x-7 gap-y-5 lg:grid-cols-[1fr_1fr_1fr_1fr_auto] lg:items-end lg:gap-x-8">
+            <Field label={t('recherche.typeDeBien')}>
+              <select className={fieldClass} value={form.typeBien} onChange={update('typeBien')}>
+                <option value="">{t('recherche.tous')}</option>
+                {typesBien.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+            </Field>
+
+            <Field label={t('recherche.localisation')}>
+              <select className={fieldClass} value={form.ville} onChange={update('ville')}>
+                <option value="">{t('recherche.toutes')}</option>
+                {villes.map((v) => (
+                  <option key={v} value={v}>
+                    {v}
+                  </option>
+                ))}
+              </select>
+            </Field>
+
+            <Field label={t('recherche.budgetMax')}>
+              <input
+                type="number"
+                inputMode="numeric"
+                min="0"
+                step="10000"
+                placeholder={t('recherche.indifferent')}
+                className={`${fieldClass} font-mono`}
+                value={form.budgetMax}
+                onChange={update('budgetMax')}
               />
-            ))}
+            </Field>
+
+            <Field label={t('recherche.surfaceMin')}>
+              <input
+                type="number"
+                inputMode="numeric"
+                min="0"
+                step="5"
+                placeholder={t('recherche.indifferent')}
+                className={`${fieldClass} font-mono`}
+                value={form.surfaceMin}
+                onChange={update('surfaceMin')}
+              />
+            </Field>
+
+            <button
+              type="submit"
+              className="group/rech inline-flex items-center justify-center gap-2.5 rounded-[4px] bg-brass px-7 py-3 text-[0.85rem] text-sur-or transition-colors duration-300 ease-plan hover:bg-brass/90 max-lg:col-span-2"
+            >
+              {t('recherche.rechercher')}
+              <ArrowRight
+                className="h-4 w-4 transition-transform duration-300 ease-plan group-hover/rech:translate-x-1"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+            </button>
           </div>
         </div>
 
-        <Field label={current.label}>{renderControl(current)}</Field>
+        {/* Mobile (< sm) — pas-à-pas : un champ à la fois */}
+        <div className="sm:hidden">
+          <div className="mb-5 flex items-center justify-between">
+            <span className="font-mono text-[0.6rem] uppercase tracking-micro text-sur-or/45">
+              {t('recherche.etape')} {step + 1} / {stepFields.length}
+            </span>
+            <div className="flex gap-1.5" aria-hidden="true">
+              {stepFields.map((_, i) => (
+                <span
+                  key={i}
+                  className={`h-0.5 w-5 transition-colors ${i === step ? 'bg-brass' : 'bg-ink/20'}`}
+                />
+              ))}
+            </div>
+          </div>
 
-        <div className="mt-6 flex items-center justify-between gap-4">
-          <button
-            type="button"
-            onClick={prev}
-            disabled={step === 0}
-            className="touch-manipulation font-mono text-[0.7rem] uppercase tracking-micro text-stone/70 transition-colors hover:text-brass disabled:pointer-events-none disabled:opacity-30"
-          >
-            Précédent
-          </button>
+          <Field label={current.label}>{renderControl(current)}</Field>
 
-          {isLast ? (
-            <button
-              type="submit"
-              className="inline-flex touch-manipulation items-center justify-center gap-2.5 bg-brass px-6 py-3 font-mono text-[0.72rem] uppercase tracking-micro text-ink transition-colors duration-300 ease-plan hover:bg-brass/90"
-            >
-              <Search className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-              Rechercher
-            </button>
-          ) : (
+          <div className="mt-6 flex items-center justify-between gap-4">
             <button
               type="button"
-              onClick={next}
-              className="inline-flex touch-manipulation items-center gap-2 bg-brass px-6 py-3 font-mono text-[0.72rem] uppercase tracking-micro text-ink transition-colors duration-300 ease-plan hover:bg-brass/90"
+              onClick={prev}
+              disabled={step === 0}
+              className="touch-manipulation text-[0.85rem] text-ink/55 transition-colors hover:text-brass disabled:pointer-events-none disabled:opacity-30"
             >
-              Suivant
-              <ChevronRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              {t('recherche.precedent')}
             </button>
-          )}
+
+            {isLast ? (
+              <button
+                type="submit"
+                className="inline-flex touch-manipulation items-center justify-center gap-2 rounded-[4px] bg-brass px-6 py-3 text-[0.85rem] text-sur-or transition-colors duration-300 ease-plan hover:bg-brass/90"
+              >
+                {t('recherche.rechercher')}
+                <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={next}
+                className="inline-flex touch-manipulation items-center gap-2 rounded-[4px] bg-brass px-6 py-3 text-[0.85rem] text-sur-or transition-colors duration-300 ease-plan hover:bg-brass/90"
+              >
+                {t('recherche.suivant')}
+                <ChevronRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              </button>
+            )}
+          </div>
         </div>
-      </div>
-    </form>
+      </form>
+    </div>
   )
 }

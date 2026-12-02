@@ -110,13 +110,128 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
+/* Fraunces italique — l'emphase des titres.
+   Le projet n'embarquait que le romain : « Trouvez votre bien *ville par
+   ville* » aurait été rendu par une oblique synthétique, c'est-à-dire par un
+   romain penché, ce qu'une serif ne supporte pas. Ces deux fichiers sont la
+   vraie italique de la fonte. */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: italic;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('/fonts/fraunces-italic-400-600-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Fraunces';
+  font-style: italic;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('/fonts/fraunces-italic-400-600-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
+  /* ==========================================================================
+     LES DEUX THÈMES
+     ==========================================================================
+
+     Le site a deux visages, et un seul jeu de classes. Ce sont ces variables
+     qui changent — pas le balisage : `bg-ink` désigne le fond de la page,
+     `text-ink` son encre, et les deux basculent ensemble (voir la table des
+     couleurs dans `tailwind.config.js`, qui explique pourquoi).
+
+     Les valeurs sont écrites en CANAUX, sans `rgb()` autour : Tailwind y
+     injecte son alpha, et c'est ce qui laisse vivre `bg-ink/95` ou
+     `text-ink/70`, dont le site est plein.
+
+     JOUR — ivoire chaud, encre presque noire, or sombre.
+     L'or du jour (#8A6A32) n'est pas celui de la nuit : posé en texte sur
+     l'ivoire, le laiton du logo tombe à 3,1:1, sous le seuil de lisibilité.
+     Assombri jusqu'à 4,5:1, il reste le même or — c'est un réglage de
+     luminosité, pas une seconde couleur.
+
+     NUIT — anthracite chaud, encre ivoire, or clair.
+     Le fond n'est pas noir pur : #121110 garde la pointe de chaud de la
+     palette, et évite le halo que donne un blanc cassé posé sur du noir franc.
+  */
   :root {
+    color-scheme: light;
+
+    --c-fond: 248 243 234;
+    --c-fond-2: 240 233 220;
+    --c-surface: 255 255 255;
+    --c-encre: 26 22 19;
+    --c-or: 138 106 50;
+    --c-or-fond: 176 141 87;
+    --c-sur-or: 26 22 19;
+    --c-ligne: 26 22 19;
+
+    /* Voile posé sur les photos — toujours sombre, dans les deux thèmes :
+       c'est lui qui tient l'accroche blanche du hero. */
+    --c-voile: 16 14 12;
+
+    /* LE VERRE DU PARCOURS D'ESTIMATION.
+       La plaque posée devant la scène 3D a sa propre matière : une teinte de
+       fond et un éclat de bord. De jour, du verre blanc ; de nuit, du verre
+       fumé — la scène, elle, reste un plein jour dans les deux thèmes, parce
+       que c'est un paysage et qu'un paysage ne change pas de couleur parce
+       qu'on a éteint la lampe du salon. */
+    --c-verre: 255 255 255;
+    --c-verre-eclat: 255 255 255;
+
+    /* LE LOGO EST DESSINÉ POUR UN FOND SOMBRE — lettres ivoire, « VIA » en or.
+       Posé sur l'ivoire du mode jour, il disparaît. Plutôt que d'en fabriquer
+       une seconde version à tenir à jour, on en inverse la CLARTÉ en laissant
+       la teinte : `invert` retourne tout, `hue-rotate(180deg)` remet les
+       couleurs à l'endroit, et l'or reste de l'or. La nuit, le logo est déjà
+       dans son élément : aucun filtre.
+       Il n'est appliqué que lorsque le logo est posé sur le fond de la page
+       (voir `.logo-adapte`) — sur une photographie, il reste tel quel. */
+    --filtre-logo: invert(1) hue-rotate(180deg) saturate(1.15);
+  }
+
+  :root[data-theme='nuit'] {
     color-scheme: dark;
+
+    --c-fond: 18 17 16;
+    --c-fond-2: 27 25 23;
+    --c-surface: 35 33 32;
+    --c-encre: 242 235 223;
+    --c-or: 201 166 107;
+    --c-or-fond: 201 166 107;
+    --c-sur-or: 20 18 16;
+    --c-ligne: 242 235 223;
+      --c-verre: 26 24 22;
+      --c-verre-eclat: 242 235 223;
+      --filtre-logo: none;
+  }
+
+  /* Le mode système, tant que le visiteur n'a rien choisi. Le choix explicite
+     pose `data-theme` sur la racine (voir `src/lib/theme.js`) et l'emporte sur
+     cette règle, dans un sens comme dans l'autre. */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='jour']) {
+      color-scheme: dark;
+
+      --c-fond: 18 17 16;
+      --c-fond-2: 27 25 23;
+      --c-surface: 35 33 32;
+      --c-encre: 242 235 223;
+      --c-or: 201 166 107;
+      --c-or-fond: 201 166 107;
+      --c-sur-or: 20 18 16;
+      --c-ligne: 242 235 223;
+      --c-verre: 26 24 22;
+      --c-verre-eclat: 242 235 223;
+      --filtre-logo: none;
+    }
   }
 
   html {
@@ -127,6 +242,11 @@
   body {
     @apply bg-ink text-stone font-sans antialiased;
     font-feature-settings: 'kern' 1, 'liga' 1;
+    /* La bascule jour/nuit se fait en fondu, pas en claquement. Seules les
+       couleurs sont animées : une transition sur `all` ferait aussi glisser
+       les transformées des éléments en cours d'animation. */
+    transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      color 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   /* Chiffres tabulaires par défaut sur les données techniques (mono). */
@@ -136,14 +256,14 @@
 
   /* Focus clavier visible partout — exigence transverse. */
   :focus-visible {
-    outline: 2px solid theme('colors.brass');
+    outline: 2px solid rgb(var(--c-or));
     outline-offset: 3px;
     border-radius: 1px;
   }
 
   ::selection {
-    background: theme('colors.brass');
-    color: theme('colors.ink');
+    background: rgb(var(--c-or-fond));
+    color: rgb(var(--c-sur-or));
   }
 
   /* Titres display : jamais sur de longs blocs. */
@@ -165,8 +285,69 @@
 }
 
 @layer components {
+  /* Logo posé sur le fond de la page — voir `--filtre-logo`. */
+  .logo-adapte {
+    filter: var(--filtre-logo);
+  }
+
   .container-page {
     @apply mx-auto w-full max-w-content px-5 sm:px-8 lg:px-12;
+  }
+
+  /* CONTENEUR LARGE — les sections qui doivent respirer d'un bord à l'autre.
+     La référence ne borne pas son contenu : 3,2 rem de marge, et tout le
+     reste. `container-page` garde ses 1 320 px pour le texte courant, qui se
+     lit mal au-delà ; celui-ci sert aux carrousels, aux grilles de villes et
+     aux bandes d'images, où la largeur EST le sujet. */
+  .container-large {
+    @apply mx-auto w-full max-w-large px-5 sm:px-8;
+  }
+
+  /* L'INTITULÉ DE SECTION — petites capitales, précédé d'une pastille.
+     C'est le repère qui ouvre chaque section de la référence, et il n'a rien
+     d'un titre : il situe, il ne dit pas. */
+  .intitule-section {
+    @apply inline-flex items-center gap-2.5 font-sans text-[0.78rem] uppercase tracking-[0.1em] text-ink/50;
+  }
+
+  .intitule-section::before {
+    content: '';
+    @apply h-1.5 w-1.5 shrink-0 rounded-full bg-brass;
+  }
+
+  /* NUMÉROTATION 01 / 02 / 03 — toujours en exposant, jamais sur la ligne.
+     Deux chiffres, petits, posés en haut à gauche du titre qu'ils ordonnent. */
+  .numero-pilier {
+    @apply align-super font-sans text-[0.62em] tracking-[0.06em] text-brass;
+  }
+
+  /* BOUTON ROND DE CARROUSEL — filet fin, rien d'autre. */
+  .bouton-rond {
+    @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-ink/20 text-ink/70 transition-colors duration-300 ease-plan;
+  }
+
+  .bouton-rond:hover:not(:disabled) {
+    @apply border-brass text-brass;
+  }
+
+  .bouton-rond:disabled {
+    @apply cursor-not-allowed opacity-30;
+  }
+
+  /* LIEN-PILULE SORTANT — contour fin, libellé court, flèche.
+     Le « Voir tous les biens → » posé au bout d'un carrousel. */
+  .pilule-contour {
+    @apply inline-flex items-center gap-2.5 rounded-full border border-ink/20 px-6 py-3 text-[0.88rem] text-ink/80 transition-colors duration-300 ease-plan hover:border-brass hover:text-brass;
+  }
+
+  /* Le ruban d'un carrousel : défilement horizontal au doigt, sans barre. */
+  .ruban {
+    @apply flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth sm:gap-6;
+    scrollbar-width: none;
+  }
+
+  .ruban::-webkit-scrollbar {
+    display: none;
   }
 
   /* Titres d'étape du parcours d'estimation — de « Où se situe votre bien ? »
@@ -259,21 +440,21 @@
     position: relative;
     background: linear-gradient(
       135deg,
-      rgba(255, 255, 255, 0.62) 0%,
-      rgba(255, 255, 255, 0.48) 38%,
-      rgba(255, 255, 255, 0.45) 64%,
-      rgba(255, 255, 255, 0.57) 100%
+      rgb(var(--c-verre) / 0.62) 0%,
+      rgb(var(--c-verre) / 0.48) 38%,
+      rgb(var(--c-verre) / 0.45) 64%,
+      rgb(var(--c-verre) / 0.57) 100%
     );
     backdrop-filter: blur(10px) saturate(1.35) brightness(1.06) contrast(0.97);
     -webkit-backdrop-filter: blur(10px) saturate(1.35) brightness(1.06) contrast(0.97);
-    border: 1px solid rgba(255, 255, 255, 0.62);
+    border: 1px solid rgb(var(--c-verre-eclat) / 0.62);
     border-radius: 14px;
     box-shadow:
       0 22px 55px rgba(20, 20, 20, 0.18),
-      inset 0 1px 0 rgba(255, 255, 255, 0.95),
-      inset 0 -1px 0 rgba(255, 255, 255, 0.4);
+      inset 0 1px 0 rgb(var(--c-verre-eclat) / 0.95),
+      inset 0 -1px 0 rgb(var(--c-verre-eclat) / 0.4);
     /* Détourage de lecture : un blanc très court, jamais un halo visible. */
-    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.72);
+    text-shadow: 0 1px 2px rgb(var(--c-verre) / 0.72);
   }
 
   /* Les reflets. Posés au-dessus du fond mais sous le contenu, et transparents
@@ -288,15 +469,15 @@
     background:
       linear-gradient(
         118deg,
-        rgba(255, 255, 255, 0.7) 0%,
-        rgba(255, 255, 255, 0.22) 11%,
-        rgba(255, 255, 255, 0) 27%
+        rgb(var(--c-verre-eclat) / 0.7) 0%,
+        rgb(var(--c-verre-eclat) / 0.22) 11%,
+        rgb(var(--c-verre-eclat) / 0) 27%
       ),
       linear-gradient(
         300deg,
-        rgba(255, 255, 255, 0.4) 0%,
-        rgba(255, 255, 255, 0.08) 9%,
-        rgba(255, 255, 255, 0) 24%
+        rgb(var(--c-verre-eclat) / 0.4) 0%,
+        rgb(var(--c-verre-eclat) / 0.08) 9%,
+        rgb(var(--c-verre-eclat) / 0) 24%
       );
   }
 
@@ -361,22 +542,25 @@
   .panneau-interne {
     background: linear-gradient(
       135deg,
-      rgba(255, 255, 255, 0.52) 0%,
-      rgba(255, 255, 255, 0.34) 100%
+      rgb(var(--c-verre) / 0.52) 0%,
+      rgb(var(--c-verre) / 0.34) 100%
     );
-    border: 1px solid rgba(255, 255, 255, 0.55);
+    border: 1px solid rgb(var(--c-verre-eclat) / 0.55);
     border-radius: 10px;
   }
 
   /* Bouton d'avancement — « Continuer », « Obtenir une estimation »… Anthracite
      plein, texte blanc, coins à peine arrondis. */
   .bouton-tunnel {
-    @apply touch-manipulation bg-ink text-white transition-colors duration-200;
+    /* Aplat d'encre et texte du fond — jamais `bg-ink text-white`, qui vaut
+       désormais « fond de page » et ferait un bouton ivoire à texte blanc de
+       jour. Un bouton plein, c'est l'encre d'un côté et le papier de l'autre. */
+    @apply touch-manipulation bg-encre text-fond transition-colors duration-200;
     border-radius: 8px;
   }
 
   .bouton-tunnel:hover {
-    background: #3a3f48;
+    background: rgb(var(--c-encre) / 0.84);
   }
 
   .bouton-tunnel:disabled {
@@ -467,9 +651,9 @@
      qu'il est survolé, laiton plein une fois retenu. */
   .option-tunnel {
     @apply touch-manipulation text-ink transition-colors duration-200;
-    border: 1px solid rgba(32, 36, 43, 0.14);
+    border: 1px solid rgb(var(--c-ligne) / 0.14);
     border-radius: 10px;
-    background: rgba(32, 36, 43, 0.02);
+    background: rgb(var(--c-ligne) / 0.04);
   }
 
   .option-tunnel:hover {
@@ -487,8 +671,8 @@
   /* Champ de saisie : le filet passe au laiton à la prise de focus — c'est le
      seul signal, il n'y a pas d'anneau par-dessus. */
   .champ-tunnel {
-    @apply w-full bg-white/45 text-ink outline-none transition-colors duration-200 placeholder:text-ink/50;
-    border: 1px solid rgba(32, 36, 43, 0.18);
+    @apply w-full bg-surface/45 text-ink outline-none transition-colors duration-200 placeholder:text-ink/50;
+    border: 1px solid rgb(var(--c-ligne) / 0.18);
     border-radius: 8px;
   }
 
@@ -514,7 +698,7 @@
     height: 7px;
     width: 7px;
     border-radius: 50%;
-    background: rgba(32, 36, 43, 0.22);
+    background: rgb(var(--c-ligne) / 0.22);
     transition: background 0.3s ease, transform 0.3s ease;
   }
 
@@ -563,13 +747,13 @@
   .surface-slider::-webkit-slider-runnable-track {
     height: 2px;
     border-radius: 2px;
-    background: rgba(32, 36, 43, 0.18);
+    background: rgb(var(--c-ligne) / 0.18);
   }
 
   .surface-slider::-moz-range-track {
     height: 2px;
     border-radius: 2px;
-    background: rgba(32, 36, 43, 0.18);
+    background: rgb(var(--c-ligne) / 0.18);
   }
 
   .surface-slider::-webkit-slider-thumb {
@@ -774,7 +958,11 @@
    positions sous-pixel et laissent filtrer un liseré. Sombre, il se fond dans
    la photo aérienne ; le gris clair d'origine y dessinait une grille. */
 .leaflet-container.leaflet-container {
-  @apply bg-ink font-sans;
+  @apply font-sans;
+  /* Valeur fixe, et non le fond de la page : ce gris sombre ne se voit
+     qu'entre les dalles d'une photographie aérienne, où un fond ivoire
+     dessinerait la grille au lieu de la cacher. */
+  background-color: #10141c;
 }
 
 /* Contrôles de zoom ramenés dans la charte, plutôt qu'un bouton « par défaut »

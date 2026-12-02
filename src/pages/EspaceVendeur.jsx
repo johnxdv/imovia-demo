@@ -60,7 +60,7 @@ export default function EspaceVendeur() {
 
             <button
               type="submit"
-              className="mt-2 inline-flex items-center justify-center bg-brass px-8 py-3.5 font-mono text-[0.72rem] uppercase tracking-micro text-ink transition-colors duration-300 ease-plan hover:bg-brass/90"
+              className="mt-2 inline-flex items-center justify-center bg-brass px-8 py-3.5 font-mono text-[0.72rem] uppercase tracking-micro text-sur-or transition-colors duration-300 ease-plan hover:bg-brass/90"
             >
               Se connecter
             </button>

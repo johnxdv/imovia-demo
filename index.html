@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#10141C" />
+    <meta name="theme-color" content="#F8F3EA" />
     <meta
       name="description"
       content="IMMOVIA — agence immobilière à Diebling (Moselle). Vente, location et estimation de biens d'exception."
@@ -30,6 +30,33 @@
     />
 
     <title>IMMOVIA — Agence immobilière · Diebling</title>
+
+    <!-- LE THÈME AVANT LA PREMIÈRE IMAGE.
+         Ce script est volontairement inscrit ici, et non dans l'application :
+         React n'a pas encore tourné quand le navigateur peint la première
+         fois, et un visiteur en mode nuit verrait sinon l'ivoire pendant une
+         fraction de seconde — le « flash » que ce genre de bascule produit
+         quand on l'écrit trop tard.
+         Il lit la même clé que `src/lib/theme.js` et pose le même attribut.
+         Sans choix mémorisé, il ne pose rien : c'est alors la requête
+         `prefers-color-scheme` du CSS qui décide. -->
+    <script>
+      (function () {
+        try {
+          var choix = localStorage.getItem('immovia-theme')
+          if (choix === 'jour' || choix === 'nuit') {
+            document.documentElement.setAttribute('data-theme', choix)
+          }
+          var nuit =
+            choix === 'nuit' ||
+            (choix !== 'jour' && matchMedia('(prefers-color-scheme: dark)').matches)
+          var meta = document.querySelector('meta[name="theme-color"]')
+          if (meta) meta.setAttribute('content', nuit ? '#121110' : '#F8F3EA')
+        } catch (e) {
+          /* Stockage refusé : le site suit le système, c'est le bon repli. */
+        }
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>
