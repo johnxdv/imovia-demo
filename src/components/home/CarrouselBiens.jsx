@@ -38,10 +38,17 @@ import { useLangue } from '../../lib/langue'
  *     mettre en pause ce qui ne bouge pas serait un faux bouton.
  */
 
-/** Toutes les 5 s, comme la plupart des carrousels éditoriaux. */
-const CADENCE = 5000
+/**
+ * VITESSE DU DÉFILEMENT, EN PIXELS PAR SECONDE.
+ *
+ * 22 px/s : une carte de 468 px met environ vingt secondes à traverser. C'est
+ * lent — assez pour qu'on lise un prix sans courir après —, mais le mouvement
+ * est perceptible dès qu'on pose les yeux dessus, ce qui est tout l'objet.
+ * Au-delà de 40 px/s le ruban devient un défilé et on ne lit plus rien.
+ */
+const VITESSE = 22
 
-export function CarrouselBiens({ intitule, titre, chapeau, biens, lienTout }) {
+export function CarrouselBiens({ intitule, titre, chapeau, biens, lienTout, serre = false }) {
   const { t } = useLangue()
   const reduire = useReducedMotion()
   const rubanRef = useRef(null)
@@ -99,19 +106,69 @@ export function CarrouselBiens({ intitule, titre, chapeau, biens, lienTout }) {
     el.scrollBy({ left: sens * pas(), behavior: 'smooth' })
   }, [])
 
-  // L'avance automatique. Revient au début une fois le bout atteint — ici la
-  // boucle est juste, parce que c'est une avance qu'on n'a pas demandée : on
-  // ne « rate » rien, on repasse.
+  // Les flèches gardent leur sens quand le ruban boucle : avec une liste
+  // doublée, on n'est jamais « au bout », et les désactiver n'aurait plus
+  // d'objet. Elles restent donc toujours actives tant que le défilement tourne.
+  const boucle = !reduire
+
+  /**
+   * LE DÉFILEMENT CONTINU.
+   *
+   * Pas un `setInterval` qui saute d'une carte toutes les cinq secondes : le
+   * ruban GLISSE, quelques dixièmes de pixel à chaque image. C'est la
+   * différence entre un diaporama et un mouvement — et c'est le mouvement qui
+   * était demandé.
+   *
+   * LA BOUCLE EST SANS COUTURE PARCE QUE LA LISTE EST DOUBLÉE. Le ruban
+   * contient deux fois les mêmes biens ; dès que le défilement a parcouru la
+   * première moitié, on retranche cette moitié à `scrollLeft`. L'image
+   * affichée est identique au pixel près, donc le saut ne se voit pas, et il
+   * n'y a ni retour en arrière ni à-coup à la fin.
+   *
+   * `deltaTemps` plutôt qu'un pas fixe par image : sur un écran à 120 Hz, un
+   * pas fixe ferait défiler deux fois plus vite que sur un écran à 60.
+   */
   useEffect(() => {
     if (reduire || enPause || survol) return undefined
-    const id = setInterval(() => {
-      const el = rubanRef.current
-      if (!el) return
-      const fin = el.scrollLeft + el.clientWidth >= el.scrollWidth - 8
-      if (fin) el.scrollTo({ left: 0, behavior: 'smooth' })
-      else el.scrollBy({ left: pas(), behavior: 'smooth' })
-    }, CADENCE)
-    return () => clearInterval(id)
+    const el = rubanRef.current
+    if (!el) return undefined
+
+    let image
+    let precedent = performance.now()
+    // LA POSITION EST TENUE ICI, PAS RELUE DANS LE DOM.
+    //
+    // Première version : `el.scrollLeft = el.scrollLeft + VITESSE * delta`.
+    // Elle ne marchait pas, et pour une raison qui ne se voit pas à la
+    // lecture — à 120 images par seconde, l'incrément vaut 0,18 px, et
+    // `scrollLeft` RELU rend une valeur arrondie. Les 0,18 px écrits étaient
+    // perdus au tour suivant : le ruban avançait de six pixels puis se figeait.
+    //
+    // La position vit donc en nombre flottant dans cette variable, qui est la
+    // seule source de vérité ; le DOM ne fait que la recevoir. On ajoute le
+    // défilement que l'utilisateur a pu faire lui-même entre deux images, pour
+    // que la reprise parte d'où son doigt s'est arrêté.
+    let position = el.scrollLeft
+    let dernierEcrit = position
+
+    const avancer = (maintenant) => {
+      const delta = Math.min(maintenant - precedent, 100) / 1000
+      precedent = maintenant
+
+      // Un écart entre ce qu'on a écrit et ce que le ruban affiche signifie
+      // que quelqu'un l'a déplacé à la main : on repart de là.
+      if (Math.abs(el.scrollLeft - dernierEcrit) > 2) position = el.scrollLeft
+
+      const moitie = el.scrollWidth / 2
+      position += VITESSE * delta
+      if (moitie > 0 && position >= moitie) position -= moitie
+
+      el.scrollLeft = position
+      dernierEcrit = el.scrollLeft
+      image = requestAnimationFrame(avancer)
+    }
+
+    image = requestAnimationFrame(avancer)
+    return () => cancelAnimationFrame(image)
   }, [reduire, enPause, survol])
 
   if (!biens?.length) return null
@@ -120,9 +177,14 @@ export function CarrouselBiens({ intitule, titre, chapeau, biens, lienTout }) {
     'inline-flex h-[45px] w-[52px] items-center justify-center rounded-[8px] border border-ink/15 text-ink/70 transition-colors duration-300 ease-plan hover:border-brass hover:text-brass disabled:pointer-events-none disabled:opacity-30'
 
   return (
-    <section className="bg-ink py-16 sm:py-24">
+    // `serre` supprime l'espace du HAUT seulement. Les deux rubans — à vendre,
+    // à louer — répondent à la même question et doivent se lire comme un seul
+    // bloc ; les séparer de deux respirations de 96 px en faisait deux
+    // chapitres, et on redescendait en se demandant si on avait sauté quelque
+    // chose.
+    <section className={`bg-ink pb-16 sm:pb-24 ${serre ? 'pt-2 sm:pt-4' : 'pt-16 sm:pt-24'}`}>
       <div className="container-large">
-        <header className="mb-12 sm:mb-16">
+        <header className={serre ? 'mb-10 sm:mb-12' : 'mb-12 sm:mb-16'}>
           <h2 className="font-display text-display-md font-normal text-ink">{titre}</h2>
           {chapeau ? (
             <p className="mt-6 max-w-[34ch] font-display text-[1.6rem] font-normal leading-[1.25] tracking-[-0.02em] text-ink/80">
@@ -150,13 +212,31 @@ export function CarrouselBiens({ intitule, titre, chapeau, biens, lienTout }) {
             onMouseLeave={() => setSurvol(false)}
             onFocusCapture={() => setSurvol(true)}
             onBlurCapture={() => setSurvol(false)}
-            className="ruban -mr-5 pr-5 sm:-mr-8 sm:pr-8 lg:min-w-0 lg:flex-1"
+            // `ruban` apporte le défilement horizontal et l'écart ; l'accroche est
+            // retirée ici, car elle rappellerait le ruban sur la carte la plus
+            // proche à chaque image et annulerait le glissement.
+            className="ruban snap-none scroll-auto -mr-5 pr-5 sm:-mr-8 sm:pr-8 lg:min-w-0 lg:flex-1"
           >
+            {/* La liste, puis son double. Le double ne sert qu'à ce que la
+                boucle se referme sans couture : il est retiré de l'arbre
+                d'accessibilité et du parcours clavier, sinon chaque bien serait
+                annoncé et atteignable deux fois. */}
             {biens.map((bien) => (
-              <li key={bien.reference} className="w-[80%] shrink-0 snap-start sm:w-[46%] lg:w-[38%] xl:w-[31%]">
+              <li key={bien.reference} className="w-[80%] shrink-0 sm:w-[46%] lg:w-[38%] xl:w-[31%]">
                 <PropertyCard property={bien} simplifie />
               </li>
             ))}
+            {!reduire
+              ? biens.map((bien) => (
+                  <li
+                    key={`double-${bien.reference}`}
+                    aria-hidden="true"
+                    className="w-[80%] shrink-0 sm:w-[46%] lg:w-[38%] xl:w-[31%] [&_a]:pointer-events-none"
+                  >
+                    <PropertyCard property={bien} simplifie />
+                  </li>
+                ))
+              : null}
           </ul>
         </div>
 
@@ -168,7 +248,7 @@ export function CarrouselBiens({ intitule, titre, chapeau, biens, lienTout }) {
                 type="button"
                 className={commande}
                 onClick={() => glisser(-1)}
-                disabled={!peutReculer}
+                disabled={!boucle && !peutReculer}
                 aria-label={t('carrousel.precedents')}
               >
                 <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
@@ -177,7 +257,7 @@ export function CarrouselBiens({ intitule, titre, chapeau, biens, lienTout }) {
                 type="button"
                 className={commande}
                 onClick={() => glisser(1)}
-                disabled={!peutAvancer}
+                disabled={!boucle && !peutAvancer}
                 aria-label={t('carrousel.suivants')}
               >
                 <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />

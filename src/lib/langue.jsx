@@ -85,6 +85,10 @@ const TEXTES = {
   'menu.parBudget': ['Par budget', 'Nach Budget'],
   'menu.parCommune': ['Par commune', 'Nach Gemeinde'],
   'menu.voirTout': ['Voir tout', 'Alle ansehen'],
+  'menu.nosReseaux': ['Nos réseaux', 'Unsere Netzwerke'],
+  'menu.quartiersCourt': ['quartiers', 'Stadtteile'],
+  'menu.toutLeSecteur': ['Tout le secteur', 'Das ganze Gebiet'],
+  'menu.toutesLocations': ['Toutes nos locations', 'Alle Mietobjekte'],
   'menu.biensAVendre': ['biens à vendre', 'Objekte zum Verkauf'],
   'menu.biensALouer': ['biens à louer', 'Objekte zur Miete'],
   'menu.aProximite': ['À proximité immédiate', 'In unmittelbarer Nähe'],
@@ -173,11 +177,41 @@ const TEXTES = {
   'accueil.sInscrire': ['S’inscrire', 'Anmelden'],
   'accueil.vieMoselle': ['La vie en Moselle-Est', 'Das Leben in Ostlothringen'],
   'accueil.decouvrir': ['Découvrir', 'Entdecken'],
+  // LA PHRASE DE LA BANDE PHOTOGRAPHIQUE, EN DEUX VOIX.
+  // Romain puis italique, dans la foulée et sans retour à la ligne — la
+  // seconde partie est une incise, pas une seconde phrase. Les mots sont ceux
+  // de la page « À propos » de l'agence.
+  'accueil.artPhraseA': [
+    'Si l’on choisit de vivre entre Sarreguemines, Saint-Avold et Forbach, ce n’est pas par hasard.',
+    'Wer sich entscheidet, zwischen Saargemünd, Sankt Avold und Forbach zu leben, tut das nicht zufällig.',
+  ],
+  'accueil.artPhraseB': [
+    'Un pays de collines et de frontières, où l’on sait encore ce que veut dire être du coin.',
+    'Ein Land der Hügel und der Grenzen, wo man noch weiß, was es heißt, von hier zu sein.',
+  ],
+  'accueil.pointAcheter': [
+    'Découvrez nos biens disponibles et trouvez celui qui correspond à votre projet.',
+    'Entdecken Sie unsere verfügbaren Objekte und finden Sie das, was zu Ihrem Vorhaben passt.',
+  ],
+  'accueil.pointLouer': [
+    'Découvrez nos biens à louer et trouvez votre prochain chez-vous.',
+    'Entdecken Sie unsere Mietobjekte und finden Sie Ihr nächstes Zuhause.',
+  ],
+  'accueil.pointVendre': [
+    'De l’estimation à la signature, nous vous accompagnons à chaque étape.',
+    'Von der Bewertung bis zur Unterschrift begleiten wir Sie bei jedem Schritt.',
+  ],
   'accueil.pourquoiA': ['Pourquoi', 'Warum'],
   'accueil.pourquoiB': ['nous choisir', 'uns wählen'],
   'accueil.confianceIntitule': ['Ils nous ont fait confiance', 'Sie haben uns vertraut'],
   'accueil.avisTitre': ['Ce qu’en disent ', 'Was unsere '],
   'accueil.avisTitreEm': ['nos clients.', 'Kunden sagen.'],
+  'accueil.avisSur': ['avis vérifiés', 'geprüfte Bewertungen'],
+  'accueil.avisVides': [
+    'Les avis Google de l’agence n’ont pas encore été repris ici. Aucun témoignage n’a été inventé pour remplir cette section : elle reste vide tant que de vrais avis n’y sont pas recopiés.',
+    'Die Google-Bewertungen der Agentur wurden hier noch nicht übernommen. Es wurde kein Erfahrungsbericht erfunden, um diesen Abschnitt zu füllen: Er bleibt leer, bis echte Bewertungen eingetragen sind.',
+  ],
+  'accueil.avisGoogle': ['Voir la fiche Google de l’agence', 'Google-Eintrag der Agentur ansehen'],
   'accueil.journalIntitule': ['Le journal', 'Das Journal'],
   'accueil.journalTitre': ['Le marché de la Moselle-Est, ', 'Der Markt in Ostlothringen, '],
   'accueil.journalTitreEm': ['vu de l’intérieur.', 'von innen gesehen.'],

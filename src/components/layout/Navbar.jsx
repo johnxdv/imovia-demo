@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { ArrowRight, ChevronDown, Heart, Menu, X } from 'lucide-react'
+import { ArrowRight, ChevronDown, Heart, Instagram, Linkedin, Menu, X } from 'lucide-react'
 import { secondaryNav } from '../../lib/nav'
-import { agency } from '../../data/agency'
 import { useFavorites } from '../../lib/favorites'
 import { useLangue } from '../../lib/langue'
 import { EASE } from '../../lib/motion'
@@ -25,6 +24,8 @@ import {
   villesHorsSecteur,
 } from '../../lib/secteurGroupes'
 import { COMMUNE_QUARTIERS, quartiersSarreguemines } from '../../data/quartiers'
+import { photosSecteur } from '../../data/photos'
+import { agency } from '../../data/agency'
 import { ThemeToggle } from '../ui/ThemeToggle'
 import { SelecteurLangue } from '../ui/SelecteurLangue'
 import logoUrl from '../../assets/logo.png'
@@ -46,19 +47,35 @@ import logoWebp from '../../assets/logo.webp'
  */
 const sousMenu = (t) => ({
   '/acheter': {
-    compte: nombreVente,
+    intitule: t('menu.parCommune'),
     colonnes: [
       { titre: t('menu.parType'), entrees: typesVente },
       { titre: t('menu.parBudget'), entrees: budgetsVente },
       { titre: t('menu.parCommune'), entrees: villesVente },
     ],
+    sortie: { label: t('menu.voirTout'), href: '/acheter' },
+    cartes: [
+      {
+        photo: photosSecteur.sarregueminesPont,
+        label: `${COMMUNE_QUARTIERS} — ${quartiersSarreguemines.length} ${t('menu.quartiersCourt')}`,
+        href: '/quartiers-sarreguemines',
+        grand: true,
+      },
+      { photo: photosSecteur.forbach, label: t('menu.toutLeSecteur'), href: '/acheter' },
+      { photo: photosSecteur.diebling, label: t('entete.estimerMonBien'), href: '/estimer' },
+    ],
   },
   '/louer': {
-    compte: nombreLocation,
     colonnes: [
       { titre: t('menu.parType'), entrees: typesLocation },
       { titre: t('menu.parBudget'), entrees: budgetsLocation },
       { titre: t('menu.parCommune'), entrees: villesLocation },
+    ],
+    sortie: { label: t('menu.voirTout'), href: '/louer' },
+    cartes: [
+      { photo: photosSecteur.sarregueminesEglise, label: t('menu.toutesLocations'), href: '/louer', grand: true },
+      { photo: photosSecteur.saintAvold, label: t('nav.favoris'), href: '/favoris' },
+      { photo: photosSecteur.bliesAutomne, label: t('menu.contacter'), href: '/contact' },
     ],
   },
   '/vendre': {
@@ -72,6 +89,11 @@ const sousMenu = (t) => ({
         ],
       },
     ],
+    cartes: [
+      { photo: photosSecteur.diebling, label: t('entete.estimerMonBien'), href: '/estimer', grand: true },
+      { photo: photosSecteur.sarregueminesPont, label: t('menu.accompagnement'), href: '/vendre' },
+      { photo: photosSecteur.forbach, label: t('nav.espaceVendeur'), href: '/espace-vendeur' },
+    ],
   },
   '/equipe': {
     colonnes: [
@@ -81,18 +103,23 @@ const sousMenu = (t) => ({
           { label: t('nav.equipe'), href: '/equipe' },
           { label: t('menu.rejoindre'), href: '/recrutement' },
           { label: t('menu.contacter'), href: '/contact' },
+          { label: t('nav.journal'), href: '/blog' },
         ],
       },
       {
         titre: t('menu.secteur'),
         entrees: [
           {
-            label: `${COMMUNE_QUARTIERS} — ${quartiersSarreguemines.length} quartiers`,
+            label: `${COMMUNE_QUARTIERS} — ${quartiersSarreguemines.length} ${t('menu.quartiersCourt')}`,
             href: '/quartiers-sarreguemines',
           },
-          { label: t('nav.journal'), href: '/blog' },
         ],
       },
+    ],
+    cartes: [
+      { photo: photosSecteur.bliesVallee, label: t('nav.equipe'), href: '/equipe', grand: true },
+      { photo: photosSecteur.sarregueminesEglise, label: t('nav.journal'), href: '/blog' },
+      { photo: photosSecteur.saintAvold, label: t('menu.rejoindre'), href: '/recrutement' },
     ],
   },
 })
@@ -120,6 +147,8 @@ const navBarre = [
 ]
 
 const CLE_NAV = Object.fromEntries(navBarre.map((i) => [i.to, i.cle]))
+
+const ICONES_RESEAU = { Instagram, LinkedIn: Linkedin }
 
 function Wordmark({ onClick, surFond }) {
   return (
@@ -150,11 +179,11 @@ function EntreeSousMenu({ entree, onNavigate }) {
       <Link
         to={entree.href}
         onClick={onNavigate}
-        className="group/e flex items-baseline justify-between gap-4 py-1.5 text-[0.95rem] text-ink/70 transition-colors duration-200 ease-plan hover:text-brass"
+        className="group/e flex items-baseline justify-between gap-4 py-1.5 text-[0.95rem] text-[#F9F2E9]/75 transition-colors duration-200 ease-plan hover:text-[#F9F2E9]"
       >
         <span>{entree.label}</span>
         {typeof entree.biens === 'number' ? (
-          <span className="font-mono text-[0.7rem] text-ink/35 transition-colors group-hover/e:text-brass/70">
+          <span className="font-mono text-[0.7rem] text-[#F9F2E9]/40 transition-colors group-hover/e:text-[#C9A66B]">
             {entree.biens}
           </span>
         ) : null}
@@ -281,8 +310,16 @@ export function Navbar() {
   // au moment même où le curseur arrivait sur l'entrée survolée : elle se
   // dérobait sous le pointeur, `mouseleave` partait, et le menu se refermait
   // tout seul.
-  const solid = lightHeader || (!overHero && scrolled) || Boolean(panneau)
-  const surFondPage = solid || open
+  // QUAND UN PANNEAU EST OUVERT, LA BARRE CHANGE DE CAMP.
+  //
+  // Le panneau est brun et la page passe sous un voile sombre : une barre
+  // ivoire posée dessus ferait une bande claire en travers d'un écran devenu
+  // sombre, et couperait le menu de son propre en-tête. Elle redevient donc
+  // transparente, et son encre repasse en clair — comme sur la photographie
+  // d'accueil. C'est le même état, pour la même raison.
+  const menuOuvert = Boolean(panneau)
+  const solid = !menuOuvert && (lightHeader || (!overHero && scrolled))
+  const surFondPage = (solid || open) && !menuOuvert
 
   const linkVariants = {
     hidden: reduce ? { opacity: 0 } : { opacity: 0, y: 16 },
@@ -494,69 +531,181 @@ export function Navbar() {
           </div>
         </div>
 
-        {/* LE PANNEAU DÉROULANT.
-            Il prend toute la largeur de la barre, et non celle de son bouton :
-            trois colonnes de catégories ne tiennent pas sous un mot de huit
-            lettres, et un panneau étroit obligerait à empiler ce qui se lit
-            d'un coup d'œil côte à côte. */}
+        {/*
+          LE PANNEAU DÉROULANT, À LA MATIÈRE DE LA RÉFÉRENCE.
+
+          Relevé à 1440 px : un pavé de 1 376 × 640 px posé juste sous la barre
+          de 94, aux marges de 32, au rayon de 8 px, et surtout D'UNE AUTRE
+          COULEUR QUE LA PAGE — un brun profond relevé à `rgb(50, 6, 3)`,
+          #320603. C'est ce basculement qui fait l'effet : le menu n'est pas un
+          volet de plus sur le fond du site, c'est un autre lieu, et on voit
+          qu'on y est entré avant d'avoir lu un seul mot.
+
+          À droite, une mosaïque de cartes photographiques occupant 510 px de
+          large — chez eux les réseaux, le journal, le recrutement. Ici ce sont
+          des vues du secteur, et elles mènent où le menu promet.
+
+          LA DESCENTE EST UN DÉPLIAGE, PAS UN GLISSEMENT. Le panneau ne descend
+          pas depuis le haut en translation : il s'ouvre en hauteur, de zéro à
+          sa taille, comme un store. `grid-template-rows` de 0fr à 1fr fait
+          cela sans qu'on ait à mesurer sa hauteur — et elle change d'un menu à
+          l'autre.
+        */}
         <AnimatePresence>
           {panneau && PANNEAUX[panneau] ? (
             <motion.div
               key={panneau}
-              initial={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
-              transition={{ duration: 0.22, ease: EASE }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2, ease: EASE }}
               onMouseEnter={annulerFermeture}
-              className="absolute inset-x-0 top-full hidden border-b border-ink/10 bg-ink/95 backdrop-blur-md lg:block"
+              className="absolute inset-x-0 top-full hidden px-5 sm:px-8 lg:block"
             >
-              <div className="container-large py-10">
-                <div className="grid grid-cols-2 gap-x-12 gap-y-8 lg:grid-cols-4">
-                  {PANNEAUX[panneau].colonnes.map((colonne) => (
-                    <div key={colonne.titre}>
-                      <h2 className="mb-4 font-mono text-[0.64rem] uppercase tracking-[0.1em] text-ink/40">
-                        {colonne.titre}
-                      </h2>
-                      <ul>
-                        {colonne.entrees.map((entree) => (
-                          <EntreeSousMenu
-                            key={entree.href + entree.label}
-                            entree={entree}
-                            onNavigate={() => setPanneau(null)}
-                          />
+              <motion.div
+                initial={reduce ? { opacity: 0 } : { gridTemplateRows: '0fr' }}
+                animate={reduce ? { opacity: 1 } : { gridTemplateRows: '1fr' }}
+                exit={reduce ? { opacity: 0 } : { gridTemplateRows: '0fr' }}
+                transition={{ duration: 0.42, ease: EASE }}
+                className="grid overflow-hidden rounded-b-[8px] bg-[#320603] text-[#F9F2E9]"
+              >
+                <div className="min-h-0">
+                  <div className="flex gap-10 p-8">
+                    {/* ---- La colonne de gauche : les listes ------------- */}
+                    <div className="flex min-w-0 flex-1 flex-col">
+                      <div className="flex flex-1 flex-wrap gap-x-14 gap-y-8">
+                        {PANNEAUX[panneau].colonnes.map((colonne) => (
+                          <div key={colonne.titre} className="min-w-[13rem]">
+                            <p className="mb-5 inline-flex items-center gap-2.5 font-sans text-[0.75rem] uppercase tracking-[0.1em] text-[#F9F2E9]/55 before:h-1.5 before:w-1.5 before:shrink-0 before:rounded-full before:bg-[#C9A66B] before:content-['']">
+                              {colonne.titre}
+                            </p>
+                            <ul className="space-y-1">
+                              {colonne.entrees.map((entree) => (
+                                <EntreeSousMenu
+                                  key={entree.href + entree.label}
+                                  entree={entree}
+                                  onNavigate={() => setPanneau(null)}
+                                />
+                              ))}
+                            </ul>
+                          </div>
                         ))}
-                      </ul>
-                    </div>
-                  ))}
+                      </div>
 
-                  {/* Dernière colonne : l'accès direct à la liste complète. */}
-                  <div className="flex flex-col justify-between gap-6 border-l border-ink/10 pl-12">
-                    <p className="font-display text-[1.5rem] font-normal leading-[1.2] tracking-[-0.03em] text-ink">
-                      {panneau === '/acheter'
-                        ? `${PANNEAUX[panneau].compte} ${t('menu.biensAVendre')}`
-                        : panneau === '/louer'
-                          ? `${PANNEAUX[panneau].compte} ${t('menu.biensALouer')}`
-                          : t('entete.estimerMonBien')}
-                    </p>
-                    <Link
-                      to={panneau === '/vendre' ? '/estimer' : panneau}
-                      onClick={() => setPanneau(null)}
-                      className="group/v inline-flex items-center gap-2 font-mono text-[0.7rem] uppercase tracking-[0.08em] text-brass transition-colors hover:text-brass/75"
-                    >
-                      {panneau === '/vendre' ? t('nav.estimer') : t('menu.voirTout')}
-                      <ArrowRight
-                        className="h-3.5 w-3.5 transition-transform duration-300 ease-plan group-hover/v:translate-x-1"
-                        strokeWidth={1.8}
-                        aria-hidden="true"
-                      />
-                    </Link>
+                      {/* Le filet, puis la sortie et les réseaux — la bande
+                          basse de leur panneau. */}
+                      <div className="mt-8 border-t border-[#F9F2E9]/15 pt-6">
+                        {PANNEAUX[panneau].sortie ? (
+                          <Link
+                            to={PANNEAUX[panneau].sortie.href}
+                            onClick={() => setPanneau(null)}
+                            className="group/s flex w-fit items-center gap-2 font-display text-[1.25rem] tracking-[-0.02em] text-[#F9F2E9] transition-colors hover:text-[#C9A66B]"
+                          >
+                            {PANNEAUX[panneau].sortie.label}
+                            <ArrowRight
+                              className="h-4 w-4 transition-transform duration-300 ease-plan group-hover/s:translate-x-1"
+                              strokeWidth={1.6}
+                              aria-hidden="true"
+                            />
+                          </Link>
+                        ) : null}
+
+                        {/* Bloc à part : un `inline-flex` placé juste après
+                            le lien de sortie restait sur sa ligne. */}
+                        <p className="mt-7 flex items-center gap-2.5 font-sans text-[0.72rem] uppercase tracking-[0.1em] text-[#F9F2E9]/55 before:h-1.5 before:w-1.5 before:shrink-0 before:rounded-full before:bg-[#C9A66B] before:content-['']">
+                          {t('menu.nosReseaux')}
+                        </p>
+                        <ul className="mt-3 flex flex-wrap items-center gap-x-7 gap-y-2">
+                          {agency.social.map((reseau) => (
+                            <li key={reseau.label}>
+                              <a
+                                href={reseau.href}
+                                target="_blank"
+                                rel="noreferrer noopener"
+                                className="inline-flex items-center gap-2 text-[0.9rem] text-[#F9F2E9]/75 transition-colors hover:text-[#F9F2E9]"
+                              >
+                                {ICONES_RESEAU[reseau.label] ? (
+                                  (() => {
+                                    const Icone = ICONES_RESEAU[reseau.label]
+                                    return <Icone className="h-4 w-4" strokeWidth={1.6} aria-hidden="true" />
+                                  })()
+                                ) : null}
+                                {reseau.label}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+
+                    {/* ---- La mosaïque de cartes, à droite ---------------
+                        Une grande à gauche sur deux rangées, deux petites
+                        empilées à droite : leur découpage exact. */}
+                    <div className="grid h-[420px] w-[510px] shrink-0 grid-cols-2 grid-rows-2 gap-4">
+                      {PANNEAUX[panneau].cartes?.map((carte) => (
+                        <Link
+                          key={carte.href + carte.label}
+                          to={carte.href}
+                          onClick={() => setPanneau(null)}
+                          className={`group/c relative overflow-hidden rounded-[4px] ${
+                            carte.grand ? 'row-span-2' : ''
+                          }`}
+                        >
+                          <img
+                            src={carte.photo.src}
+                            alt=""
+                            aria-hidden="true"
+                            loading="lazy"
+                            decoding="async"
+                            className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-plan group-hover/c:scale-[1.05]"
+                          />
+                          {/* Le voile est en noir littéral : il assombrit une
+                              photographie, et une photographie ne s'éclaircit
+                              pas parce qu'on est passé en mode jour. */}
+                          <span
+                            aria-hidden="true"
+                            className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent"
+                          />
+                          <span className="relative flex h-full items-end p-4">
+                            <span className="inline-flex items-center gap-1.5 text-[0.92rem] text-white">
+                              {carte.label}
+                              <ArrowRight
+                                className="h-3.5 w-3.5 transition-transform duration-300 ease-plan group-hover/c:translate-x-1"
+                                strokeWidth={1.7}
+                                aria-hidden="true"
+                              />
+                            </span>
+                          </span>
+                        </Link>
+                      ))}
+                    </div>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             </motion.div>
           ) : null}
         </AnimatePresence>
       </header>
+
+      {/* LE VOILE.
+          Il n'appartient pas à l'en-tête : il doit couvrir toute la page, et
+          un enfant de la barre serait rogné par elle. Posé en frère, en
+          `fixed`, sous la barre (z-40) et au-dessus du contenu. Il ferme le
+          menu au clic — le geste attendu quand on vise « ailleurs ». */}
+      <AnimatePresence>
+        {panneau ? (
+          <motion.div
+            key="voile"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3, ease: EASE }}
+            onClick={() => setPanneau(null)}
+            aria-hidden="true"
+            className="fixed inset-0 z-40 hidden bg-black/55 lg:block"
+          />
+        ) : null}
+      </AnimatePresence>
 
       <AnimatePresence>
         {open ? (

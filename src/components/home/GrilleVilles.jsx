@@ -1,8 +1,10 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react'
+import { useReducedMotion } from 'framer-motion'
 import { allProperties, isDiffuse } from '../../lib/properties'
 import { photoUrl } from '../../lib/format'
+import { photoDeLaCommune } from '../../data/photos'
 import { useLangue } from '../../lib/langue'
 
 /**
@@ -32,21 +34,85 @@ export function GrilleVilles() {
     allProperties.filter(isDiffuse).forEach((bien) => {
       const nom = bien.ville
       if (!nom) return
-      const entree = parVille.get(nom) ?? { nom, vente: 0, location: 0, photo: null }
+      const entree = parVille.get(nom) ?? { nom, vente: 0, location: 0, photoBien: null }
       if (bien.typeTransaction === 'location') entree.location += 1
       else entree.vente += 1
-      if (!entree.photo && bien.photos?.[0]) entree.photo = bien.photos[0]
+      if (!entree.photoBien && bien.photos?.[0]) entree.photoBien = bien.photos[0]
       parVille.set(nom, entree)
+    })
+
+    /*
+     * LA PHOTOGRAPHIE DE LA COMMUNE PASSE AVANT CELLE D'UN BIEN.
+     *
+     * Quatre communes du secteur ont désormais une vraie vue — le pont sur la
+     * Sarre à Sarreguemines, Forbach, l'abbatiale de Saint-Avold, l'église de
+     * Diebling. Un salon photographié pour une annonce dit « voici un
+     * appartement » ; une vue de la ville dit « voici la ville », ce qui est
+     * la question posée par cette section. Les communes sans vue retombent sur
+     * le premier visuel d'un de leurs biens, faute de mieux et en le disant.
+     */
+    const avecPhoto = [...parVille.values()].map((v) => {
+      const locale = photoDeLaCommune(v.nom)
+      return {
+        ...v,
+        photo: locale ? locale.src : v.photoBien ? photoUrl(v.photoBien) : null,
+        alt: locale ? locale.alt : `Un bien à ${v.nom}`,
+      }
     })
 
     // Les communes les mieux pourvues d'abord : c'est là qu'il y a le plus à
     // voir, et la première vignette est celle qu'on regarde.
-    return [...parVille.values()].sort(
+    return avecPhoto.sort(
       (a, b) => b.vente + b.location - (a.vente + a.location) || a.nom.localeCompare(b.nom, 'fr'),
     )
   }, [])
 
   const rubanRef = useRef(null)
+  const reduire = useReducedMotion()
+  const [enPause, setEnPause] = useState(false)
+  const [survol, setSurvol] = useState(false)
+
+  /**
+   * LES VILLES DÉFILENT, ELLES AUSSI — et plus lentement que les biens.
+   *
+   * 16 px/s contre 22 : ces vignettes sont plus étroites, et à vitesse égale
+   * elles paraîtraient filer. Le reste est le moteur des rubans de biens, pour
+   * la même raison — la position est tenue en nombre flottant, parce que
+   * `scrollLeft` relu est arrondi et mangerait l'incrément de chaque image.
+   */
+  useEffect(() => {
+    if (reduire || enPause || survol) return undefined
+    const el = rubanRef.current
+    if (!el) return undefined
+
+    let image
+    let precedent = performance.now()
+    let position = el.scrollLeft
+    let dernierEcrit = position
+
+    const avancer = (maintenant) => {
+      const delta = Math.min(maintenant - precedent, 100) / 1000
+      precedent = maintenant
+      if (Math.abs(el.scrollLeft - dernierEcrit) > 2) position = el.scrollLeft
+      const moitie = el.scrollWidth / 2
+      position += 16 * delta
+      if (moitie > 0 && position >= moitie) position -= moitie
+      el.scrollLeft = position
+      dernierEcrit = el.scrollLeft
+      image = requestAnimationFrame(avancer)
+    }
+
+    image = requestAnimationFrame(avancer)
+    return () => cancelAnimationFrame(image)
+  }, [reduire, enPause, survol])
+
+  const glisser = (sens) => {
+    const el = rubanRef.current
+    if (!el) return
+    const carte = el.firstElementChild
+    const pas = carte ? carte.getBoundingClientRect().width + 20 : el.clientWidth * 0.6
+    el.scrollBy({ left: sens * pas, behavior: 'smooth' })
+  }
 
   if (!villes.length) return null
 
@@ -86,40 +152,90 @@ export function GrilleVilles() {
             est centrée, et la couper d'un seul côté la déséquilibrerait. */}
         <ul
           ref={rubanRef}
-          className="ruban mt-14 -mx-5 px-5 sm:-mx-8 sm:px-8 sm:mt-20"
+          onMouseEnter={() => setSurvol(true)}
+          onMouseLeave={() => setSurvol(false)}
+          onFocusCapture={() => setSurvol(true)}
+          onBlurCapture={() => setSurvol(false)}
+          className="ruban snap-none scroll-auto mt-14 -mx-5 px-5 sm:-mx-8 sm:px-8 sm:mt-20"
         >
-          {villes.map((ville) => (
-            <li key={ville.nom} className="w-[46%] shrink-0 snap-start sm:w-[30%] lg:w-[16.8%]">
-              <Link to={`/acheter?ville=${encodeURIComponent(ville.nom)}`} className="group block">
-                <span className="block text-[0.95rem] text-[#F9F2E9]">{ville.nom}</span>
+          {(reduire ? villes : [...villes, ...villes]).map((ville, i) => {
+            // Le second exemplaire ne sert qu'à refermer la boucle sans
+            // couture : il sort de l'arbre d'accessibilité et du clavier.
+            const double = i >= villes.length
+            return (
+              <li
+                key={double ? `double-${ville.nom}` : ville.nom}
+                aria-hidden={double || undefined}
+                className={`w-[46%] shrink-0 sm:w-[30%] lg:w-[16.8%] ${double ? '[&_a]:pointer-events-none' : ''}`}
+              >
+                <Link
+                  to={`/acheter?ville=${encodeURIComponent(ville.nom)}`}
+                  tabIndex={double ? -1 : undefined}
+                  className="group block"
+                >
+                  <span className="block text-[0.95rem] text-[#F9F2E9]">{ville.nom}</span>
 
-                <span className="mt-3 block overflow-hidden rounded-[4px]">
-                  {ville.photo ? (
-                    <img
-                      src={photoUrl(ville.photo)}
-                      alt={`${ville.nom}`}
-                      loading="lazy"
-                      decoding="async"
-                      className="aspect-[4/5] w-full object-cover transition-transform duration-700 ease-plan group-hover:scale-[1.04]"
-                    />
-                  ) : (
-                    <span className="block aspect-[4/5] w-full bg-[#F9F2E9]/10" />
-                  )}
-                </span>
+                  <span className="mt-3 block overflow-hidden rounded-[4px]">
+                    {ville.photo ? (
+                      <img
+                        src={ville.photo}
+                        alt={ville.alt}
+                        loading="lazy"
+                        decoding="async"
+                        className="aspect-[4/5] w-full object-cover transition-transform duration-700 ease-plan group-hover:scale-[1.04]"
+                      />
+                    ) : (
+                      <span className="block aspect-[4/5] w-full bg-[#F9F2E9]/10" />
+                    )}
+                  </span>
 
-                {/* Les deux comptes, séparés d'un point médian — leur forme. */}
-                <span className="mt-3 block font-mono text-[0.7rem] text-[#F9F2E9]/70">
-                  {[
-                    ville.vente ? `${ville.vente} ${t('accueil.aVendre')}` : null,
-                    ville.location ? `${ville.location} ${t('accueil.aLouer')}` : null,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </span>
-              </Link>
-            </li>
-          ))}
+                  {/* Les deux comptes, séparés d'un point médian — leur forme. */}
+                  <span className="mt-3 block font-mono text-[0.7rem] text-[#F9F2E9]/70">
+                    {[
+                      ville.vente ? `${ville.vente} ${t('accueil.aVendre')}` : null,
+                      ville.location ? `${ville.location} ${t('accueil.aLouer')}` : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </span>
+                </Link>
+              </li>
+            )
+          })}
         </ul>
+
+        {/* Les commandes, centrées sous le ruban — leur disposition. */}
+        <div className="mt-10 flex items-center justify-center gap-2">
+          {[
+            { sens: -1, Icone: ArrowLeft, cle: 'carrousel.precedents' },
+            { sens: 1, Icone: ArrowRight, cle: 'carrousel.suivants' },
+          ].map(({ sens, Icone, cle }) => (
+            <button
+              key={cle}
+              type="button"
+              onClick={() => glisser(sens)}
+              aria-label={t(cle)}
+              className="inline-flex h-[45px] w-[52px] items-center justify-center rounded-[8px] border border-[#F9F2E9]/30 text-[#F9F2E9]/80 transition-colors duration-300 ease-plan hover:border-[#F9F2E9] hover:text-[#F9F2E9]"
+            >
+              <Icone className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+            </button>
+          ))}
+          {!reduire ? (
+            <button
+              type="button"
+              onClick={() => setEnPause((v) => !v)}
+              aria-pressed={enPause}
+              aria-label={enPause ? t('carrousel.reprendre') : t('carrousel.pause')}
+              className="inline-flex h-[45px] w-[52px] items-center justify-center rounded-[8px] border border-[#F9F2E9]/30 text-[#F9F2E9]/80 transition-colors duration-300 ease-plan hover:border-[#F9F2E9] hover:text-[#F9F2E9]"
+            >
+              {enPause ? (
+                <Play className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+              ) : (
+                <Pause className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+              )}
+            </button>
+          ) : null}
+        </div>
 
         {/* Le lien de sortie, centré et souligné — et non une pilule : la
             référence met une pilule au bout d'un carrousel de biens, un lien

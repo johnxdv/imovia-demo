@@ -8,7 +8,6 @@ import { Newsletter } from '../components/home/Newsletter'
 import { ArtDeVivre } from '../components/home/ArtDeVivre'
 import { PourquoiNous } from '../components/home/PourquoiNous'
 import { AvisClients } from '../components/home/AvisClients'
-import { JournalTeaser } from '../components/home/JournalTeaser'
 import { BlocAgence } from '../components/home/BlocAgence'
 import { Section } from '../components/ui/Section'
 import { Reveal, RevealGroup, RevealChild } from '../components/ui/Reveal'
@@ -16,8 +15,7 @@ import { PlanFrame } from '../components/ui/PlanFrame'
 import { PropertyCard } from '../components/ui/PropertyCard'
 import { ArrowLink } from '../components/ui/ArrowLink'
 import { Button } from '../components/ui/Button'
-import { photoUrl, localPhoto } from '../lib/format'
-import { PhotoLocale } from '../components/ui/PhotoLocale'
+import { photoUrl } from '../lib/format'
 import { team } from '../data/team'
 import { availableFor } from '../lib/properties'
 import { useLangue } from '../lib/langue'
@@ -25,62 +23,17 @@ import { useLangue } from '../lib/langue'
 // Photo d'ouverture de la section « À propos » — les bords de la Sarre à
 // Sarreguemines, fournie par l'agence et déclinée en quatre largeurs. Le
 // recadrage reste au `object-cover` : l'image n'est jamais étirée.
-const SARREGUEMINES = localPhoto('/photos/sarreguemines', [480, 768, 1100, 1304])
 
-function About() {
-  return (
-    <Section tone="ink" divider dividerLabel="L'agence">
-      <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
-        <div className="lg:col-span-6">
-          <Reveal>
-            <h2 className="text-display-md text-stone">À propos d’IMMOVIA</h2>
-          </Reveal>
-          <Reveal delay={0.05}>
-            <div className="mt-8 space-y-5 text-base leading-relaxed text-stone/75">
-              <p>
-                Chez IMMOVIA, nous sommes convaincus que l’immobilier est avant tout une histoire de
-                confiance, de proximité et d’engagement.
-              </p>
-              <p>
-                Implantée au cœur du village de Diebling, idéalement située entre Sarreguemines,
-                Saint-Avold et Forbach, notre agence accompagne chaque client, qu’il soit
-                propriétaire, acquéreur, vendeur, bailleur, investisseur ou locataire, avec une
-                approche humaine, transparente et exigeante.
-              </p>
-              <p>
-                Parce que chaque projet est unique, nous prenons le temps de vous écouter, de
-                comprendre vos attentes et de vous proposer un accompagnement entièrement
-                personnalisé.
-              </p>
-            </div>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <div className="mt-10">
-              <ArrowLink to="/equipe">Faire connaissance</ArrowLink>
-            </div>
-          </Reveal>
-        </div>
-
-        <div className="lg:col-span-6">
-          <Reveal delay={0.1}>
-            <div className="group relative aspect-[4/3] overflow-hidden">
-              <PhotoLocale
-                photo={SARREGUEMINES}
-                sizes="(min-width:1024px) 45vw, 92vw"
-                alt="Les bords de la Sarre à Sarreguemines, au cœur du secteur de l’agence"
-                width={1304}
-                height={941}
-                className="h-full w-full object-cover object-center"
-              />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/40 to-transparent" />
-              <PlanFrame />
-            </div>
-          </Reveal>
-        </div>
-      </div>
-    </Section>
-  )
-}
+// LE BLOC « À PROPOS » A ÉTÉ RETIRÉ, PAS DÉPLACÉ.
+//
+// C'étaient deux colonnes : trois paragraphes de présentation à gauche, une
+// photographie à droite. Il disait des choses justes, et il les disait comme
+// une plaquette. La référence traite ce moment autrement — une image pleine
+// page et une seule phrase —, et c'est `ArtDeVivre` qui tient désormais ce
+// rôle, avec les mots de l'agence et une vue de la vallée de la Blies.
+//
+// Rien n'est perdu : la page `/equipe` porte la présentation longue, et c'est
+// sa place.
 
 // Rythme du défilement automatique et délai de reprise après une action
 // manuelle — assez long pour ne pas reprendre la main sous les doigts du
@@ -310,22 +263,34 @@ export default function Home() {
           </>
         }
         chapeau={t('accueil.chapeauLocation')}
+        serre
         biens={aLouer}
         lienTout={{ to: '/louer', label: t('accueil.voirLocations') }}
       />
 
+      {/* LES VILLES VIENNENT JUSTE APRÈS LES DEUX RUBANS DE BIENS.
+          On a vu ce qu'il y a à vendre et à louer ; la question suivante est
+          « où ? ». */}
       <GrilleVilles />
-      <About />
-      <BandeReseaux />
-      <Newsletter />
+
+      {/* La respiration : une photographie du secteur, pleine page. */}
       <ArtDeVivre />
+
       <PourquoiNous />
       <AvisClients />
+      <BandeReseaux />
+      <Newsletter />
       <VendreCTA />
-      <JournalTeaser />
       <EquipeTeaser />
       <RecrutementTeaser />
       <BlocAgence />
+
+      {/* LE JOURNAL N'EST PLUS SUR L'ACCUEIL.
+          Il reste atteignable depuis la barre (« Le journal », à droite du
+          logo), depuis le panneau « L'agence » et depuis le pied de page. Les
+          articles s'adressent d'abord aux moteurs ; leur donner une section de
+          la page d'accueil, c'était pousser vers la lecture quelqu'un venu
+          chercher un bien. */}
     </>
   )
 }

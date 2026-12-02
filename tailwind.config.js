@@ -180,6 +180,14 @@ export default {
           '60%': { opacity: '1', transform: 'scale(1.02)' },
           '100%': { opacity: '1', transform: 'scale(1)' },
         },
+        // Halo d'appel de la bascule jour/nuit : trois respirations, et
+        // c'est le composant qui retire l'élément au bout de 4,8 s — l'arrêt
+        // n'est pas écrit ici, parce qu'une animation « 3 fois » laissée en
+        // place continue de se composer après son dernier tour.
+        appel: {
+          '0%, 100%': { opacity: '0', transform: 'scale(0.9)' },
+          '50%': { opacity: '1', transform: 'scale(1.08)' },
+        },
         // Curseur de saisie du champ de recherche d'accueil. `step-end` dans
         // l'animation, et non une courbe : un curseur de terminal ne s'estompe
         // pas, il est allumé ou éteint. La durée de 1,1 s est celle relevée sur
@@ -211,6 +219,7 @@ export default {
         'figure-forming': 'figure-forming 2.3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
         'spark-twinkle': 'spark-twinkle 3.1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
         caret: 'caret 1.1s step-end infinite',
+        appel: 'appel 1.6s cubic-bezier(0.4, 0, 0.6, 1) 3',
         'building-blink': 'building-blink 0.9s ease-in-out infinite',
       },
     },

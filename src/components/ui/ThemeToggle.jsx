@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Moon, Sun } from 'lucide-react'
-import { JOUR, NUIT, appliquerTheme, themeApplique, themeSysteme } from '../../lib/theme'
+import {
+  JOUR,
+  NUIT,
+  appliquerTheme,
+  themeApplique,
+  themeMemorise,
+  themeSysteme,
+} from '../../lib/theme'
 
 /**
  * L'interrupteur jour / nuit de l'en-tête.
@@ -21,9 +28,31 @@ import { JOUR, NUIT, appliquerTheme, themeApplique, themeSysteme } from '../../l
  */
 export function ThemeToggle({ className = '', surPhoto = false }) {
   const [theme, setTheme] = useState(JOUR)
+  const [appel, setAppel] = useState(false)
 
   useEffect(() => {
     setTheme(themeApplique())
+  }, [])
+
+  /**
+   * LE HALO NE SONNE QU'UNE FOIS, ET PAS POUR TOUT LE MONDE.
+   *
+   * Trois respirations de 1,6 s, soit 4,8 s, puis l'élément disparaît du DOM —
+   * pas seulement de l'écran : une animation laissée à tourner sous une
+   * opacité nulle continue de coûter des images à composer.
+   *
+   * Il ne se déclenche pas si le visiteur a déjà choisi un thème : il sait
+   * alors que ce bouton existe, le lui signaler reviendrait à le prendre pour
+   * un nouveau à chaque visite. Ni, bien sûr, si le système demande à réduire
+   * les animations.
+   */
+  useEffect(() => {
+    const dejaChoisi = Boolean(themeMemorise())
+    const reduit = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (dejaChoisi || reduit) return undefined
+    setAppel(true)
+    const id = setTimeout(() => setAppel(false), 4800)
+    return () => clearTimeout(id)
   }, [])
 
   // Le système change d'avis en cours de visite — coucher de soleil, bascule
@@ -41,28 +70,82 @@ export function ThemeToggle({ className = '', surPhoto = false }) {
     const suivant = theme === NUIT ? JOUR : NUIT
     appliquerTheme(suivant)
     setTheme(suivant)
+    setAppel(false)
   }
 
   const versLaNuit = theme !== NUIT
 
   return (
-    <button
-      type="button"
-      onClick={basculer}
-      aria-label={versLaNuit ? 'Passer en mode nuit' : 'Passer en mode jour'}
-      title={versLaNuit ? 'Mode nuit' : 'Mode jour'}
-      className={[
-        'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full',
-        surPhoto ? 'border border-[#F2EBDF]/25 text-[#F2EBDF]/85' : 'border border-ink/15 text-ink/70',
-        'transition-colors duration-300 ease-plan hover:border-brass hover:text-brass',
-        className,
-      ].join(' ')}
-    >
-      {versLaNuit ? (
-        <Moon className="h-[1.05rem] w-[1.05rem]" strokeWidth={1.5} aria-hidden="true" />
-      ) : (
-        <Sun className="h-[1.05rem] w-[1.05rem]" strokeWidth={1.5} aria-hidden="true" />
-      )}
-    </button>
+    /*
+      UNE PASTILLE À DEUX POSITIONS, PAS UNE ICÔNE SEULE.
+      La référence pose à cet endroit un galet d'une soixantaine de pixels
+      portant deux pastilles — soleil et lune — dont l'active est remplie.
+      C'est deux fois plus large qu'une icône unique, et surtout ÇA SE LIT
+      COMME UN INTERRUPTEUR : on voit qu'il y a deux états et lequel est en
+      cours, sans avoir à survoler ni à deviner ce que fait la lune.
+
+      C'est la réponse au « on le voit un peu plus ». Un clignotement
+      permanent aurait été l'autre réponse, et une mauvaise : un élément qui
+      clignote sans fin accroche l'œil à chaque fois qu'on essaie de lire
+      autre chose, et le critère 2.2.2 des règles d'accessibilité demande
+      qu'un contenu qui clignote plus de cinq secondes puisse être arrêté.
+      Le halo ci-dessous respire donc TROIS FOIS à l'arrivée, puis se tait —
+      il signale, il ne harcèle pas.
+    */
+    <span className={`relative inline-flex shrink-0 ${className}`}>
+      {/* Le halo d'appel, trois respirations puis plus rien. */}
+      {appel ? (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-1 animate-appel rounded-full bg-brass/35 blur-[6px]"
+        />
+      ) : null}
+
+      <button
+        type="button"
+        onClick={basculer}
+        aria-label={versLaNuit ? 'Passer en mode nuit' : 'Passer en mode jour'}
+        title={versLaNuit ? 'Mode nuit' : 'Mode jour'}
+        className={[
+          'relative inline-flex h-8 items-center gap-0.5 rounded-full p-1',
+          'transition-colors duration-300 ease-plan',
+          surPhoto
+            ? 'border border-[#F2EBDF]/30 hover:border-[#F2EBDF]/60'
+            : 'border border-ink/20 hover:border-brass',
+        ].join(' ')}
+      >
+        {/* Soleil : actif quand on est EN mode jour, c'est-à-dire quand le
+            clic mènerait vers la nuit. */}
+        <span
+          className={[
+            'inline-flex h-6 w-6 items-center justify-center rounded-full transition-colors duration-300 ease-plan',
+            versLaNuit
+              ? surPhoto
+                ? 'bg-[#F2EBDF] text-[#1A1613]'
+                : 'bg-brass text-sur-or'
+              : surPhoto
+                ? 'text-[#F2EBDF]/55'
+                : 'text-ink/40',
+          ].join(' ')}
+        >
+          <Sun className="h-[0.9rem] w-[0.9rem]" strokeWidth={1.7} aria-hidden="true" />
+        </span>
+
+        <span
+          className={[
+            'inline-flex h-6 w-6 items-center justify-center rounded-full transition-colors duration-300 ease-plan',
+            !versLaNuit
+              ? surPhoto
+                ? 'bg-[#F2EBDF] text-[#1A1613]'
+                : 'bg-brass text-sur-or'
+              : surPhoto
+                ? 'text-[#F2EBDF]/55'
+                : 'text-ink/40',
+          ].join(' ')}
+        >
+          <Moon className="h-[0.9rem] w-[0.9rem]" strokeWidth={1.7} aria-hidden="true" />
+        </span>
+      </button>
+    </span>
   )
 }

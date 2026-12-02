@@ -1,111 +1,121 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import { useLangue } from '../../lib/langue'
+import { photosSecteur } from '../../data/photos'
 
 /**
- * PHOTO DE LA BANDE « ART DE VIVRE » — un seul fichier, à remplacer tel quel.
- * Même règle que la photo d'accueil : déposer une autre image à cette adresse
- * suffit, il n'y a rien d'autre à toucher.
- */
-const PHOTO = '/images/art-de-vivre.jpg'
-
-/**
- * Les trois points numérotés.
+ * « LA VIE EN MOSELLE-EST » — la respiration de la page.
  *
- * Ce sont les trois entrées « Par où commencer » qu'IMMOVIA affiche déjà, avec
- * leurs textes repris mot pour mot. Elles mènent aux mêmes pages qu'avant :
- * cette section ne crée aucune destination, elle en change la présentation.
+ * ─── CE QUE CETTE SECTION REMPLACE ──────────────────────────────────────
+ *
+ * Le bloc « À propos d'IMMOVIA » : deux colonnes, trois paragraphes à gauche,
+ * une photographie à droite. Du texte de présentation, disposé comme du texte
+ * de présentation. La référence traite ce moment-là autrement, et mieux : une
+ * photographie PLEINE PAGE, un intitulé discret sur un rail à gauche, et une
+ * seule phrase posée dessus. Pas d'arguments, pas de liste — une image et une
+ * adresse.
+ *
+ * ─── LA PHRASE, ET SON ITALIQUE ─────────────────────────────────────────
+ *
+ * Chez eux : « Si le monde entier revient sans cesse sur la Côte d'Azur, ce
+ * n'est pas un hasard. » en romain, puis, DANS LA FOULÉE et sans retour à la
+ * ligne, « Entre mer et collines, de Cannes à Menton, un art de vivre. » en
+ * italique. L'italique ne souligne pas un mot : il change de voix au milieu du
+ * paragraphe, comme une incise. C'est ce mouvement-là qui est repris.
+ *
+ * LES MOTS SONT CEUX DE L'AGENCE. « Entre Sarreguemines, Saint-Avold et
+ * Forbach » vient de sa page À propos ; « confiance, proximité et engagement »
+ * aussi. Rien n'a été écrit pour l'occasion : la refonte est visuelle, et une
+ * phrase d'ambiance inventée sur une agence qu'on ne connaît pas se repère à
+ * dix mètres.
+ *
+ * ─── LA PHOTOGRAPHIE EST D'ICI ──────────────────────────────────────────
+ *
+ * La vallée de la Blies, entre Moselle et Sarre. Pas une villa de catalogue :
+ * un lieu que les gens du secteur reconnaissent. Crédits et licence dans
+ * `src/data/photos.js`.
  */
+
+/** Les trois entrées de « Par où commencer », déjà présentes sur le site. */
 const POINTS = [
-  {
-    to: '/acheter',
-    titre: 'Acheter',
-    texte: 'Découvrez nos biens disponibles et trouvez celui qui correspond à votre projet.',
-  },
-  {
-    to: '/louer',
-    titre: 'Louer',
-    texte: 'Découvrez nos biens à louer et trouvez votre prochain chez-vous.',
-  },
-  {
-    to: '/vendre',
-    titre: 'Vendre',
-    texte: 'De l’estimation à la signature, nous vous accompagnons à chaque étape.',
-  },
+  { to: '/acheter', cle: 'nav.acheter', texte: 'accueil.pointAcheter' },
+  { to: '/louer', cle: 'nav.louer', texte: 'accueil.pointLouer' },
+  { to: '/vendre', cle: 'nav.vendre', texte: 'accueil.pointVendre' },
 ]
 
-/**
- * LA BANDE « VIVRE EN MOSELLE-EST ».
- *
- * Une photographie pleine largeur, une phrase posée dessus dont la seconde
- * moitié passe en italique, puis trois points numérotés en dessous. C'est la
- * respiration de la page : aucune donnée, aucun bien, rien à comparer — juste
- * une image et une adresse.
- *
- * LA PHRASE EST CELLE DU SITE. « Implantée au cœur du village de Diebling,
- * entre Sarreguemines, Saint-Avold et Forbach » vient de la page À propos ;
- * « quartier par quartier, rue par rue » de la valeur Proximité. Rien n'a été
- * écrit pour l'occasion — la refonte est visuelle, pas éditoriale.
- */
 export function ArtDeVivre() {
   const { t } = useLangue()
+  const photo = photosSecteur.bliesVallee
+
   return (
     <section className="bg-ink">
-      {/* La bande photographique */}
-      <div className="relative isolate flex min-h-[70vh] items-center overflow-hidden">
+      {/* LA BANDE PHOTOGRAPHIQUE.
+          `min-h-[86vh]` : chez eux l'image occupe presque tout l'écran, et
+          c'est ce qui fait la pause. Une bande de 40 % de hauteur serait une
+          illustration ; à 86 %, c'est un lieu où l'on entre. */}
+      <div className="relative isolate flex min-h-[86vh] items-center overflow-hidden">
         <img
-          src={PHOTO}
-          alt=""
-          aria-hidden="true"
-          width={2000}
-          height={1327}
+          src={photo.src}
+          alt={photo.alt}
+          width={2200}
+          height={1467}
           loading="lazy"
           decoding="async"
           className="absolute inset-0 -z-10 h-full w-full object-cover"
         />
+        {/* Voile en noir littéral : il assombrit une photographie, et une
+            photographie ne s'éclaircit pas parce qu'on est passé en mode jour. */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-black/80 via-black/55 to-black/25"
+          className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-black/70 via-black/40 to-black/20"
         />
 
-        <div className="container-large py-20 sm:py-28">
-          <p className="inline-flex items-center gap-2.5 font-sans text-[0.72rem] uppercase tracking-[0.12em] text-[#F2EBDF]/70">
-            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-brass" />
-            {t('accueil.vieMoselle')}
-          </p>
+        <div className="container-large">
+          <div className="lg:flex lg:items-start lg:gap-4">
+            {/* Le rail, comme sur les carrousels. */}
+            <p className="intitule-rail mb-8 !text-[#F9F2E9]/70 lg:mb-0 lg:w-[198px] lg:shrink-0">
+              {t('accueil.vieMoselle')}
+            </p>
 
-          <p className="mt-7 max-w-[20ch] font-display text-[length:clamp(2rem,4.4vw,4rem)] font-normal leading-[1.1] tracking-[-0.045em] text-[#F2EBDF] sm:max-w-[26ch]">
-            Implantée au cœur du village de Diebling, entre Sarreguemines, Saint-Avold et Forbach.{' '}
-            <em className="font-normal italic text-[#F2EBDF]/80">
-              Un secteur que nous connaissons quartier par quartier, rue par rue.
-            </em>
-          </p>
+            <p className="max-w-[46rem] font-display text-[length:clamp(1.9rem,3.4vw,3.1rem)] font-normal leading-[1.22] tracking-[-0.03em] text-[#F9F2E9]">
+              {t('accueil.artPhraseA')}{' '}
+              <em className="font-normal italic text-[#F9F2E9]/85">{t('accueil.artPhraseB')}</em>
+            </p>
+          </div>
         </div>
+
+        {/* Le crédit de la photographie, discret mais présent : la licence
+            l'exige, et une mention en bas d'image est l'usage. */}
+        <p className="absolute bottom-4 right-5 text-[0.62rem] text-white/40 sm:right-8">
+          {photo.lieu} · {photo.auteur} ·{' '}
+          <a
+            href={photo.licenceHref}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="underline underline-offset-2 transition-colors hover:text-white/70"
+          >
+            {photo.licence}
+          </a>
+        </p>
       </div>
 
-      {/* Les trois points numérotés */}
+      {/* Les trois points, sous la photographie. */}
       <div className="container-large py-16 sm:py-24">
-        <ul className="grid grid-cols-1 gap-x-10 gap-y-12 sm:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-x-12 gap-y-10 sm:grid-cols-3">
           {POINTS.map((point, i) => (
-            <li key={point.to} className="border-t border-ink/15 pt-7">
-              <Link
-                to={point.to}
-                className="group/pt block focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brass"
-              >
-                <h3 className="flex items-baseline gap-3 font-display text-[clamp(1.4rem,2.4vw,2rem)] font-normal tracking-[-0.03em] text-ink">
-                  <span className="numero-pilier">{String(i + 1).padStart(2, '0')}</span>
-                  <span className="transition-colors group-hover/pt:text-brass">{point.titre}</span>
-                </h3>
-                <p className="mt-4 max-w-sm text-[0.95rem] leading-relaxed text-ink/65">
-                  {point.texte}
-                </p>
-                <span className="mt-5 inline-flex items-center gap-2 text-[0.85rem] text-brass">
-                  {t('accueil.decouvrir')}
+            <li key={point.to}>
+              <Link to={point.to} className="group block">
+                <span className="numero-pilier">{String(i + 1).padStart(2, '0')}</span>
+                <span className="mt-4 flex items-center gap-2 font-display text-[1.6rem] font-normal tracking-[-0.03em] text-ink transition-colors group-hover:text-brass">
+                  {t(point.cle)}
                   <ArrowRight
-                    className="h-4 w-4 transition-transform duration-300 ease-plan group-hover/pt:translate-x-1"
-                    strokeWidth={1.5}
+                    className="h-4 w-4 transition-transform duration-300 ease-plan group-hover:translate-x-1"
+                    strokeWidth={1.6}
                     aria-hidden="true"
                   />
+                </span>
+                <span className="mt-3 block max-w-[26rem] text-[0.95rem] leading-relaxed text-ink/65">
+                  {t(point.texte)}
                 </span>
               </Link>
             </li>
