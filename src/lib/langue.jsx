@@ -95,8 +95,24 @@ const TEXTES = {
   'menu.plus15': ['15 km et plus', 'ab 15 km'],
 
   /* ---- Accueil -------------------------------------------------------- */
-  'accueil.accrocheA': ['L’immobilier, avec ', 'Immobilien, mit '],
-  'accueil.accrocheB': ['exigence et proximité.', 'Anspruch und Nähe.'],
+  // LES DEUX LIGNES DU SLOGAN, ET LA COUPURE ENTRE ELLES.
+  //
+  // La référence casse son slogan après la virgule — « Votre sérénité, » puis
+  // « notre métier. » —, et laisse les deux lignes en romain. La coupure est
+  // donc portée par le dictionnaire, et non par une largeur en `ch` : une
+  // largeur réglée pour que le français tombe au bon endroit ferait couper
+  // l'allemand n'importe où, et le texte le plus gros de la page est le
+  // dernier endroit où laisser le hasard décider.
+  'accueil.accrocheA': ['L’immobilier,', 'Immobilien,'],
+  'accueil.accrocheB': ['avec exigence et proximité.', 'mit Anspruch und Nähe.'],
+  // C'est la ligne de droite qui porte l'italique, comme chez eux
+  // (« Villas et appartements à vendre » — l'italique sur « à vendre »).
+  'accueil.sousTitreA': ['Vente, location et estimation de biens ', 'Verkauf, Vermietung und Bewertung '],
+  'accueil.sousTitreEm': ['d’exception', 'außergewöhnlicher Immobilien'],
+  'accueil.sousTitreB': [
+    ', à Diebling et dans toute la Moselle.',
+    ', in Diebling und im ganzen Departement Moselle.',
+  ],
   'accueil.sousTitre': [
     'Vente, location et estimation de biens d’exception, à Diebling et dans toute la Moselle.',
     'Verkauf, Vermietung und Bewertung außergewöhnlicher Immobilien, in Diebling und im ganzen Departement Moselle.',
@@ -107,14 +123,45 @@ const TEXTES = {
   'accueil.titreVenteEm': ['en Moselle-Est.', 'in Ostlothringen.'],
   'accueil.titreLocation': ['Nos biens à louer, ', 'Unsere Mietobjekte, '],
   'accueil.titreLocationEm': ['prêts à habiter.', 'bezugsfertig.'],
+  'accueil.railVente': [
+    'Maisons, appartements et terrains à vendre en Moselle-Est',
+    'Häuser, Wohnungen und Grundstücke zum Verkauf in Ostlothringen',
+  ],
+  'accueil.railLocation': [
+    'Appartements et locaux à louer dans le secteur de l’agence',
+    'Wohnungen und Gewerbeflächen zur Miete im Gebiet der Agentur',
+  ],
+  'accueil.chapeauVente': [
+    'Une sélection de maisons, d’appartements et de terrains, à la vente dans le secteur de l’agence.',
+    'Eine Auswahl an Häusern, Wohnungen und Grundstücken, zum Verkauf im Gebiet der Agentur.',
+  ],
+  'accueil.chapeauLocation': [
+    'Des appartements et des locaux professionnels, disponibles à la location dès maintenant.',
+    'Wohnungen und Gewerbeflächen, ab sofort zur Miete verfügbar.',
+  ],
   'accueil.voirVentes': ['Voir tous les biens à vendre', 'Alle Verkaufsobjekte ansehen'],
   'accueil.voirLocations': ['Voir toutes les locations', 'Alle Mietobjekte ansehen'],
   'accueil.communesTitre': ['Trouvez votre bien, ', 'Finden Sie Ihre Immobilie, '],
   'accueil.communesTitreEm': ['commune par commune.', 'Gemeinde für Gemeinde.'],
   'accueil.toutesCommunes': ['Toutes nos communes', 'Alle unsere Gemeinden'],
+  'accueil.communesChapeau': [
+    'De Diebling à Sarreguemines, de Forbach à Saint-Avold : chaque commune a ses prix, ses quartiers et les biens que l’agence y propose.',
+    'Von Diebling bis Saargemünd, von Forbach bis Sankt Avold: jede Gemeinde hat ihre Preise, ihre Viertel und die Objekte, die die Agentur dort anbietet.',
+  ],
+  'accueil.aVendre': ['à vendre', 'zum Verkauf'],
+  'accueil.aLouer': ['à louer', 'zur Miete'],
   'accueil.reseauxTitreA': ['En direct', 'Direkt'],
   'accueil.reseauxTitreB': ['de nos réseaux', 'aus unseren Netzwerken'],
   'accueil.suivreInstagram': ['Nous suivre sur Instagram', 'Uns auf Instagram folgen'],
+  'accueil.publication': ['Publication', 'Beitrag'],
+  'accueil.cadreVide': [
+    'Publication Instagram à venir',
+    'Instagram-Beitrag folgt',
+  ],
+  'accueil.reseauxTexte': [
+    'Nos biens en visite vidéo, et les coins de Moselle-Est que nous aimons, sur Instagram.',
+    'Unsere Objekte im Video-Rundgang und die Ecken Ostlothringens, die wir mögen — auf Instagram.',
+  ],
   'accueil.lettreIntitule': ['La lettre d’IMMOVIA', 'Der IMMOVIA-Newsletter'],
   'accueil.resterInforme': ['Restez ', 'Bleiben Sie '],
   'accueil.resterInformeEm': ['informé.', 'informiert.'],
@@ -145,6 +192,9 @@ const TEXTES = {
   'carrousel.suivants': ['Biens suivants', 'Nächste Objekte'],
   'carrousel.precedentes': ['Publications précédentes', 'Vorherige Beiträge'],
   'carrousel.suivantes': ['Publications suivantes', 'Nächste Beiträge'],
+  'carrousel.pause': ['Mettre le carrousel en pause', 'Karussell anhalten'],
+  'carrousel.reprendre': ['Reprendre le défilement', 'Weiterlaufen lassen'],
+  'carrousel.page': ['Page', 'Seite'],
   'carrousel.precedent': ['Avis précédent', 'Vorherige Bewertung'],
   'carrousel.suivant': ['Avis suivant', 'Nächste Bewertung'],
 
@@ -170,6 +220,8 @@ const TEXTES = {
   'recherche.location': ['Location', 'Miete'],
   'recherche.typeTransaction': ['Type de transaction', 'Art der Transaktion'],
   'recherche.rechercherUnBien': ['Rechercher un bien', 'Eine Immobilie suchen'],
+  'recherche.entree': ['Entrée', 'Enter'],
+  'recherche.criteres': ['Recherche détaillée', 'Detailsuche'],
   'recherche.etape': ['Étape', 'Schritt'],
   'recherche.precedent': ['Précédent', 'Zurück'],
   'recherche.suivant': ['Suivant', 'Weiter'],

@@ -107,13 +107,13 @@ function Field({ label, children }) {
  * Desktop : les quatre champs restants en ligne. Mobile (< sm) : mode
  * pas-à-pas, un champ à la fois, pour ne pas occuper tout l'écran.
  */
-export function SearchBar() {
+export function SearchBar({ transactionInitiale = 'vente' }) {
   const navigate = useNavigate()
   const { t } = useLangue()
   const TRANSACTIONS = transactions(t)
   const stepFields = champs(t)
   const [form, setForm] = useState({
-    transaction: 'vente',
+    transaction: transactionInitiale,
     typeBien: '',
     ville: '',
     budgetMax: '',
@@ -171,32 +171,9 @@ export function SearchBar() {
 
   return (
     <div>
-      {/* Les onglets débordent au-dessus du panneau, comme des intercalaires. */}
-      <div className="hidden sm:flex" role="group" aria-label={t('recherche.typeTransaction')}>
-        {TRANSACTIONS.map(({ value, label }) => {
-          const actif = form.transaction === value
-          return (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={actif}
-              onClick={() => setForm((f) => ({ ...f, transaction: value }))}
-              className={[
-                'min-w-[7.5rem] rounded-t-[4px] px-6 py-3 text-[0.82rem] transition-colors duration-300 ease-plan',
-                actif
-                  ? 'bg-white text-ink'
-                  : 'bg-black/35 text-[#F2EBDF]/80 backdrop-blur-sm hover:text-[#F2EBDF]',
-              ].join(' ')}
-            >
-              {label}
-            </button>
-          )
-        })}
-      </div>
-
       <form
         onSubmit={submit}
-        className="rounded-[4px] rounded-tl-none bg-white/95 p-5 shadow-[0_18px_50px_-24px_rgba(0,0,0,0.5)] backdrop-blur-md sm:p-7"
+        className="rounded-[4px] bg-white/95 p-5 shadow-[0_18px_50px_-24px_rgba(0,0,0,0.5)] backdrop-blur-md sm:p-7"
         aria-label={t('recherche.rechercherUnBien')}
       >
         {/* Desktop (≥ sm) */}

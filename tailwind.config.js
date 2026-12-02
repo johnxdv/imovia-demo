@@ -180,6 +180,14 @@ export default {
           '60%': { opacity: '1', transform: 'scale(1.02)' },
           '100%': { opacity: '1', transform: 'scale(1)' },
         },
+        // Curseur de saisie du champ de recherche d'accueil. `step-end` dans
+        // l'animation, et non une courbe : un curseur de terminal ne s'estompe
+        // pas, il est allumé ou éteint. La durée de 1,1 s est celle relevée sur
+        // la référence.
+        caret: {
+          '0%, 100%': { opacity: '1' },
+          '50%': { opacity: '0' },
+        },
         // Clignotement du bâtiment armé sur la carte, en attente du second
         // geste de confirmation — opacité seule, appliquée au `<path>` SVG.
         'building-blink': {
@@ -202,6 +210,7 @@ export default {
         // jamais en phase, le motif ne se laisse pas mémoriser.
         'figure-forming': 'figure-forming 2.3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
         'spark-twinkle': 'spark-twinkle 3.1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+        caret: 'caret 1.1s step-end infinite',
         'building-blink': 'building-blink 0.9s ease-in-out infinite',
       },
     },

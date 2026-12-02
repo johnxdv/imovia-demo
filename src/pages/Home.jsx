@@ -289,25 +289,27 @@ export default function Home() {
       <Hero />
 
       <CarrouselBiens
-        intitule={t('accueil.aLaVente')}
+        intitule={t('accueil.railVente')}
         titre={
           <>
             {t('accueil.titreVente')}
             <em className="font-normal italic">{t('accueil.titreVenteEm')}</em>
           </>
         }
+        chapeau={t('accueil.chapeauVente')}
         biens={aVendre}
         lienTout={{ to: '/acheter', label: t('accueil.voirVentes') }}
       />
 
       <CarrouselBiens
-        intitule={t('accueil.aLaLocation')}
+        intitule={t('accueil.railLocation')}
         titre={
           <>
             {t('accueil.titreLocation')}
             <em className="font-normal italic">{t('accueil.titreLocationEm')}</em>
           </>
         }
+        chapeau={t('accueil.chapeauLocation')}
         biens={aLouer}
         lienTout={{ to: '/louer', label: t('accueil.voirLocations') }}
       />

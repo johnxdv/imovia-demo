@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, ChevronDown, Heart, Menu, X } from 'lucide-react'
-import { primaryNav, secondaryNav } from '../../lib/nav'
+import { secondaryNav } from '../../lib/nav'
 import { agency } from '../../data/agency'
 import { useFavorites } from '../../lib/favorites'
 import { useLangue } from '../../lib/langue'
@@ -71,28 +71,55 @@ const sousMenu = (t) => ({
           { label: t('nav.espaceVendeur'), href: '/espace-vendeur' },
         ],
       },
+    ],
+  },
+  '/equipe': {
+    colonnes: [
+      {
+        titre: t('menu.agence'),
+        entrees: [
+          { label: t('nav.equipe'), href: '/equipe' },
+          { label: t('menu.rejoindre'), href: '/recrutement' },
+          { label: t('menu.contacter'), href: '/contact' },
+        ],
+      },
       {
         titre: t('menu.secteur'),
         entrees: [
-          { label: `${COMMUNE_QUARTIERS} — ${quartiersSarreguemines.length} quartiers`, href: '/quartiers-sarreguemines' },
-          { label: t('nav.contact'), href: '/contact' },
+          {
+            label: `${COMMUNE_QUARTIERS} — ${quartiersSarreguemines.length} quartiers`,
+            href: '/quartiers-sarreguemines',
+          },
+          { label: t('nav.journal'), href: '/blog' },
         ],
       },
     ],
   },
 })
 
-const navBarre = primaryNav.filter((item) => item.to !== '/' && item.to !== '/estimer')
+/**
+ * LES QUATRE ENTRÉES DE GAUCHE.
+ *
+ * La référence en aligne quatre — Acheter, Louer, À propos, Estimation — et
+ * renvoie Journal et Contact à droite, après un filet. La barre d'IMMOVIA
+ * reprend ce découpage : les quatre intentions à gauche, les deux
+ * destinations de lecture à droite.
+ *
+ * Elle n'est plus dérivée de `primaryNav` par soustraction. Ce filtre laissait
+ * passer « Contact » et « Recrutement », qui se retrouvaient à gauche ALORS
+ * QUE Contact venait d'être posé à droite — la même destination deux fois dans
+ * la même barre. `primaryNav` reste la table du plan du site et du volet
+ * mobile ; la barre, elle, a ses propres entrées, parce qu'elle n'a pas le
+ * même travail à faire.
+ */
+const navBarre = [
+  { to: '/acheter', cle: 'nav.acheter' },
+  { to: '/louer', cle: 'nav.louer' },
+  { to: '/vendre', cle: 'nav.vendre' },
+  { to: '/equipe', cle: 'menu.agence' },
+]
 
-/** Les libellés de la barre, traduits — la table `nav.js` n'est pas touchée. */
-const CLE_NAV = {
-  '/acheter': 'nav.acheter',
-  '/louer': 'nav.louer',
-  '/vendre': 'nav.vendre',
-  '/equipe': 'nav.equipe',
-  '/contact': 'nav.contact',
-  '/recrutement': 'nav.recrutement',
-}
+const CLE_NAV = Object.fromEntries(navBarre.map((i) => [i.to, i.cle]))
 
 function Wordmark({ onClick, surFond }) {
   return (
@@ -246,19 +273,15 @@ export function Navbar() {
     }
   }, [panneau])
 
-  // COULEUR ET HAUTEUR SONT DEUX ÉTATS DISTINCTS, ET C'EST INDISPENSABLE.
-  //
-  // La barre devient pleine dès qu'un panneau s'ouvre — sinon le panneau
+  // La barre devient pleine dès qu'un panneau s'ouvre : sinon le panneau
   // flotterait sur la photographie, sans rien qui le rattache à la barre.
-  // Mais elle ne doit PAS se resserrer pour autant : en passant de `py-5` à
-  // `py-3.5`, elle perdait douze pixels de hauteur au moment même où le
-  // curseur arrivait sur l'entrée survolée. La barre se dérobait sous le
-  // pointeur, `mouseleave` partait, et le menu se refermait tout seul.
   //
-  // `solid` pilote donc la couleur, `compact` la hauteur, et seul le défilement
-  // resserre la barre.
+  // Sa HAUTEUR, elle, ne bouge jamais — 94 px, comme la référence. Elle passait
+  // auparavant de `py-5` à `py-3.5` en devenant pleine, et se resserrait donc
+  // au moment même où le curseur arrivait sur l'entrée survolée : elle se
+  // dérobait sous le pointeur, `mouseleave` partait, et le menu se refermait
+  // tout seul.
   const solid = lightHeader || (!overHero && scrolled) || Boolean(panneau)
-  const compact = lightHeader || (!overHero && scrolled)
   const surFondPage = solid || open
 
   const linkVariants = {
@@ -268,6 +291,24 @@ export function Navbar() {
 
   return (
     <>
+      {/*
+        L'EN-TÊTE, À LA GÉOMÉTRIE RELEVÉE SUR LA RÉFÉRENCE.
+        Mesurée à 1440 px : barre fixe de 94 px, marges de 32 px, navigation
+        qui commence à 32, logo dont le centre tombe à 720 — le milieu exact
+        de l'écran —, et groupe de droite qui part de 1028.
+
+        `container-large` donne 1 376 px à cette largeur, soit très exactement
+        la leur ; `container-page` aurait plafonné à 1 320 et décalé tout le
+        monde vers l'intérieur.
+
+        UNE GRILLE EN TROIS COLONNES, ET PAS LEUR `space-between`. Chez eux,
+        les deux groupes pèsent le même poids, et répartir l'espace suffit à
+        poser le logo au milieu. IMMOVIA garde son bouton « Estimer mon bien »
+        à droite : avec `space-between`, ce bouton pousserait le logo hors du
+        centre. Les colonnes `1fr auto 1fr` tiennent le logo au milieu quoi
+        qu'il arrive de part et d'autre — c'est leur RÉSULTAT qui est reproduit,
+        pas la mécanique qui ne tient que chez eux.
+      */}
       <header
         ref={barreRef}
         onMouseLeave={programmerFermeture}
@@ -283,18 +324,12 @@ export function Navbar() {
           Aller au contenu
         </a>
 
-        <div className="container-page">
-          <div
-            className={[
-              'relative z-10 flex items-center gap-6 transition-all duration-500 ease-plan',
-              compact ? 'py-3.5' : 'py-5',
-            ].join(' ')}
-          >
-            <Wordmark onClick={() => setOpen(false)} surFond={surFondPage} />
-
+        <div className="container-large">
+          <div className="relative z-10 grid h-[72px] grid-cols-[auto_1fr_auto] items-center gap-4 lg:h-[94px] lg:grid-cols-[1fr_auto_1fr]">
+            {/* ---- Gauche : la navigation ------------------------------- */}
             <nav
               aria-label="Navigation principale"
-              className={`ml-auto hidden items-center gap-7 xl:gap-9 ${open ? 'lg:hidden' : 'lg:flex'}`}
+              className="hidden items-center gap-10 xl:gap-[5.25rem] lg:flex"
             >
               {navBarre.map((item) => {
                 const aUnPanneau = Boolean(PANNEAUX[item.to])
@@ -303,7 +338,6 @@ export function Navbar() {
                 return (
                   <div
                     key={item.to}
-                    className="relative"
                     onMouseEnter={() => {
                       annulerFermeture()
                       setPanneau(aUnPanneau ? item.to : null)
@@ -312,14 +346,12 @@ export function Navbar() {
                     <NavLink
                       to={item.to}
                       end={item.end}
-                      // Le panneau s'ouvre aussi au clavier, à la prise de
-                      // focus : sans cela, toute la navigation secondaire
-                      // serait inatteignable sans souris.
                       onFocus={() => setPanneau(aUnPanneau ? item.to : null)}
                       aria-expanded={aUnPanneau ? panneau === item.to : undefined}
                       className={({ isActive }) =>
                         [
-                          'relative inline-flex items-center gap-1.5 py-1 text-[0.9rem] transition-colors duration-300',
+                          'relative inline-flex items-center gap-1.5 whitespace-nowrap py-1 text-[0.95rem]',
+                          'transition-colors duration-300',
                           'after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left',
                           'after:scale-x-0 after:bg-brass after:transition-transform after:duration-300 after:ease-plan',
                           'hover:after:scale-x-100',
@@ -347,7 +379,59 @@ export function Navbar() {
               })}
             </nav>
 
-            <div className={`flex items-center gap-2.5 sm:gap-3 ${navBarre.length ? 'lg:ml-2' : 'ml-auto'}`}>
+            {/* ---- Centre : le logo --------------------------------------
+                Il passe à gauche sous le gabarit ordinateur : au téléphone, la
+                navigation disparaît et il ne reste rien à sa gauche pour le
+                tenir au milieu. */}
+            <div className="justify-self-start lg:justify-self-center">
+              <Wordmark onClick={() => setOpen(false)} surFond={surFondPage} />
+            </div>
+
+            {/* ---- Droite : journal, contact, réglages, action ---------- */}
+            <div className="flex items-center justify-end gap-3 sm:gap-5">
+              <NavLink
+                to="/blog"
+                className={({ isActive }) =>
+                  [
+                    'hidden whitespace-nowrap text-[0.95rem] transition-colors duration-300 lg:inline',
+                    isActive
+                      ? surFondPage
+                        ? 'text-brass'
+                        : 'text-[#C9A66B]'
+                      : surFondPage
+                        ? 'text-stone/80 hover:text-stone'
+                        : 'text-[#F2EBDF]/85 hover:text-[#F2EBDF]',
+                  ].join(' ')
+                }
+              >
+                {t('nav.journal')}
+              </NavLink>
+
+              <NavLink
+                to="/contact"
+                className={({ isActive }) =>
+                  [
+                    'hidden whitespace-nowrap text-[0.95rem] transition-colors duration-300 lg:inline',
+                    isActive
+                      ? surFondPage
+                        ? 'text-brass'
+                        : 'text-[#C9A66B]'
+                      : surFondPage
+                        ? 'text-stone/80 hover:text-stone'
+                        : 'text-[#F2EBDF]/85 hover:text-[#F2EBDF]',
+                  ].join(' ')
+                }
+              >
+                {t('nav.contact')}
+              </NavLink>
+
+              {/* Le filet qui sépare les destinations des réglages. */}
+              <span
+                aria-hidden="true"
+                className={`hidden h-5 w-px lg:block ${surFondPage ? 'bg-ink/15' : 'bg-[#F2EBDF]/25'}`}
+              />
+
+              <ThemeToggle surPhoto={!surFondPage} />
               <SelecteurLangue className="hidden sm:flex" surPhoto={!surFondPage} />
 
               <Link
@@ -355,13 +439,11 @@ export function Navbar() {
                 aria-label={`${t('nav.favoris')}${count ? ` (${count})` : ''}`}
                 className={[
                   'relative hidden h-9 w-9 shrink-0 items-center justify-center rounded-full',
-                  'transition-colors duration-300 ease-plan hover:border-brass hover:text-brass sm:inline-flex',
-                  surFondPage
-                    ? 'border border-ink/15 text-ink/70'
-                    : 'border border-[#F2EBDF]/25 text-[#F2EBDF]/85',
+                  'transition-colors duration-300 ease-plan hover:text-brass sm:inline-flex',
+                  surFondPage ? 'text-ink/70' : 'text-[#F2EBDF]/85',
                 ].join(' ')}
               >
-                <Heart className="h-[1.05rem] w-[1.05rem]" strokeWidth={1.5} aria-hidden="true" />
+                <Heart className="h-[1.15rem] w-[1.15rem]" strokeWidth={1.5} aria-hidden="true" />
                 {count > 0 ? (
                   <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brass px-1 font-mono text-[0.58rem] text-sur-or">
                     {count}
@@ -369,8 +451,9 @@ export function Navbar() {
                 ) : null}
               </Link>
 
-              <ThemeToggle surPhoto={!surFondPage} />
-
+              {/* « Estimer mon bien » reste : c'est l'entrée du tunnel
+                  d'estimation, et la référence n'a pas d'équivalent à préserver
+                  — chez elle, « Estimation » n'est qu'un lien de navigation. */}
               <Link
                 to="/estimer"
                 className="group/est hidden items-center gap-2 rounded-[4px] bg-brass px-5 py-2.5 text-[0.85rem] text-sur-or transition-colors duration-300 ease-plan hover:bg-brass/90 md:inline-flex"
@@ -383,6 +466,9 @@ export function Navbar() {
                 />
               </Link>
 
+              {/* Le volet n'existe plus que sous le gabarit ordinateur : la
+                  référence n'a pas de bouton « Menu » sur grand écran, tout y
+                  passe par les panneaux déroulants. */}
               <button
                 type="button"
                 onClick={() => {
@@ -390,16 +476,14 @@ export function Navbar() {
                   setOpen((v) => !v)
                 }}
                 className={[
-                  'relative z-10 -m-2 inline-flex touch-manipulation items-center gap-2.5 p-2',
+                  'relative z-10 -m-2 inline-flex touch-manipulation items-center gap-2.5 p-2 lg:hidden',
                   'transition-colors hover:text-brass',
                   surFondPage ? 'text-stone' : 'text-[#F2EBDF]',
                 ].join(' ')}
                 aria-expanded={open}
                 aria-controls="menu-principal"
               >
-                <span className="sr-only sm:not-sr-only sm:text-[0.85rem]">
-                  {open ? t('entete.fermer') : t('entete.menu')}
-                </span>
+                <span className="sr-only">{open ? t('entete.fermer') : t('entete.menu')}</span>
                 {open ? (
                   <X className="h-6 w-6" strokeWidth={1.5} aria-hidden="true" />
                 ) : (
@@ -426,7 +510,7 @@ export function Navbar() {
               onMouseEnter={annulerFermeture}
               className="absolute inset-x-0 top-full hidden border-b border-ink/10 bg-ink/95 backdrop-blur-md lg:block"
             >
-              <div className="container-page py-10">
+              <div className="container-large py-10">
                 <div className="grid grid-cols-2 gap-x-12 gap-y-8 lg:grid-cols-4">
                   {PANNEAUX[panneau].colonnes.map((colonne) => (
                     <div key={colonne.titre}>

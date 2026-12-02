@@ -1,8 +1,7 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import { EASE } from '../../lib/motion'
 import { useLangue } from '../../lib/langue'
-import { SearchBar } from './SearchBar'
-import { EstimationCta } from './EstimationCta'
+import { RechercheHero } from './RechercheHero'
 
 /**
  * LA PHOTO D'ACCUEIL — un seul fichier, à remplacer tel quel.
@@ -89,37 +88,49 @@ export function Hero() {
         className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[72%] bg-gradient-to-t from-black/90 via-black/65 to-transparent"
       />
 
-      <div className="container-page pb-10 pt-32 sm:pb-14">
-        {/* Accroche et situation, aux deux bouts de la même ligne de base. */}
-        <div className="flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
-          <motion.h1
-            {...apparait(0.05)}
-            className="max-w-[18ch] font-display text-[length:clamp(2.4rem,6.2vw,5.4rem)] font-normal leading-[0.96] tracking-[-0.03em] text-[#F2EBDF]"
-          >
-            {/* L'EMPHASE EST DANS LE DICTIONNAIRE, PAS DANS LE BALISAGE.
-                La coupure entre le romain et l'italique ne tombe pas au même
-                endroit d'une langue à l'autre : « L'immobilier, avec / exigence
-                et proximité » contre « Immobilien, mit / Anspruch und Nähe ».
-                Deux clés, et chaque langue choisit elle-même où l'italique
-                commence. */}
-            {t('accueil.accrocheA')}
-            <em className="font-normal italic">{t('accueil.accrocheB')}</em>
-          </motion.h1>
+      {/*
+        LA COMPOSITION EST CELLE DE LA RÉFÉRENCE, RELEVÉE À 1440 PX.
 
+        Le slogan est en bas à gauche, aligné sur la marge de 32 px, en
+        64 px / 73,6 px d'interligne / −3,2 px d'interlettrage — soit −0,05 em,
+        repris tel quel : c'est lui qui fait tenir une serif de cette taille au
+        lieu de la laisser s'étaler. La ligne descriptive est à droite, en
+        sans-serif 20 px. Le bloc de recherche est AU CENTRE, et non en pleine
+        largeur : deux onglets, puis un champ de 474 px dont le milieu tombe à
+        celui de l'écran.
+
+        LE TITRE DE NIVEAU 1 EST LA LIGNE DE DROITE, PAS LE SLOGAN — et c'est
+        aussi ce que fait la référence. « L'immobilier, avec exigence et
+        proximité » ne dit ni le métier, ni le lieu ; « Vente, location et
+        estimation… à Diebling et dans toute la Moselle » dit les deux. Le
+        slogan reste le plus gros élément à l'écran, mais en `<p>` : la taille
+        est une affaire de composition, le niveau de titre une affaire de sens.
+      */}
+      <div className="container-large flex flex-1 flex-col justify-end pb-12 pt-32 sm:pb-16">
+        <div className="flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
           <motion.p
-            {...apparait(0.18)}
-            className="max-w-xs text-[0.95rem] leading-relaxed text-[#F2EBDF]/80 lg:pb-3 lg:text-right"
+            {...apparait(0.05)}
+            className="font-display text-[length:clamp(2.4rem,4.45vw,4rem)] font-normal leading-[1.15] tracking-[-0.05em] text-[#F2EBDF]"
           >
-            {t('accueil.sousTitre')}
+            <span className="block">{t('accueil.accrocheA')}</span>
+            <span className="block">{t('accueil.accrocheB')}</span>
           </motion.p>
+
+          <motion.h1
+            {...apparait(0.18)}
+            className="max-w-[24rem] font-sans text-[1.25rem] font-normal leading-[1.3] tracking-[-0.0125em] text-[#F2EBDF]/85 lg:pb-2 lg:text-right"
+          >
+            {t('accueil.sousTitreA')}
+            {/* L'italique est en serif, comme chez eux : c'est le contraste
+                entre la sans-serif de la phrase et l'italique de la serif qui
+                fait l'accent, pas l'inclinaison seule. */}
+            <em className="font-display text-[1.3rem] italic">{t('accueil.sousTitreEm')}</em>
+            {t('accueil.sousTitreB')}
+          </motion.h1>
         </div>
 
-        {/* Le module de recherche, et le raccourci vers l'estimation. */}
-        <motion.div {...apparait(0.3)} className="mt-9 sm:mt-12">
-          <div className="mb-5 flex justify-end">
-            <EstimationCta />
-          </div>
-          <SearchBar />
+        <motion.div {...apparait(0.3)} className="mt-10 sm:mt-14">
+          <RechercheHero />
         </motion.div>
       </div>
     </section>

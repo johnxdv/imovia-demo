@@ -310,6 +310,13 @@
     @apply inline-flex items-center gap-2.5 font-sans text-[0.78rem] uppercase tracking-[0.1em] text-ink/50;
   }
 
+  .intitule-rail {
+    @apply inline-flex max-w-[198px] items-start gap-2.5 font-sans text-[0.78rem] uppercase leading-[1.25] tracking-[0.1em] text-ink/50;
+  }
+  .intitule-rail::before {
+    content: '';
+    @apply mt-[0.3rem] h-1.5 w-1.5 shrink-0 rounded-full bg-brass;
+  }
   .intitule-section::before {
     content: '';
     @apply h-1.5 w-1.5 shrink-0 rounded-full bg-brass;
@@ -342,7 +349,7 @@
 
   /* Le ruban d'un carrousel : défilement horizontal au doigt, sans barre. */
   .ruban {
-    @apply flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth sm:gap-6;
+    @apply flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth;
     scrollbar-width: none;
   }
 

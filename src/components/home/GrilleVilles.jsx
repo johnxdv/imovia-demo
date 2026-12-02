@@ -51,64 +51,90 @@ export function GrilleVilles() {
   if (!villes.length) return null
 
   return (
-    <section className="bg-brass/[0.06] py-16 sm:py-24">
+    /*
+      LA SECTION DES COMMUNES, SUR L'APLAT DE LA RÉFÉRENCE.
+      Leur bloc « ville par ville » est posé sur un bleu pétrole plein écran,
+      relevé à `rgb(67, 107, 120)` — #436B78. C'est la seule rupture de couleur
+      franche de leur page d'accueil avec le bloc réseaux, et c'est elle qui
+      découpe la page en chapitres : trois sections ivoire de suite se lisent
+      comme une seule.
+
+      L'APLAT EST ÉCRIT EN VALEUR FIXE, et non en jeton de thème. Un bleu
+      pétrole n'a pas de version claire et une version sombre : c'est une
+      couleur de marque, elle vaut la même de jour comme de nuit, et l'encre
+      ivoire posée dessus suit la même règle.
+
+      Composition : titre centré sur deux lignes dont la seconde en italique,
+      chapeau centré, puis un ruban de vignettes PORTRAIT où le nom de la
+      commune est AU-DESSUS de la photographie — pas posé dessus. Un nom écrit
+      sur une image demande un voile pour rester lisible ; écrit au-dessus, il
+      se lit toujours, et la photographie reste entière.
+    */
+    <section className="bg-[#436B78] py-20 text-[#F9F2E9] sm:py-28">
       <div className="container-large">
-        <header className="mb-10 sm:mb-14">
-          <p className="intitule-section">{t('menu.communes')}</p>
-          <h2 className="mt-5 max-w-[20ch] font-display text-display-md font-normal text-ink">
-            {t('accueil.communesTitre')}
-            <em className="font-normal italic">{t('accueil.communesTitreEm')}</em>
+        <header className="mx-auto max-w-[46rem] text-center">
+          <h2 className="font-display text-display-md font-normal leading-[1.15] tracking-[-0.05em]">
+            <span className="block">{t('accueil.communesTitre')}</span>
+            <span className="block italic">{t('accueil.communesTitreEm')}</span>
           </h2>
+          <p className="mx-auto mt-7 max-w-[30rem] text-[0.95rem] leading-relaxed text-[#F9F2E9]/75">
+            {t('accueil.communesChapeau')}
+          </p>
         </header>
 
-        <ul ref={rubanRef} className="ruban -mx-5 px-5 sm:-mx-8 sm:px-8">
+        {/* Le ruban de vignettes. Il déborde des deux côtés ici — la section
+            est centrée, et la couper d'un seul côté la déséquilibrerait. */}
+        <ul
+          ref={rubanRef}
+          className="ruban mt-14 -mx-5 px-5 sm:-mx-8 sm:px-8 sm:mt-20"
+        >
           {villes.map((ville) => (
-            <li
-              key={ville.nom}
-              className="w-[54%] shrink-0 snap-start sm:w-[30%] lg:w-[18.5%]"
-            >
-              <Link
-                to={`/acheter?ville=${encodeURIComponent(ville.nom)}`}
-                className="group block focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brass"
-              >
-                <h3 className="font-display text-[1.15rem] font-normal tracking-[-0.02em] text-ink">
-                  {ville.nom}
-                </h3>
+            <li key={ville.nom} className="w-[46%] shrink-0 snap-start sm:w-[30%] lg:w-[16.8%]">
+              <Link to={`/acheter?ville=${encodeURIComponent(ville.nom)}`} className="group block">
+                <span className="block text-[0.95rem] text-[#F9F2E9]">{ville.nom}</span>
 
-                <div className="mt-3 aspect-[3/4] overflow-hidden rounded-[3px] bg-ink/5">
+                <span className="mt-3 block overflow-hidden rounded-[4px]">
                   {ville.photo ? (
                     <img
-                      src={photoUrl(ville.photo, { w: 600 })}
-                      width={600}
-                      height={800}
-                      alt=""
-                      aria-hidden="true"
+                      src={photoUrl(ville.photo)}
+                      alt={`${ville.nom}`}
                       loading="lazy"
                       decoding="async"
-                      className="h-full w-full object-cover transition-transform duration-[900ms] ease-plan group-hover:scale-[1.05]"
+                      className="aspect-[4/5] w-full object-cover transition-transform duration-700 ease-plan group-hover:scale-[1.04]"
                     />
-                  ) : null}
-                </div>
+                  ) : (
+                    <span className="block aspect-[4/5] w-full bg-[#F9F2E9]/10" />
+                  )}
+                </span>
 
-                <p className="mt-3 font-sans text-[0.72rem] uppercase tracking-[0.08em] text-ink/50">
-                  {ville.vente > 0 ? `${ville.vente} à vendre` : null}
-                  {ville.vente > 0 && ville.location > 0 ? (
-                    <span className="px-1.5 text-brass">·</span>
-                  ) : null}
-                  {ville.location > 0 ? `${ville.location} à louer` : null}
-                </p>
+                {/* Les deux comptes, séparés d'un point médian — leur forme. */}
+                <span className="mt-3 block font-mono text-[0.7rem] text-[#F9F2E9]/70">
+                  {[
+                    ville.vente ? `${ville.vente} ${t('accueil.aVendre')}` : null,
+                    ville.location ? `${ville.location} ${t('accueil.aLouer')}` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
               </Link>
             </li>
           ))}
         </ul>
 
-        <div className="mt-12 text-center">
+        {/* Le lien de sortie, centré et souligné — et non une pilule : la
+            référence met une pilule au bout d'un carrousel de biens, un lien
+            souligné au bout de ses villes. */}
+        <div className="mt-12 text-center sm:mt-16">
           <Link
             to="/acheter"
-            className="inline-flex items-center gap-2 border-b border-ink/25 pb-1 text-[0.9rem] text-ink/80 transition-colors hover:border-brass hover:text-brass"
+            className="group/v inline-flex items-center gap-2 text-[0.95rem] text-[#F9F2E9] underline decoration-[#F9F2E9]/35 underline-offset-[6px] transition-colors hover:decoration-[#F9F2E9]"
           >
             {t('accueil.toutesCommunes')} ({villes.length})
-            <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+            <ArrowRight
+              className="h-4 w-4 transition-transform duration-300 ease-plan group-hover/v:translate-x-1"
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
           </Link>
         </div>
       </div>
