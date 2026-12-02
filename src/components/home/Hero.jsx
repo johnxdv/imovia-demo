@@ -54,6 +54,9 @@ export function Hero() {
   return (
     <section
       id="hero"
+      // La photographie est sombre dans les deux thèmes : l'encre de la barre
+      // doit y rester claire, quel que soit le mode.
+      data-entete="sombre"
       className="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden bg-ink"
     >
       {/* La photographie. `fetchPriority` haute et chargement immédiat : c'est

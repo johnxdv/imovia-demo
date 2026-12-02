@@ -50,6 +50,7 @@ export function ArtDeVivre() {
   return (
     <section
       ref={sectionRef}
+      data-entete="sombre"
       className="relative isolate min-h-[165vh] overflow-hidden bg-[#1A1613] text-[#F9F2E9]"
     >
       {/* ---- La fenêtre, puis la couche mobile, puis l'image ---------- */}
@@ -72,6 +73,18 @@ export function ArtDeVivre() {
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-transparent via-black/45 to-black"
+      />
+
+      {/* LE VOILE DU HAUT, POUR LA BARRE DE NAVIGATION.
+          La barre n'a aucun fond : son encre repose directement sur ce qui
+          passe dessous. Sur cette photographie, le haut est tantôt un
+          feuillage sombre, tantôt une façade claire — et l'encre ivoire y
+          disparaissait sur la façade. Ce dégradé court, sur les deux cents
+          premiers pixels, lui rend un appui sans toucher au reste de l'image.
+          C'est exactement ce que fait déjà le hero, et pour la même raison. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-52 bg-gradient-to-b from-black/55 to-transparent"
       />
 
       {/* Le filet d'ouverture, 1 px d'ivoire à 20 % — leur détail. */}

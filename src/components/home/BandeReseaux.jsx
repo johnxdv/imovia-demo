@@ -60,7 +60,7 @@ export function BandeReseaux() {
   const aller = (sens) => setActif((i) => (i + sens + total) % total)
 
   return (
-    <section className="overflow-hidden bg-[#320603] py-20 text-[#F9F2E9] sm:py-28">
+    <section data-entete="sombre" className="overflow-hidden bg-[#320603] py-20 text-[#F9F2E9] sm:py-28">
       <div className="container-large">
         <h2 className="mx-auto max-w-[20ch] text-center font-display text-display-md font-normal leading-[1.1] tracking-[-0.05em]">
           <span className="block">{t('accueil.reseauxTitreA')}</span>

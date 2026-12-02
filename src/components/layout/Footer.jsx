@@ -64,7 +64,10 @@ export function Footer() {
       sombre, et l'encre ivoire posée dessus suit la même règle.
     */
     <footer className="bg-ink px-5 pb-4 sm:px-8">
-      <div className="mx-auto w-full max-w-large rounded-[8px] bg-[#436B78] px-6 pb-8 pt-12 text-[#F9F2E9] sm:px-8 sm:pb-8 sm:pt-[46px]">
+      <div
+        data-entete="sombre"
+        className="mx-auto w-full max-w-large rounded-[8px] bg-[#436B78] px-6 pb-8 pt-12 text-[#F9F2E9] sm:px-8 sm:pb-8 sm:pt-[46px]"
+      >
 
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-4">
           {/* IMMOVIA + coordonnées */}

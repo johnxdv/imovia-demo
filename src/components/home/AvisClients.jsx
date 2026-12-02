@@ -98,7 +98,7 @@ export function AvisClients() {
   const liste = glisse ? [...avis, ...avis] : avis
 
   return (
-    <section className="bg-[#1A1613] py-20 text-[#F9F2E9] sm:py-28">
+    <section data-entete="sombre" className="bg-[#1A1613] py-20 text-[#F9F2E9] sm:py-28">
       <div className="container-large">
         <div className="lg:flex lg:items-end lg:justify-between lg:gap-16">
           <div>

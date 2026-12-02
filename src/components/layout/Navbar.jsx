@@ -5,6 +5,7 @@ import { ArrowRight, ChevronDown, Heart, Instagram, Linkedin, Menu, X } from 'lu
 import { secondaryNav } from '../../lib/nav'
 import { useFavorites } from '../../lib/favorites'
 import { useLangue } from '../../lib/langue'
+import { SOMBRE, useSurfaceSousEntete } from '../../lib/useSurfaceSousEntete'
 import { EASE } from '../../lib/motion'
 import {
   budgetsLocation,
@@ -193,8 +194,6 @@ function EntreeSousMenu({ entree, onNavigate }) {
 }
 
 export function Navbar() {
-  const [scrolled, setScrolled] = useState(false)
-  const [overHero, setOverHero] = useState(false)
   const [open, setOpen] = useState(false)
   // Le sous-menu ouvert, désigné par la route de son entrée — `null` si aucun.
   const [panneau, setPanneau] = useState(null)
@@ -203,55 +202,9 @@ export function Navbar() {
   const reduce = useReducedMotion()
   const { t } = useLangue()
 
-  const heroThresholdRef = useRef(0)
   const barreRef = useRef(null)
   const fermetureRef = useRef(null)
-  const isHome = pathname === '/'
-  /**
-   * LA BARRE N'EST TRANSPARENTE QU'AU-DESSUS DE LA PHOTOGRAPHIE D'ACCUEIL.
-   *
-   * Ici se trouvait une liste de six routes « à fond clair », tenue à la main.
-   * Elle était juste quand le fond du site était sombre : seules ces pages-là
-   * ouvraient sur du clair, et la barre transparente y devenait illisible.
-   *
-   * Le passage aux jetons de thème a renversé la situation sans que la liste
-   * bouge. `bg-ink` ne désigne plus le bleu nuit mais LE FOND DE LA PAGE —
-   * ivoire en mode jour. Toutes les autres pages — l'équipe, le contact, le
-   * recrutement, les pages de commune, les mentions légales — ouvrent donc
-   * désormais sur de l'ivoire, et la barre y écrivait en ivoire sur ivoire.
-   * Constaté sur `/equipe` : les six entrées de navigation et le logo y étaient
-   * illisibles tant qu'on n'avait pas fait défiler la page.
-   *
-   * Une liste de six routes à tenir à la main était de toute façon un piège :
-   * ce sont les vingt autres qu'il aurait fallu y mettre, et chaque page
-   * ajoutée oubliait de s'y inscrire — les deux pages de quartier viennent de
-   * le montrer. La règle juste tient en une ligne : il n'y a qu'une seule
-   * photographie plein écran sous la barre, et elle est sur l'accueil.
-   */
-  const lightHeader = !isHome
-
   const PANNEAUX = sousMenu(t)
-
-  useEffect(() => {
-    const measure = () => {
-      const hero = document.getElementById('hero')
-      heroThresholdRef.current = isHome && hero ? hero.offsetHeight - window.innerHeight : 0
-    }
-    measure()
-    window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
-  }, [isHome])
-
-  useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY
-      setScrolled(y > 16)
-      setOverHero(isHome && heroThresholdRef.current > 0 && y < heroThresholdRef.current)
-    }
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [isHome])
 
   // Ferme tout à chaque navigation.
   useEffect(() => {
@@ -259,6 +212,7 @@ export function Navbar() {
     setPanneau(null)
   }, [pathname])
 
+  // Verrouille le défilement de la page quand le volet mobile est ouvert.
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : ''
     return () => {
@@ -272,9 +226,8 @@ export function Navbar() {
    * Entre le bouton et son panneau, le curseur traverse quelques pixels où il
    * n'est ni sur l'un ni sur l'autre. Une fermeture immédiate au `mouseleave`
    * ferait disparaître le panneau pendant ce trajet — le défaut classique des
-   * menus déroulants, qu'on contourne d'ordinaire en collant le panneau au
-   * bouton, au prix de la mise en page. Un délai de 140 ms suffit : assez pour
-   * couvrir le trajet, trop court pour qu'un panneau reste ouvert par accident.
+   * menus déroulants. Un délai de 140 ms suffit : assez pour couvrir le
+   * trajet, trop court pour qu'un panneau reste ouvert par accident.
    */
   const programmerFermeture = useCallback(() => {
     clearTimeout(fermetureRef.current)
@@ -302,24 +255,33 @@ export function Navbar() {
     }
   }, [panneau])
 
-  // La barre devient pleine dès qu'un panneau s'ouvre : sinon le panneau
-  // flotterait sur la photographie, sans rien qui le rattache à la barre.
-  //
-  // Sa HAUTEUR, elle, ne bouge jamais — 94 px, comme la référence. Elle passait
-  // auparavant de `py-5` à `py-3.5` en devenant pleine, et se resserrait donc
-  // au moment même où le curseur arrivait sur l'entrée survolée : elle se
-  // dérobait sous le pointeur, `mouseleave` partait, et le menu se refermait
-  // tout seul.
-  // QUAND UN PANNEAU EST OUVERT, LA BARRE CHANGE DE CAMP.
-  //
-  // Le panneau est brun et la page passe sous un voile sombre : une barre
-  // ivoire posée dessus ferait une bande claire en travers d'un écran devenu
-  // sombre, et couperait le menu de son propre en-tête. Elle redevient donc
-  // transparente, et son encre repasse en clair — comme sur la photographie
-  // d'accueil. C'est le même état, pour la même raison.
+  /**
+   * LA BARRE N'A PLUS DE FOND DU TOUT.
+   *
+   * Elle en avait un : pleine et floutée dès qu'on quittait la photographie
+   * d'accueil, une bande ivoire en travers du haut de l'écran. J'ai mesuré la
+   * référence sur toute la hauteur de sa page — dix-sept relevés — en
+   * m'attendant à trouver un fond translucide qui apparaît par endroits. Il
+   * n'y en a aucun : la couche de fond de leur barre reste à `opacity: 0` du
+   * premier au dernier pixel, et il n'y a pas de `mix-blend-mode`.
+   *
+   * Leur barre est transparente en permanence. La page passe librement
+   * derrière elle, et SEULE L'ENCRE CHANGE — claire sur une surface sombre,
+   * sombre sur une surface claire — avec une transition de 0,35 s sur la
+   * couleur, courbe relevée chez eux.
+   *
+   * C'est plus exigeant qu'une barre pleine : il faut que chaque surface du
+   * site supporte un texte sans support. C'est aussi ce qui fait tout l'effet
+   * — pas de bandeau, pas de filet, pas de flou, rien qu'un texte qui flotte.
+   *
+   * `useSurfaceSousEntete` dit ce qui passe dessous ; le menu ouvert force
+   * l'encre claire, parce que son panneau est brun.
+   */
+  const surfaceSombre = useSurfaceSousEntete(pathname) === SOMBRE
   const menuOuvert = Boolean(panneau)
-  const solid = !menuOuvert && (lightHeader || (!overHero && scrolled))
-  const surFondPage = (solid || open) && !menuOuvert
+  // L'encre est sombre quand la surface dessous est claire. Le menu ouvert
+  // et le volet mobile imposent l'encre claire : leurs fonds sont sombres.
+  const encreSombre = !surfaceSombre && !menuOuvert && !open
 
   const linkVariants = {
     hidden: reduce ? { opacity: 0 } : { opacity: 0, y: 16 },
@@ -349,10 +311,9 @@ export function Navbar() {
       <header
         ref={barreRef}
         onMouseLeave={programmerFermeture}
-        className={[
-          'fixed inset-x-0 top-0 z-50 transition-colors duration-500 ease-plan',
-          solid ? 'bg-ink/95 backdrop-blur-md border-b border-white/10' : 'bg-transparent',
-        ].join(' ')}
+        // Aucun fond, aucune bordure, aucun flou — jamais. Seule l'encre des
+        // éléments bouge, et chacun porte sa propre transition.
+        className="fixed inset-x-0 top-0 z-50 bg-transparent"
       >
         <a
           href="#contenu"
@@ -388,13 +349,15 @@ export function Navbar() {
                       className={({ isActive }) =>
                         [
                           'relative inline-flex items-center gap-1.5 whitespace-nowrap py-1 text-[0.95rem]',
-                          'transition-colors duration-300',
+                          // Courbe relevée chez la référence : color .35s
+                          // cubic-bezier(.32,.72,0,1).
+                          'transition-colors duration-[350ms] ease-[cubic-bezier(0.32,0.72,0,1)]',
                           'after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left',
                           'after:scale-x-0 after:bg-brass after:transition-transform after:duration-300 after:ease-plan',
                           'hover:after:scale-x-100',
                           isActive || panneau === item.to
-                            ? `after:scale-x-100 ${surFondPage ? 'text-brass' : 'text-[#C9A66B]'}`
-                            : surFondPage
+                            ? `after:scale-x-100 ${encreSombre ? 'text-brass' : 'text-[#C9A66B]'}`
+                            : encreSombre
                               ? 'text-stone/80 hover:text-stone'
                               : 'text-[#F2EBDF]/85 hover:text-[#F2EBDF]',
                         ].join(' ')
@@ -421,7 +384,7 @@ export function Navbar() {
                 navigation disparaît et il ne reste rien à sa gauche pour le
                 tenir au milieu. */}
             <div className="justify-self-start lg:justify-self-center">
-              <Wordmark onClick={() => setOpen(false)} surFond={surFondPage} />
+              <Wordmark onClick={() => setOpen(false)} surFond={encreSombre} />
             </div>
 
             {/* ---- Droite : journal, contact, réglages, action ---------- */}
@@ -440,12 +403,12 @@ export function Navbar() {
                 to="/contact"
                 className={({ isActive }) =>
                   [
-                    'hidden whitespace-nowrap text-[0.95rem] transition-colors duration-300 lg:inline',
+                    'hidden whitespace-nowrap text-[0.95rem] transition-colors duration-[350ms] ease-[cubic-bezier(0.32,0.72,0,1)] lg:inline',
                     isActive
-                      ? surFondPage
+                      ? encreSombre
                         ? 'text-brass'
                         : 'text-[#C9A66B]'
-                      : surFondPage
+                      : encreSombre
                         ? 'text-stone/80 hover:text-stone'
                         : 'text-[#F2EBDF]/85 hover:text-[#F2EBDF]',
                   ].join(' ')
@@ -456,11 +419,11 @@ export function Navbar() {
 
               <span
                 aria-hidden="true"
-                className={`hidden h-5 w-px lg:block ${surFondPage ? 'bg-ink/15' : 'bg-[#F2EBDF]/25'}`}
+                className={`hidden h-5 w-px lg:block ${encreSombre ? 'bg-ink/15' : 'bg-[#F2EBDF]/25'}`}
               />
 
-              <ThemeToggle surPhoto={!surFondPage} />
-              <SelecteurLangue className="hidden sm:flex" surPhoto={!surFondPage} />
+              <ThemeToggle surPhoto={!encreSombre} />
+              <SelecteurLangue className="hidden sm:flex" surPhoto={!encreSombre} />
 
               {/* « Estimer mon bien » reste : c'est l'entrée du tunnel
                   d'estimation, et la référence n'a pas d'équivalent à préserver
@@ -489,7 +452,7 @@ export function Navbar() {
                 className={[
                   'relative z-10 -m-2 inline-flex touch-manipulation items-center gap-2.5 p-2 lg:hidden',
                   'transition-colors hover:text-brass',
-                  surFondPage ? 'text-stone' : 'text-[#F2EBDF]',
+                  encreSombre ? 'text-stone' : 'text-[#F2EBDF]',
                 ].join(' ')}
                 aria-expanded={open}
                 aria-controls="menu-principal"

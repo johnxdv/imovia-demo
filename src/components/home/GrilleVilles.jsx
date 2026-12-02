@@ -152,7 +152,13 @@ export function GrilleVilles() {
       intérieur qui porte la couleur, le rayon et le rembourrage.
     */
     <section className="bg-ink px-5 py-10 sm:px-8 sm:py-14">
-      <div className="mx-auto w-full max-w-large overflow-hidden rounded-[10px] bg-[#436B78] py-20 text-[#F9F2E9] sm:py-28">
+      {/* L'étiquette est sur la CARTE et non sur la section : les 32 px de
+          marge laissent voir le fond de page de part et d'autre, et c'est lui
+          qui décide quand la barre passe au-dessus d'une marge. */}
+      <div
+        data-entete="sombre"
+        className="mx-auto w-full max-w-large overflow-hidden rounded-[10px] bg-[#436B78] py-20 text-[#F9F2E9] sm:py-28"
+      >
         <div className="px-5 sm:px-8">
         <header className="mx-auto max-w-[46rem] text-center">
           <h2 className="font-display text-display-md font-normal leading-[1.15] tracking-[-0.05em]">
