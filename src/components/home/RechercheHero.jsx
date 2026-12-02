@@ -161,7 +161,7 @@ export function RechercheHero() {
   return (
     <div className="flex flex-col items-center">
       {/* Les deux onglets, centrés au-dessus du champ. */}
-      <div className="intro-monte flex items-center gap-2" style={{ '--rang': 2 }} role="group" aria-label={t('recherche.typeTransaction')}>
+      <div className="intro-trace-bas flex items-center gap-2" style={{ '--rang': 2 }} role="group" aria-label={t('recherche.typeTransaction')}>
         {ONGLETS.map(({ value, label }) => {
           const actif = transaction === value
           return (
@@ -186,7 +186,8 @@ export function RechercheHero() {
       {/* Le champ unique. */}
       <form
         onSubmit={envoyer}
-        className="intro-ouvre mt-2 flex h-[53px] w-full max-w-[474px] items-center gap-3 rounded-[4px] bg-[#F9F2E9] px-5"
+        style={{ '--rang': 3 }}
+        className="intro-trace-bas mt-2 flex h-[53px] w-full max-w-[474px] items-center gap-3 rounded-[4px] bg-[#F9F2E9] px-5"
         role="search"
       >
         <Search className="intro-contenu-champ h-[1.1rem] w-[1.1rem] shrink-0 text-[#1A1613]/45" strokeWidth={1.7} aria-hidden="true" />
@@ -230,8 +231,8 @@ export function RechercheHero() {
         onClick={() => setDeplie((v) => !v)}
         aria-expanded={deplie}
         aria-controls="recherche-detaillee"
-        style={{ '--rang': 3 }}
-        className="intro-monte mt-4 inline-flex items-center gap-1.5 font-mono text-[0.68rem] uppercase tracking-[0.06em] text-[#F2EBDF]/70 transition-colors hover:text-[#F2EBDF]"
+        style={{ '--rang': 4 }}
+        className="intro-trace-bas mt-4 inline-flex items-center gap-1.5 font-mono text-[0.68rem] uppercase tracking-[0.06em] text-[#F2EBDF]/70 transition-colors hover:text-[#F2EBDF]"
       >
         {t('recherche.criteres')}
         <ChevronDown

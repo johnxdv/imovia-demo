@@ -339,7 +339,7 @@ export function Navbar() {
                 return (
                   <div
                     key={item.to}
-                    className="intro-descend"
+                    className="intro-trace-haut"
                     style={{ '--rang': i }}
                     onMouseEnter={() => {
                       annulerFermeture()
@@ -388,12 +388,12 @@ export function Navbar() {
                 Il passe à gauche sous le gabarit ordinateur : au téléphone, la
                 navigation disparaît et il ne reste rien à sa gauche pour le
                 tenir au milieu. */}
-            <div className="intro-descend justify-self-start lg:justify-self-center" style={{ '--rang': 4 }}>
+            <div className="intro-trace-haut justify-self-start lg:justify-self-center" style={{ '--rang': 4 }}>
               <Wordmark onClick={() => setOpen(false)} surFond={encreSombre} />
             </div>
 
             {/* ---- Droite : journal, contact, réglages, action ---------- */}
-            <div className="intro-descend flex items-center justify-end gap-3 sm:gap-5" style={{ '--rang': 5 }}>
+            <div className="intro-trace-haut flex items-center justify-end gap-3 sm:gap-5" style={{ '--rang': 5 }}>
               {/* LE JOURNAL ET LES FAVORIS ONT QUITTÉ LA BARRE.
                   Le journal reste atteignable depuis le panneau « L'agence »
                   et le pied de page ; les favoris depuis le volet mobile et le

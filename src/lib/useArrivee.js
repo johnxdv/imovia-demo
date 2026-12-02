@@ -20,16 +20,21 @@ import { useEffect } from 'react'
  * immédiatement. C'est une question de respect : quelqu'un qui défile dès la
  * première seconde veut le contenu, pas le spectacle. Et c'est aussi ce que
  * demandent les règles d'accessibilité pour toute animation de plus de cinq
- * secondes ; celle-ci dure deux secondes et demie, mais la raison de les
- * suivre ne tient pas au chronomètre.
+ * secondes — et celle-ci en dure cinq et demie, donc la règle s'applique
+ * pleinement : elle DOIT pouvoir être interrompue.
  *
  * Les éléments ne sautent pas pour autant : l'attribut retiré, les règles
  * CSS cessent de s'appliquer et chacun se retrouve dans son état normal,
  * c'est-à-dire visible. L'animation s'arrête, elle ne se rembobine pas.
  */
 
-/** Durée totale de la séquence : dernier départ (2 020 ms) + sa durée. */
-const DUREE = 2600
+/**
+ * Durée totale : le dernier départ est celui du contenu du champ, à
+ * 5 080 ms, pour 520 ms. On attend 200 ms de plus avant de retirer
+ * l'attribut — retiré trop tôt, la dernière animation serait coupée net sur
+ * sa fin, et c'est la seule image où cela se verrait.
+ */
+const DUREE = 5800
 
 export function useArrivee() {
   useEffect(() => {

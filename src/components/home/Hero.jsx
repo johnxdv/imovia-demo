@@ -164,7 +164,7 @@ export function Hero() {
           <motion.p
             {...apparait(0.05)}
             style={{ '--rang': 0 }}
-            className="intro-monte font-display text-[length:clamp(2.4rem,4.45vw,4rem)] font-normal leading-[1.15] tracking-[-0.05em] text-[#F2EBDF]"
+            className="intro-trace-bas font-display text-[length:clamp(2.4rem,4.45vw,4rem)] font-normal leading-[1.15] tracking-[-0.05em] text-[#F2EBDF]"
           >
             <span className="block">{t('accueil.accrocheA')}</span>
             <span className="block">{t('accueil.accrocheB')}</span>
@@ -173,7 +173,7 @@ export function Hero() {
           <motion.h1
             {...apparait(0.18)}
             style={{ '--rang': 1 }}
-            className="intro-monte max-w-[24rem] font-sans text-[1.25rem] font-normal leading-[1.3] tracking-[-0.0125em] text-[#F2EBDF]/85 lg:pb-2 lg:text-right"
+            className="intro-trace-bas max-w-[24rem] font-sans text-[1.25rem] font-normal leading-[1.3] tracking-[-0.0125em] text-[#F2EBDF]/85 lg:pb-2 lg:text-right"
           >
             {t('accueil.sousTitreA')}
             {/* L'italique est en serif, comme chez eux : c'est le contraste
