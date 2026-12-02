@@ -64,26 +64,30 @@
          le visiteur verrait la barre apparaître puis disparaître pour
          rejouer son arrivée. Il faut donc trancher ici, de façon synchrone.
 
-         TROIS CONDITIONS, ET ELLES SONT TOUTES DES REFUS :
-           — seulement sur la page d'accueil, c'est la seule qui porte la
-             vidéo ;
-           — seulement à la première visite de la session, sinon on
-             imposerait deux secondes d'attente à chaque retour ;
-           — jamais si le système demande à réduire les animations.
+         ELLE REJOUE À CHAQUE CHARGEMENT, c'est demandé. Il n'y a plus de
+         drapeau de session : rafraîchir la page relance la séquence, et le
+         clic sur le logo la relance aussi (voir `useArrivee`, qui s'en
+         charge côté application puisqu'une navigation interne ne recharge
+         rien).
 
-         Le drapeau est posé TOUT DE SUITE, avant même que la séquence ne
-         joue : si le visiteur recharge en cours d'animation, il ne la
-         revoit pas. -->
+         Le coût est réel et assumé : cinq secondes et demie avant que la
+         page soit entièrement écrite, à chaque fois. Ce que ça implique
+         rend le raccourci d'autant plus important — le moindre geste
+         termine la séquence, et c'est cette porte de sortie qui fait qu'on
+         peut se permettre de la rejouer.
+
+         UNE SEULE CONDITION SUBSISTE, et elle ne se négocie pas : si le
+         système demande à réduire les animations, il n'y en a aucune. Ce
+         n'est pas une préférence d'affichage, c'est une consigne médicale
+         pour les personnes sujettes aux troubles vestibulaires. -->
     <script>
       (function () {
         try {
           if (location.pathname !== '/') return
           if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-          if (sessionStorage.getItem('immovia-arrivee')) return
-          sessionStorage.setItem('immovia-arrivee', '1')
           document.documentElement.setAttribute('data-intro', '1')
         } catch (e) {
-          /* Pas de stockage de session : on n'anime pas, c'est le bon repli. */
+          /* En cas de doute, pas d'animation : la page est simplement là. */
         }
       })()
     </script>

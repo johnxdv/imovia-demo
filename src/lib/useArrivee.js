@@ -1,45 +1,100 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+import { useLocation } from 'react-router-dom'
 
 /**
- * LA FIN DE L'ARRIVÉE — retirer l'attribut, et savoir l'interrompre.
+ * L'ARRIVÉE — la rejouer, la terminer, la laisser couper.
  *
- * L'animation elle-même est entièrement en CSS, déclenchée par `data-intro`
- * que le script d'amorçage pose sur `<html>` avant le premier affichage. Ce
- * crochet ne fait que deux choses, mais elles comptent toutes les deux.
+ * L'animation est entièrement en CSS, déclenchée par `data-intro` sur
+ * `<html>`. Ce crochet gère son cycle de vie, et rien d'autre.
  *
- * ─── IL RETIRE L'ATTRIBUT QUAND C'EST FINI ──────────────────────────────
+ * ─── POURQUOI ELLE REJOUE, ET CE QUE ÇA COÛTE ───────────────────────────
  *
- * Sans cela, toute section qui se monterait plus tard — un changement de
- * page, un composant chargé à la demande — rejouerait l'arrivée au milieu
- * d'une visite. L'attribut est donc le marqueur d'un MOMENT, pas d'un état,
- * et il doit disparaître avec lui.
+ * Elle était jouée une seule fois par session. C'est le réglage prudent :
+ * un visiteur qui revient sur l'accueil ne réattend pas. Il a été levé
+ * délibérément — rafraîchir la page relance la séquence, et le clic sur le
+ * logo aussi.
  *
- * ─── IL LAISSE COUPER COURT ─────────────────────────────────────────────
+ * Le coût est réel : cinq secondes et demie avant que la page soit
+ * entièrement écrite, à chaque retour sur l'accueil. C'est précisément ce
+ * qui rend le raccourci essentiel plutôt que confortable — le moindre geste
+ * termine la séquence, et c'est cette porte de sortie qui permet de se
+ * permettre de la rejouer.
  *
- * Un geste du visiteur — molette, doigt, touche, clic — termine la séquence
- * immédiatement. C'est une question de respect : quelqu'un qui défile dès la
- * première seconde veut le contenu, pas le spectacle. Et c'est aussi ce que
- * demandent les règles d'accessibilité pour toute animation de plus de cinq
- * secondes — et celle-ci en dure cinq et demie, donc la règle s'applique
- * pleinement : elle DOIT pouvoir être interrompue.
+ * ─── LE CLIC SUR LE LOGO N'EST PAS UN RECHARGEMENT ──────────────────────
  *
- * Les éléments ne sautent pas pour autant : l'attribut retiré, les règles
- * CSS cessent de s'appliquer et chacun se retrouve dans son état normal,
- * c'est-à-dire visible. L'animation s'arrête, elle ne se rembobine pas.
+ * C'est une navigation interne : le document ne change pas, le script
+ * d'amorçage ne s'exécute pas une seconde fois. C'est donc ici qu'il faut
+ * reposer l'attribut.
+ *
+ * Et on écoute `location.key`, PAS `pathname`. Quelqu'un déjà sur l'accueil
+ * qui clique sur le logo ne change pas d'adresse : `pathname` reste `/` et
+ * aucun effet ne se déclencherait. `key` est propre à chaque entrée de
+ * l'historique, et change même quand on repart vers là où l'on est déjà.
+ *
+ * ─── IL FAUT REDÉMARRER LES ANIMATIONS, PAS SEULEMENT LES RÉACTIVER ─────
+ *
+ * Quand on revient sur l'accueil depuis une autre page, les éléments sont
+ * neufs et leurs animations partent d'elles-mêmes. Mais si l'on clique sur
+ * le logo EN ÉTANT DÉJÀ sur l'accueil, les nœuds sont les mêmes : reposer
+ * l'attribut alors qu'il vient d'être retiré ne suffit pas toujours, le
+ * navigateur pouvant grouper les deux changements dans la même image et ne
+ * rien voir changer. D'où le retrait, la lecture forcée d'une propriété de
+ * mise en page, puis la repose — la lecture oblige le navigateur à calculer
+ * l'état intermédiaire, et l'animation repart pour de bon.
  */
 
-/**
- * Durée totale : le dernier départ est celui du contenu du champ, à
- * 5 080 ms, pour 520 ms. On attend 200 ms de plus avant de retirer
- * l'attribut — retiré trop tôt, la dernière animation serait coupée net sur
- * sa fin, et c'est la seule image où cela se verrait.
- */
+/** Dernier départ (5 080 ms) + sa durée, plus une marge de 200 ms. */
 const DUREE = 5800
 
 export function useArrivee() {
+  const { pathname, key } = useLocation()
+  const premierPassage = useRef(true)
+
   useEffect(() => {
+    const premier = premierPassage.current
+    premierPassage.current = false
+
+    if (pathname !== '/') return undefined
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined
+
     const racine = document.documentElement
-    if (!racine.hasAttribute('data-intro')) return undefined
+
+    /*
+     * AU PREMIER PASSAGE, ON NE TOUCHE À RIEN.
+     *
+     * Le script d'amorçage a déjà posé l'attribut avant le premier
+     * affichage, et les animations tournent depuis. Cet effet s'exécute
+     * APRÈS la peinture : les retirer et les reposer ici les ferait
+     * repartir de zéro, c'est-à-dire reculer de ce que React a mis à se
+     * monter. Sur une machine lente, le saut en arrière serait visible.
+     *
+     * Le redémarrage n'est nécessaire qu'aux passages suivants, quand on
+     * revient sur l'accueil par une navigation interne.
+     */
+    if (!premier) {
+      racine.removeAttribute('data-intro')
+      void racine.offsetHeight
+      racine.setAttribute('data-intro', '1')
+    }
+
+    // La vidéo repart du début : le clic sur le logo ramène à l'ouverture,
+    // et une séquence qui se réécrit sur un plan déjà à moitié déroulé
+    // n'aurait pas le même sens. Inutile au premier passage, où elle
+    // commence déjà au début.
+    const video = premier ? null : document.querySelector('#hero video')
+    if (video) {
+      try {
+        video.currentTime = 0
+        const lecture = video.play()
+        // Certains navigateurs refusent la lecture automatique et rejettent
+        // cette promesse ; l'affiche reste alors à l'écran, ce qui est le
+        // bon repli. Sans ce `catch`, le refus remonterait en erreur non
+        // interceptée dans la console.
+        if (lecture?.catch) lecture.catch(() => {})
+      } catch {
+        /* Lecture impossible : l'affiche tient l'écran. */
+      }
+    }
 
     const terminer = () => {
       racine.removeAttribute('data-intro')
@@ -55,5 +110,6 @@ export function useArrivee() {
       clearTimeout(minuteur)
       gestes.forEach((g) => window.removeEventListener(g, terminer))
     }
-  }, [])
+    // `key` change à chaque navigation, y compris vers l'adresse courante.
+  }, [pathname, key])
 }
