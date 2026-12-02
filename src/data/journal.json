@@ -1,6 +1,27 @@
 {
   "entrees": [
     {
+      "date": "2026-12-02",
+      "slug": "stiring-wendel-la-commune-qu-on-achete-pour-travailler-a-sarrebruck",
+      "titre": "Stiring-Wendel, la commune qu'on achète pour travailler à Sarrebruck",
+      "sujet": "Stiring-Wendel, la commune qu'on achète pour travailler à Sarrebruck",
+      "commune": "Stiring-Wendel",
+      "codeInsee": "57660",
+      "motCle": "acheter maison Stiring-Wendel",
+      "angle": "Portrait d'une commune collée à la frontière, lue à travers le profil de ses acheteurs : frontaliers, familles qui visent les écoles allemandes, et ce que la proximité immédiate de Sarrebruck change au quotidien.",
+      "genre": "portrait de commune",
+      "seoCheck": {
+        "ok": true,
+        "manquants": [],
+        "occurrences": {
+          "agence": 2,
+          "vente": 0,
+          "estimation": 1
+        },
+        "corrections": 0
+      }
+    },
+    {
       "date": "2026-11-26",
       "slug": "vendre-sa-maison-a-forbach-preparer-le-dossier-fixer-le-prix-tenir-le",
       "titre": "Vendre sa maison à Forbach : préparer le dossier, fixer le prix, tenir le délai",
