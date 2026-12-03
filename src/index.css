@@ -299,6 +299,30 @@
      reste. `container-page` garde ses 1 320 px pour le texte courant, qui se
      lit mal au-delà ; celui-ci sert aux carrousels, aux grilles de villes et
      aux bandes d'images, où la largeur EST le sujet. */
+  /* ══════════════════════════════════════════════════════════════════════
+     LA MARGE DES CARTES ENCASTRÉES.
+
+     Quatre blocs de la page d'accueil sont des CARTES posées sur l'ivoire :
+     les communes, les réseaux et les avis, l'équipe, le pied de page — et
+     désormais le chapitre photographique. Ils doivent avoir exactement la
+     même largeur, sans quoi l'empilement se met à tanguer.
+
+     La marge était de 32 px, reprise du relevé. À 1 440 px de fenêtre, les
+     cartes faisaient donc 1 376 : une bande de part et d'autre si fine qu'on
+     ne la lisait plus comme une marge, et les cartes redevenaient des bandes.
+
+     Elle passe à 80 px au-delà du gabarit `lg`. La carte tombe à 1 280, on
+     voit franchement le fond de page la porter, et c'est ce qui donne la
+     profondeur. En dessous de `lg`, la marge reste à 20/32 px : sur un
+     téléphone, 80 px de chaque côté prendraient 43 % de l'écran.
+
+     Une seule classe pour les cinq : écrire la valeur cinq fois, c'est
+     s'assurer qu'une seule bougera un jour.
+     ══════════════════════════════════════════════════════════════════════ */
+  .encart-page {
+    @apply px-5 sm:px-8 lg:px-20;
+  }
+
   .container-large {
     @apply mx-auto w-full max-w-large px-5 sm:px-8;
   }
@@ -606,6 +630,25 @@
      Écrire les délais un par un aurait obligé à les renuméroter à chaque
      mot ajouté au titre.
      ══════════════════════════════════════════════════════════════════════ */
+  /* ─── UN CONTENEUR PEUT EN CONTENIR UN AUTRE ───────────────────────────
+     « Parlons de votre projet » vit DANS la section de l'équipe, et porte son
+     propre `.revele` : la section arrive quand on l'atteint, le bloc de
+     contact arrive quand on l'atteint lui, mille huit cents pixels plus bas.
+
+     Sans précaution, le `.revele` du dessus aurait révélé les éléments du
+     dessous en même temps que les siens — un sélecteur descendant ne
+     s'arrête pas au premier conteneur rencontré. D'où la garde posée sur les
+     trois règles d'état :
+
+         :not(.revele:not([data-vu='oui']) *)
+
+     « …à condition de ne pas descendre d'un `.revele` qui n'est pas encore
+     arrivé ». Dès que le conteneur intérieur reçoit son attribut, ses
+     éléments cessent d'être exclus et partent à leur tour.
+
+     CSS n'a pas de sélecteur « ancêtre le plus proche » ; c'est la seule
+     façon d'exprimer cette portée sans dupliquer les classes.
+     ──────────────────────────────────────────────────────────────────── */
   .revele-mot {
     display: inline-block;
     overflow: hidden;
@@ -620,8 +663,49 @@
     transition-delay: calc(var(--rang, 0) * 62ms);
   }
 
-  .revele[data-vu='oui'] .revele-mot > span {
+  .revele[data-vu='oui'] .revele-mot > span:not(.revele:not([data-vu='oui']) *) {
     transform: translateY(0);
+  }
+
+  /* LE NUMÉRO QUI S'ÉCRIT.
+
+     Chaque caractère du téléphone monte et apparaît, décalé de 55 ms sur le
+     précédent. Quatorze signes, huit cents millisecondes : on voit le numéro
+     SE POSER, chiffre après chiffre, comme s'il était composé devant soi.
+
+     Le décalage est volontairement plus serré que celui des mots d'un titre
+     (62 ms) : un chiffre se lit plus vite qu'un mot, et au même rythme la
+     suite paraîtrait hésitante.
+
+     La montée est d'un demi-cadratin (`0.5em`) et non d'un nombre de pixels :
+     le numéro change de corps avec la fenêtre, et son animation doit suivre.
+
+     L'ESPACE EST UN CARACTÈRE COMME LES AUTRES. Les groupes de deux chiffres
+     sont séparés par des espaces insécables rendus dans leur propre
+     `<span>` : rendus hors de l'animation, ils auraient tous été là d'emblée
+     et le numéro se serait écrit par blocs détachés.
+     ══════════════════════════════════════════════════════════════════════ */
+  .revele-chiffre {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(0.5em);
+    transition:
+      opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--rang, 0) * 55ms);
+  }
+
+  .revele[data-vu='oui'] .revele-chiffre:not(.revele:not([data-vu='oui']) *) {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .revele-chiffre {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
   }
 
   .revele-bloc {
@@ -633,7 +717,7 @@
     transition-delay: calc(var(--rang, 0) * 90ms);
   }
 
-  .revele[data-vu='oui'] .revele-bloc {
+  .revele[data-vu='oui'] .revele-bloc:not(.revele:not([data-vu='oui']) *) {
     opacity: 1;
     transform: translateY(0);
   }

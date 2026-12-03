@@ -64,6 +64,15 @@ export function BandeReseaux() {
       cartes={cartes}
       etiquettePrecedent={t('carrousel.precedentes')}
       etiquetteSuivant={t('carrousel.suivantes')}
+      // ENCASTRÉ COMME LES AUTRES. Ce bloc était le seul à courir d'un bord
+      // à l'autre, au milieu de quatre cartes de 1 280 px. Une seule bande
+      // pleine largeur dans une pile de cartes ne se lit pas comme un
+      // parti : elle se lit comme un oubli.
+      //
+      // Il reste UN SEUL BLOC — une section, un aplat, un dégradé du haut
+      // jusqu'en bas, les avis dedans. L'encastrement ne change que sa
+      // largeur ; il ne le coupe en rien.
+      encastre
       // La bande des avis vit DANS ce bloc : une seule section, un seul
       // aplat, un seul dégradé du haut jusqu'en bas.
       apres={<AvisClients />}

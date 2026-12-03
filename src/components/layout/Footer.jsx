@@ -77,7 +77,7 @@ export function Footer() {
       sombres sur la page, trois d'une famille et une de la sienne — c'est la
       quatrième qu'on remarquait, et elle n'avait rien de particulier à dire.
     */
-    <footer className="bg-ink px-5 pb-4 sm:px-8">
+    <footer className="encart-page bg-ink pb-4">
       <div
         data-entete="sombre"
         className="fond-nuit relative mx-auto w-full max-w-large overflow-hidden rounded-[8px] border border-[#F9F2E9]/10 px-6 pb-6 pt-10 text-[#F9F2E9] sm:px-8 sm:pb-7 sm:pt-12"

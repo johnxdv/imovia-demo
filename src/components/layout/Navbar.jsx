@@ -437,12 +437,7 @@ export function Navbar() {
         <span aria-hidden="true" className="intro-filet" />
 
         <div className="container-large">
-          <div className={`relative z-10 grid h-[72px] grid-cols-[auto_1fr_auto] items-center gap-4 lg:h-[94px] lg:grid-cols-[1fr_auto_1fr] ${
-              // Sur la vidéo, le logo garde ses distances : « L’agence »
-              // est passée juste à sa droite, et deux mots qui se touchent
-              // se lisent comme un seul.
-              heroVisible ? 'lg:gap-9' : ''
-            }`}>
+          <div className="relative z-10 grid h-[72px] grid-cols-[auto_1fr_auto] items-center gap-4 lg:h-[94px] lg:grid-cols-[1fr_auto_1fr]">
             {/* ---- Gauche : les transactions ---------------------------
                 Sur la vidéo, « L'agence » n'est pas ici : elle est passée de
                 l'autre côté du logo (voir `navAgence` plus haut). Les gabarits
@@ -452,15 +447,20 @@ export function Navbar() {
             <nav
               aria-label="Navigation principale"
               className={`hidden items-center lg:flex ${
-                // Sur la vidéo, les trois verbes se répartissent sur TOUTE la
-                // colonne : « Acheter » tient la marge, « Vendre » s'arrête à
-                // un écart de grille du logo — exactement comme « L'agence »
-                // de l'autre côté. C'est ce qui rend la barre symétrique, et
-                // c'est ce qu'un écart fixe ne pouvait pas donner : il laissait
-                // les trois tassés à gauche et un grand vide avant le logo.
-                heroVisible
-                  ? 'gap-8 lg:w-full lg:justify-between'
-                  : 'gap-10 xl:gap-[5.25rem]'
+                // LES ENTRÉES SE TIENNENT, LE LOGO RESPIRE.
+                //
+                // J'avais réparti les trois verbes sur toute la colonne
+                // (`justify-between`) pour obtenir une barre symétrique : elle
+                // l'était, au pixel. Mais la symétrie se payait d'un
+                // délitement — deux cent cinquante pixels entre « Acheter » et
+                // « Louer », et « Vendre » qui venait frôler le logo. Trois
+                // mots espacés de la sorte ne forment plus un groupe, et le
+                // logo n'avait plus de marge à lui.
+                //
+                // Les entrées sont donc regroupées, écart serré, calées sur la
+                // marge de gauche. Le vide qui reste est celui du logo, et il
+                // n'appartient qu'à lui.
+                heroVisible ? 'gap-8 xl:gap-11' : 'gap-10 xl:gap-[5.25rem]'
               }`}
             >
               {(heroVisible ? navTransaction : navBarre).map((item, i) => (
@@ -488,20 +488,18 @@ export function Navbar() {
 
             {/* ---- Droite : l'agence, le contact, les réglages ----------
 
-                SUR LA VIDÉO, LE GROUPE S'ÉTALE (`justify-between`) au lieu de
-                se tasser à droite. « L'agence » se cale alors contre le bord
-                gauche de sa colonne — donc à un écart de grille du logo,
-                exactement comme « Vendre » de l'autre côté — et les réglages
-                tiennent le bord droit. La barre devient symétrique : trois
-                repères à gauche, le logo, trois à droite.
+                SUR LA VIDÉO, « L'agence » rejoint ce groupe : les trois
+                verbes restent ensemble à gauche, le reste est ici. Le groupe
+                se tasse contre le bord droit dans les deux cas — c'est ce qui
+                dégage le milieu, et le milieu est au logo.
 
-                Ailleurs, le groupe se tasse à droite comme avant : sur une
-                page intérieure, l'espace de la barre sert au contenu. */}
+                L'écart est un peu plus large sur la vidéo qu'ailleurs : cinq
+                entrées serrées sur une photographie font un pâté ; sur une
+                page de contenu, elles font une barre d'outils, ce qui est très
+                bien. */}
             <div
-              className={`intro-trace-haut flex items-center ${
-                heroVisible
-                  ? 'w-full justify-end gap-5 sm:gap-8 lg:justify-between'
-                  : 'justify-end gap-3 sm:gap-5'
+              className={`intro-trace-haut flex items-center justify-end ${
+                heroVisible ? 'gap-5 sm:gap-7' : 'gap-3 sm:gap-5'
               }`}
               style={{ '--rang': 5 }}
             >

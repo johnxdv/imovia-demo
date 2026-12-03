@@ -95,34 +95,33 @@ export const photosSecteur = {
   // exact est écrit dans `lieu`, repris sur la page des mentions légales, et
   // lisible dans le texte alternatif — rien n'est présenté pour autre chose
   // que ce que c'est.
-  chantilly: {
-    src: `${BASE}/chantilly.jpg`,
-    alt: 'Le château de Chantilly, ses douves et son pont, sous un ciel de traîne',
-    lieu: 'Château de Chantilly, Oise',
-    auteur: 'Basile Morin',
-    licence: 'CC BY-SA 4.0',
-    licenceHref: 'https://creativecommons.org/licenses/by-sa/4.0/deed.fr',
+  vauxLeVicomte: {
+    src: `${BASE}/vaux-le-vicomte.jpg`,
+    alt: 'Le château de Vaux-le-Vicomte et ses parterres dessinés par Le Nôtre',
+    lieu: 'Château de Vaux-le-Vicomte, Maincy (Seine-et-Marne)',
+    auteur: 'Jean-Pol Grandmont',
+    licence: 'CC BY 4.0',
+    licenceHref: 'https://creativecommons.org/licenses/by/4.0/deed.fr',
     source:
-      'https://commons.wikimedia.org/wiki/File:Exterior_view_of_the_Ch%C3%A2teau_de_Chantilly_with_bridge_under_blue_sky_Oise_France.jpg',
+      'https://commons.wikimedia.org/wiki/File:0_Jardins_et_ch%C3%A2teau_de_Vaux-le-Vicomte_(6).JPG',
   },
-  villaMajorelle: {
-    src: `${BASE}/villa-majorelle.jpg`,
-    alt: 'La villa Majorelle à Nancy, maison d’architecte Art nouveau d’Henri Sauvage',
-    lieu: 'Villa Majorelle, Nancy (Meurthe-et-Moselle)',
-    auteur: 'Chabe01',
-    licence: 'CC BY-SA 4.0',
-    licenceHref: 'https://creativecommons.org/licenses/by-sa/4.0/deed.fr',
-    source:
-      'https://commons.wikimedia.org/wiki/File:Villa_Majorelle_-_Nancy_(FR54)_-_2022-02-26_-_3.jpg',
+  stanislasLanterne: {
+    src: `${BASE}/stanislas-lanterne.jpg`,
+    alt: 'Les ferronneries dorées de Jean Lamour, place Stanislas à Nancy',
+    lieu: 'Place Stanislas, Nancy (Meurthe-et-Moselle)',
+    auteur: 'PierreSelim',
+    licence: 'CC BY-SA 3.0',
+    licenceHref: 'https://creativecommons.org/licenses/by-sa/3.0/deed.fr',
+    source: 'https://commons.wikimedia.org/wiki/File:Place_Stanislas_-_Lumi%C3%A8re.jpg',
   },
-  lacBlanc: {
-    src: `${BASE}/lac-blanc.jpg`,
-    alt: 'Le lac Blanc, dans les Vosges, au pied de ses falaises',
-    lieu: 'Lac Blanc, Vosges (Haut-Rhin)',
-    auteur: 'Kimon Berlin',
-    licence: 'CC BY-SA 2.0',
-    licenceHref: 'https://creativecommons.org/licenses/by-sa/2.0/deed.fr',
-    source: 'https://commons.wikimedia.org/wiki/File:09-2024_Lac_Blanc_1.jpg',
+  stanislasPorte: {
+    src: `${BASE}/stanislas-porte.jpg`,
+    alt: 'La couronne dorée d’une porte de la place Stanislas, à Nancy',
+    lieu: 'Place Stanislas, Nancy (Meurthe-et-Moselle)',
+    auteur: 'PierreSelim',
+    licence: 'CC BY-SA 3.0',
+    licenceHref: 'https://creativecommons.org/licenses/by-sa/3.0/deed.fr',
+    source: 'https://commons.wikimedia.org/wiki/File:Place_Stanislas_-_Porte.jpg',
   },
   metz: {
     src: `${BASE}/ville-metz.jpg`,

@@ -46,7 +46,7 @@ const ENGAGEMENTS = ['proximite', 'confiance', 'exigence']
 export function ArtDeVivre() {
   const { t } = useLangue()
   const { sectionRef, coucheRef } = useParallaxe()
-  const photo = photosSecteur.chantilly
+  const photo = photosSecteur.vauxLeVicomte
   const [actif, setActif] = useState(0)
 
   /**
@@ -112,11 +112,31 @@ export function ArtDeVivre() {
   }, [])
 
   return (
-    <section
-      ref={sectionRef}
-      data-entete="sombre"
-      className="relative isolate min-h-[165vh] overflow-hidden bg-[#1A1613] text-[#F9F2E9]"
-    >
+    /*
+      LE CHAPITRE EST DEVENU UNE CARTE, LUI AUSSI.
+
+      Il courait d'un bord à l'autre de l'écran. C'était la seule grande
+      surface de la page à le faire — les communes, l'équipe et le pied de
+      page sont tous des cartes encastrées —, et une photographie pleine
+      largeur au milieu d'une pile de cartes ne se lit pas comme un chapitre :
+      elle se lit comme une fuite.
+
+      Le même `encart-page` que les autres, le même rayon, la même largeur. On
+      voit l'ivoire de la page passer de chaque côté, la photographie perd
+      160 px de large, et la pile tient enfin debout.
+
+      ATTENTION À CE QUI PORTE QUOI : `sectionRef` et la hauteur de 165 vh
+      sont sur la CARTE, pas sur l'enveloppe. Le parallaxe mesure la hauteur
+      de ce qu'il fait défiler ; posés sur l'enveloppe, ils auraient compté
+      les respirations verticales en plus et faussé la loi (voir
+      `useParallaxe`).
+    */
+    <section className="encart-page bg-ink py-10 sm:py-14">
+      <div
+        ref={sectionRef}
+        data-entete="sombre"
+        className="relative isolate mx-auto min-h-[165vh] w-full max-w-large overflow-hidden rounded-[10px] bg-[#1A1613] text-[#F9F2E9]"
+      >
       {/* ---- La fenêtre, puis la couche mobile, puis l'image ---------- */}
       <div className="absolute inset-0 -z-10 overflow-clip">
         <div ref={coucheRef} className="relative h-full w-full will-change-transform">
@@ -166,7 +186,7 @@ export function ArtDeVivre() {
           phrase. Les deux tiers du bas restent de la photographie pure, et
           c'est très bien ainsi : le parallaxe a enfin une course où rien ne
           le dispute. */}
-      <div className="container-large flex min-h-[165vh] flex-col py-24 sm:py-32">
+      <div className="mx-auto flex min-h-[165vh] w-full max-w-large flex-col px-6 py-24 sm:px-10 sm:py-32">
         {/* ---- La phrase, en haut ------------------------------------- */}
         <div className="lg:flex lg:items-start lg:gap-4">
           <p className="intitule-rail mb-8 !text-[#F9F2E9]/70 lg:mb-0 lg:w-[198px] lg:shrink-0">
@@ -254,6 +274,7 @@ export function ArtDeVivre() {
           </div>
         </div>
 
+      </div>
       </div>
       </div>
     </section>

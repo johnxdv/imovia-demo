@@ -159,7 +159,7 @@ export function GrilleVilles() {
       rembourrage égal des deux côtés aurait dit que la carte appartient
       autant à l'un qu'à l'autre.
     */
-    <section className="bg-ink px-5 pb-10 pt-4 sm:px-8 sm:pb-14 sm:pt-5">
+    <section className="encart-page bg-ink pb-10 pt-4 sm:pb-14 sm:pt-5">
       {/* L'étiquette est sur la CARTE et non sur la section : les 32 px de
           marge laissent voir le fond de page de part et d'autre, et c'est lui
           qui décide quand la barre passe au-dessus d'une marge. */}

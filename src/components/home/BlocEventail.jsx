@@ -58,7 +58,7 @@ export function BlocEventail({
     <section
       className={
         encastre
-          ? 'bg-ink px-5 py-10 sm:px-8 sm:py-14'
+          ? 'encart-page bg-ink py-10 sm:py-14'
           : `overflow-hidden text-[#F9F2E9] ${fond} pb-20 sm:pb-28 ${serre ? 'pt-6 sm:pt-8' : 'pt-20 sm:pt-28'}`
       }
     >

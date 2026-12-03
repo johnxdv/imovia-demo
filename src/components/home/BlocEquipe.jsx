@@ -4,6 +4,7 @@ import { useLangue } from '../../lib/langue'
 import { team } from '../../data/team'
 import { agency } from '../../data/agency'
 import { photosSecteur } from '../../data/photos'
+import { enMots, useRevele } from '../../lib/useRevele'
 import { BlocEventail } from './BlocEventail'
 
 /**
@@ -261,11 +262,29 @@ function Horaires() {
  */
 function Contact() {
   const { t } = useLangue()
-  const gauche = photosSecteur.lacBlanc
-  const droite = photosSecteur.villaMajorelle
+  const gauche = photosSecteur.stanislasLanterne
+  const droite = photosSecteur.stanislasPorte
 
-  const image = (photo, classe) => (
-    <span className={`block overflow-hidden rounded-[6px] ${classe}`}>
+  /**
+   * CE MOMENT A SA PROPRE ARRIVÉE.
+   *
+   * La section entière se révèle déjà quand on l'atteint — mais « Parlons de
+   * votre projet » vit tout en bas d'une carte de 1 800 px. Quand son tour
+   * vient, l'animation de la section est terminée depuis longtemps : on
+   * arrivait sur un bloc posé.
+   *
+   * Il porte donc son propre observateur. Trois gestes, dans l'ordre où on
+   * les lit : les mots du titre montent de derrière leur ligne, les deux
+   * vues se révèlent de part et d'autre, et le numéro s'écrit chiffre après
+   * chiffre.
+   */
+  const reveleRef = useRevele('0px 0px -18% 0px')
+
+  const image = (photo, classe, rang) => (
+    <span
+      className={`revele-bloc block overflow-hidden rounded-[6px] ${classe}`}
+      style={{ '--rang': rang }}
+    >
       <img
         src={photo.src}
         alt={photo.alt}
@@ -277,68 +296,80 @@ function Contact() {
   )
 
   return (
-    <div className="mt-16 border-t border-[#F9F2E9]/12 pt-14 sm:mt-20">
+    <div ref={reveleRef} className="revele mt-16 border-t border-[#F9F2E9]/12 pt-14 sm:mt-20">
       <div className="grid items-center gap-8 sm:grid-cols-2 lg:grid-cols-[1fr_auto_1fr] lg:gap-12">
-        {image(gauche, 'aspect-[4/3] lg:aspect-[3/4]')}
+        {image(gauche, 'aspect-[4/3] lg:aspect-[3/4]', 2)}
 
         <div className="order-first text-center sm:order-none sm:col-span-2 lg:order-none lg:col-span-1 lg:px-4">
           <h3 className="font-display text-display-sm font-normal tracking-[-0.04em] text-[#F9F2E9]">
-            {t('accueil.parlonsA')}
-            <em className="font-normal italic">{t('accueil.parlonsB')}</em>
+            {enMots(t('accueil.parlonsA'))}
+            <em className="font-normal italic">
+              {enMots(t('accueil.parlonsB'), t('accueil.parlonsA').trim().split(' ').length)}
+            </em>
           </h3>
-          <p className="mx-auto mt-6 max-w-[26rem] text-[0.95rem] leading-relaxed text-[#F9F2E9]/65">
+
+          <p className="revele-bloc mx-auto mt-6 max-w-[26rem] text-[0.95rem] leading-relaxed text-[#F9F2E9]/65" style={{ '--rang': 3 }}>
             {t('accueil.parlonsTexte')}
           </p>
-          {/* LE NUMÉRO, EN GRAND, À LA PLACE DU LIEN.
-              « Nous contacter » menait vers un formulaire, c'est-à-dire vers
-              une attente. Le numéro, lui, est l'action elle-même : sur
-              téléphone il compose, sur ordinateur il se lit et se retient.
-              C'est la seule chose qu'on puisse écrire ici qui ne demande rien
-              au visiteur.
 
-              Il est posé en police de titre, à la taille d'un titre — c'est
-              ce que « en gros » veut dire ici : non pas un lien agrandi, mais
-              un élément qui a le même poids que la phrase au-dessus.
+          {/* ════════════════════════════════════════════════════════════
+              LE NUMÉRO DANS SON CADRE ALLUMÉ — ET QUI S'ÉCRIT.
 
-              L'adresse du lien reste `agency.phoneHref`, donc la source
-              unique : le numéro affiché et le numéro composé ne peuvent pas
-              diverger. */}
-          {/* LE NUMÉRO DANS SON CADRE ALLUMÉ.
+              Le cadre fait ce que le corps de texte ne peut pas faire : il
+              dit « ceci est un objet, pas une phrase ». Trois couches —
+              l'aplat d'or dilué qui le détache du bleu nuit, le halo de
+              `lueur-appel` qui respire en quatre secondes sans jamais
+              s'éteindre, et l'intitulé « Appelez-nous » qui transforme une
+              donnée en invitation.
 
-              Il était posé nu, en grand. C'était lisible et ça ne se voyait
-              pas : un chiffre, même gros, ne se distingue pas d'un titre
-              quand il est écrit dans la même police au milieu du même texte.
+              ─── POURQUOI LES CHIFFRES SONT DÉCOUPÉS ─────────────────
 
-              Le cadre fait ce que le corps de texte ne peut pas faire — il
-              dit « ceci est un objet, pas une phrase ». Trois couches :
+              Chacun monte à son tour, décalé de 55 ms. Le numéro se pose
+              devant le visiteur au lieu d'être déjà là — c'est la seule
+              chose de ce bloc qu'on veut qu'il retienne, et un élément qui
+              se construit sous les yeux se retient mieux qu'un élément
+              qu'on découvre entier.
 
-                le verre …… un aplat d'or très dilué qui détache le bloc du
-                             bleu nuit, sans en faire un bouton plein ;
-                la lueur …… `lueur-appel`, un halo d'or qui respire en quatre
-                             secondes et ne s'éteint jamais tout à fait ;
-                l'intitulé … « Appelez-nous » en petites capitales, au-dessus,
-                             parce qu'un numéro sans verbe est une donnée et
-                             qu'avec un verbe c'est une invitation.
+              ─── ET POURQUOI ÇA NE CASSE PAS LA LECTURE À VOIX HAUTE ──
 
-              Le survol intensifie l'aplat ; la lueur, elle, continue de
-              respirer au même rythme. Deux choses qui réagiraient ensemble
-              au survol feraient un bouton qui gonfle. */}
+              Quatorze `<span>` à la suite, un lecteur d'écran peut les
+              annoncer un par un. L'étiquette accessible du lien porte donc
+              le numéro ENTIER, et le découpage visuel est masqué. On
+              entend « Appelez-nous : 03 72 29 43 76 », d'une traite.
+              ════════════════════════════════════════════════════════════ */}
           <a
             href={agency.phoneHref}
-            className="lueur-appel group/t mt-8 inline-flex flex-col items-center gap-1.5 rounded-[10px] border border-[#C9A66B]/35 bg-[#C9A66B]/[0.07] px-8 py-5 transition-colors duration-500 ease-plan hover:bg-[#C9A66B]/[0.14]"
+            aria-label={`${t('accueil.appelezNous')} : ${agency.phone}`}
+            className="revele-bloc lueur-appel group/t mt-8 inline-flex flex-col items-center gap-1.5 rounded-[10px] border border-[#C9A66B]/35 bg-[#C9A66B]/[0.07] px-8 py-5 transition-colors duration-500 ease-plan hover:bg-[#C9A66B]/[0.14]"
+            style={{ '--rang': 4 }}
           >
             <span className="flex items-center gap-2 font-mono text-[0.6rem] uppercase tracking-[0.18em] text-[#C9A66B]">
               <Phone className="h-3 w-3" strokeWidth={1.8} aria-hidden="true" />
               {t('accueil.appelezNous')}
             </span>
-            <span className="font-display text-[length:clamp(1.8rem,3.3vw,2.7rem)] font-normal leading-none tracking-[-0.04em] text-[#F9F2E9] transition-colors duration-300 group-hover/t:text-[#C9A66B]">
-              {agency.phone}
+            <span
+              aria-hidden="true"
+              className="font-display text-[length:clamp(1.8rem,3.3vw,2.7rem)] font-normal leading-none tracking-[-0.04em] text-[#F9F2E9] transition-colors duration-300 group-hover/t:text-[#C9A66B]"
+            >
+              {[...agency.phone].map((signe, i) => (
+                <span
+                  key={`${signe}-${i}`}
+                  className="revele-chiffre"
+                  // Le décalage part après les blocs qui précèdent : sans ce
+                  // retard, le numéro s'écrirait pendant que le titre monte
+                  // encore, et on ne saurait plus où regarder.
+                  style={{ '--rang': 8 + i }}
+                >
+                  {signe === ' ' ? '\u00a0' : signe}
+                </span>
+              ))}
             </span>
           </a>
         </div>
 
-        {image(droite, 'aspect-[4/3] lg:aspect-[3/4]')}
+        {image(droite, 'aspect-[4/3] lg:aspect-[3/4]', 2)}
       </div>
     </div>
   )
 }
+
