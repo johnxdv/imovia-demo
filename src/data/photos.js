@@ -88,14 +88,14 @@ export const photosSecteur = {
     licenceHref: 'https://creativecommons.org/licenses/by-sa/3.0/deed.fr',
     source: 'https://commons.wikimedia.org/wiki/File:Saint-Avold_Abbatiale_Saint-Nabor_06.jpg',
   },
-  pange: {
-    src: `${BASE}/pange.jpg`,
-    alt: 'Le château de Pange, en Moselle, vu depuis sa prairie fleurie',
-    lieu: 'Château de Pange, Moselle',
-    auteur: 'Sciurus54',
+  laGrange: {
+    src: `${BASE}/la-grange.jpg`,
+    alt: 'Le château de La Grange, à Manom en Moselle, vu depuis le jardin des lys',
+    lieu: 'Château de La Grange, Manom (Moselle)',
+    auteur: 'Château de La Grange',
     licence: 'CC BY-SA 3.0',
     licenceHref: 'https://creativecommons.org/licenses/by-sa/3.0/deed.fr',
-    source: 'https://commons.wikimedia.org/wiki/File:Chateau_Pange.jpg',
+    source: 'https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_de_La_Grange.jpg',
   },
   metz: {
     src: `${BASE}/ville-metz.jpg`,

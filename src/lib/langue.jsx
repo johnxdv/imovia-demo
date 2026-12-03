@@ -163,10 +163,6 @@ const TEXTES = {
     'Publication Instagram à venir',
     'Instagram-Beitrag folgt',
   ],
-  'accueil.reseauxTexte': [
-    'Nos biens en visite vidéo, et les coins de Moselle-Est que nous aimons, sur Instagram.',
-    'Unsere Objekte im Video-Rundgang und die Ecken Ostlothringens, die wir mögen — auf Instagram.',
-  ],
   'accueil.lettreIntitule': ['La lettre d’IMMOVIA', 'Der IMMOVIA-Newsletter'],
   'accueil.resterInforme': ['Restez ', 'Bleiben Sie '],
   'accueil.resterInformeEm': ['informé.', 'informiert.'],
@@ -323,6 +319,7 @@ const TEXTES = {
   'pied.planDuSite': ['Plan du site', 'Sitemap'],
   'pied.creditsPhotos': ['Crédits photos', 'Bildnachweise'],
   'pied.legales': ['Informations légales', 'Rechtliche Hinweise'],
+  'pied.nousJoindre': ['Nous joindre', 'Kontakt'],
   'pied.biensRecents': ['Biens récents', 'Neueste Objekte'],
   'pied.droits': ['Tous droits réservés.', 'Alle Rechte vorbehalten.'],
 

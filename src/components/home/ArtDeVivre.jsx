@@ -46,7 +46,7 @@ const ENGAGEMENTS = ['proximite', 'confiance', 'exigence']
 export function ArtDeVivre() {
   const { t } = useLangue()
   const { sectionRef, coucheRef } = useParallaxe()
-  const photo = photosSecteur.pange
+  const photo = photosSecteur.laGrange
   const [actif, setActif] = useState(0)
 
   /**
@@ -123,8 +123,8 @@ export function ArtDeVivre() {
           <img
             src={photo.src}
             alt={photo.alt}
-            width={2600}
-            height={1733}
+            width={1754}
+            height={1240}
             loading="lazy"
             decoding="async"
             className="absolute inset-0 h-full w-full object-cover"

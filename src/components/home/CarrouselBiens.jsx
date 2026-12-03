@@ -177,13 +177,19 @@ export function CarrouselBiens({ intitule, titre, chapeau, biens, lienTout, serr
     'inline-flex h-[45px] w-[52px] items-center justify-center rounded-[8px] border border-ink/15 text-ink/70 transition-colors duration-300 ease-plan hover:border-brass hover:text-brass disabled:pointer-events-none disabled:opacity-30'
 
   return (
-    // `serre` supprime l'espace du HAUT seulement. Les deux rubans — à vendre,
-    // à louer — répondent à la même question et doivent se lire comme un seul
-    // bloc ; les séparer de deux respirations de 96 px en faisait deux
-    // chapitres, et on redescendait en se demandant si on avait sauté quelque
-    // chose.
+    // LES DEUX RUBANS NE FONT QU'UN SEUL MOUVEMENT.
+    //
+    // `serre` supprime l'espace du HAUT, et il le supprime entièrement :
+    // `pt-0`. Les deux rubans — à vendre, à louer — répondent à la même
+    // question et doivent se lire d'une traite ; les soixante-douze pixels
+    // d'ivoire qui les séparaient encore en faisaient deux chapitres, et on
+    // redescendait en se demandant si on avait sauté quelque chose.
+    //
+    // Le ruban du haut ne garde donc presque rien dessous non plus : sa marge
+    // basse ne servait qu'à ménager cet écart, et il n'y a plus d'écart à
+    // ménager.
     <section
-      className={`bg-ink ${serre ? 'pb-14 pt-4 sm:pb-20 sm:pt-6' : 'pb-10 pt-16 sm:pb-12 sm:pt-24'}`}
+      className={`bg-ink ${serre ? 'pb-8 pt-0 sm:pb-10' : 'pb-2 pt-16 sm:pb-3 sm:pt-24'}`}
     >
       <div className="container-large">
         {/*
@@ -259,7 +265,13 @@ export function CarrouselBiens({ intitule, titre, chapeau, biens, lienTout, serr
 
         {/* La ligne de commandes, alignée sur le bord gauche du ruban. */}
         <div className="mt-8 flex flex-wrap items-center justify-between gap-6 lg:pl-[214px]">
-          <div className="flex items-center gap-5">
+          {/* `min-w-0` + `flex-wrap` : sur un écran de 375 px, les pastilles
+              de pagination d'un ruban qui en compte huit faisaient 440 px de
+              large à elles seules. Le bloc refusant de rétrécir, c'est la
+              PAGE qui s'élargissait — l'accueil défilait horizontalement de
+              65 px sur téléphone, en entraînant la barre fixe avec lui.
+              Les pastilles passent maintenant à la ligne. */}
+          <div className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-4">
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -297,7 +309,7 @@ export function CarrouselBiens({ intitule, titre, chapeau, biens, lienTout, serr
             </div>
 
             {pages > 1 ? (
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 {Array.from({ length: pages }, (_, i) => (
                   <button
                     key={i}

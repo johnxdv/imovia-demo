@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { ArrowRight, Clock } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Clock, Phone } from 'lucide-react'
 import { useLangue } from '../../lib/langue'
 import { team } from '../../data/team'
 import { agency } from '../../data/agency'
@@ -88,18 +87,28 @@ export function BlocEquipe() {
 /**
  * LES HORAIRES, EN BANDEAU AU-DESSUS DU TITRE.
  *
- * Ils occupaient une colonne à droite de « Parlons de votre projet », en face
- * du téléphone et de l'adresse — trois informations de même nature alignées
- * côte à côte, qui se regardaient sans rien se dire.
+ * ─── POURQUOI ILS ONT GROSSI ────────────────────────────────────────────
  *
- * Ils sont maintenant une ligne au-dessus de l'équipe : six jours, six
- * horaires, lus d'une traite. C'est l'information qu'on cherche avant
- * d'appeler, et elle est désormais juste au-dessus des visages de ceux qu'on
- * appelle.
+ * Ils étaient six mentions de 13 px alignées au fil du texte, à 40 %
+ * d'opacité : lisibles, et complètement effacées. Or c'est l'information
+ * qu'on cherche juste avant d'appeler — « est-ce que c'est ouvert ? » —, et
+ * elle est posée juste au-dessus des visages de ceux qu'on appelle. Elle
+ * méritait d'être vue.
  *
- * LA PASTILLE DIT SI C'EST OUVERT AUJOURD'HUI. Elle est verte et respire sur
- * la ligne du jour courant, absente les autres jours. Un point qui
- * clignoterait partout ne dirait rien.
+ * Chaque jour est devenu une CELLULE : le nom en petites capitales au-dessus,
+ * l'horaire en dessous à 0,95 rem. Six cellules de largeur égale, séparées
+ * par des filets d'un pixel — c'est la forme d'un tableau d'affichage, et
+ * c'est exactement ce que c'est.
+ *
+ * ─── LE JOUR COURANT EST ALLUMÉ, PAS SEULEMENT MARQUÉ ───────────────────
+ *
+ * Sa cellule prend un fond d'or très dilué, un liseré d'or, l'horaire en or
+ * plein, et la pastille verte qui respire. Les cinq autres restent à 45 %.
+ * Un seul des quatre signaux aurait suffi à le distinguer ; les quatre
+ * ensemble font qu'on le trouve sans chercher, ce qui est le but.
+ *
+ * Le samedi dit « sur rendez-vous » et non un horaire : la cellule ne
+ * suppose donc rien sur la forme du contenu.
  */
 function Horaires() {
   const { t } = useLangue()
@@ -107,30 +116,77 @@ function Horaires() {
 
   return (
     <div className="mb-14 sm:mb-16">
-      <p className="flex items-center justify-center gap-2.5 font-mono text-[0.66rem] uppercase tracking-[0.1em] text-[#F9F2E9]/55">
+      <p className="flex items-center justify-center gap-2.5 font-mono text-[0.66rem] uppercase tracking-[0.12em] text-[#C9A66B]">
         <Clock className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
         {t('accueil.horaires')}
       </p>
 
-      <ul className="mt-5 flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
+      {/* LA GRILLE PLUTÔT QUE LE FIL DU TEXTE.
+          Six colonnes de largeur égale sur grand écran, trois sur téléphone,
+          deux sur les plus petits. Les filets sont portés par les cellules
+          elles-mêmes (`divide-x`), ce qui évite d'avoir à gérer le dernier
+          séparateur — et ils disparaissent au passage à la ligne. */}
+      <ul className="mx-auto mt-6 grid max-w-[54rem] grid-cols-2 overflow-hidden rounded-[8px] border border-[#F9F2E9]/12 bg-[#F9F2E9]/[0.03] sm:grid-cols-3 lg:grid-cols-6">
         {agency.hours.map((ligne, i) => {
           const cest = jour === i
           return (
             <li
               key={ligne.jour}
               aria-current={cest || undefined}
-              className={`inline-flex items-center gap-2 text-[0.82rem] transition-colors duration-500 ease-plan ${
-                cest ? 'text-[#F9F2E9]' : 'text-[#F9F2E9]/40'
-              }`}
+              className={[
+                'relative flex flex-col items-center gap-1.5 px-3 py-4 text-center',
+                'border-[#F9F2E9]/10 [&:not(:last-child)]:border-r',
+                'transition-colors duration-500 ease-plan',
+                cest ? 'bg-[#C9A66B]/12' : '',
+              ].join(' ')}
             >
+              {/* Le liseré d'or du jour courant est posé en superposition :
+                  une bordure réelle aurait décalé la cellule d'un pixel et
+                  fait sauter toute la rangée. */}
               {cest ? (
                 <span
                   aria-hidden="true"
-                  className="h-1.5 w-1.5 shrink-0 animate-pouls rounded-full bg-[#7FD1A8]"
+                  className="pointer-events-none absolute inset-0 rounded-[2px] shadow-[inset_0_0_0_1px_rgba(201,166,107,0.5)]"
                 />
               ) : null}
-              <span>{ligne.jour}</span>
-              <span className="font-mono text-[0.74rem] text-[#F9F2E9]/55">{ligne.horaire}</span>
+
+              <span
+                className={`flex items-center gap-1.5 font-mono text-[0.6rem] uppercase tracking-[0.14em] ${
+                  cest ? 'text-[#C9A66B]' : 'text-[#F9F2E9]/45'
+                }`}
+              >
+                {cest ? (
+                  <span
+                    aria-hidden="true"
+                    className="h-1.5 w-1.5 shrink-0 animate-pouls rounded-full bg-[#7FD1A8]"
+                  />
+                ) : null}
+                {ligne.jour}
+              </span>
+
+              {/* L'HORAIRE SE CASSE SUR SA BARRE OBLIQUE.
+
+                  « 9h–12h / 14h–17h30 » ne tient pas sur une ligne dans une
+                  cellule de 230 px : il repliait tout seul, et il repliait
+                  n'importe où — « 9h–12h / 14h– » puis « 17h30 ». Le matin
+                  et l'après-midi sont deux choses ; ce sont donc deux lignes,
+                  et la coupure tombe là où elle a un sens.
+
+                  Le samedi ne porte pas de barre (« sur rendez-vous ») : le
+                  découpage rend alors un seul morceau, et la cellule n'a
+                  qu'une ligne. Rien à prévoir pour ce cas, il se traite tout
+                  seul. */}
+              <span
+                className={`flex flex-col items-center leading-[1.3] tracking-[-0.01em] ${
+                  cest ? 'text-[#F9F2E9]' : 'text-[#F9F2E9]/70'
+                }`}
+              >
+                {ligne.horaire.split('/').map((moitie) => (
+                  <span key={moitie} className="text-[0.95rem]">
+                    {moitie.trim()}
+                  </span>
+                ))}
+              </span>
             </li>
           )
         })}
@@ -186,17 +242,31 @@ function Contact() {
           <p className="mx-auto mt-6 max-w-[26rem] text-[0.95rem] leading-relaxed text-[#F9F2E9]/65">
             {t('accueil.parlonsTexte')}
           </p>
-          <Link
-            to="/contact"
-            className="group/c mt-8 inline-flex items-center gap-2 text-[0.95rem] text-[#F9F2E9] underline decoration-[#F9F2E9]/35 underline-offset-[6px] transition-colors hover:decoration-[#F9F2E9]"
+          {/* LE NUMÉRO, EN GRAND, À LA PLACE DU LIEN.
+              « Nous contacter » menait vers un formulaire, c'est-à-dire vers
+              une attente. Le numéro, lui, est l'action elle-même : sur
+              téléphone il compose, sur ordinateur il se lit et se retient.
+              C'est la seule chose qu'on puisse écrire ici qui ne demande rien
+              au visiteur.
+
+              Il est posé en police de titre, à la taille d'un titre — c'est
+              ce que « en gros » veut dire ici : non pas un lien agrandi, mais
+              un élément qui a le même poids que la phrase au-dessus.
+
+              L'adresse du lien reste `agency.phoneHref`, donc la source
+              unique : le numéro affiché et le numéro composé ne peuvent pas
+              diverger. */}
+          <a
+            href={agency.phoneHref}
+            className="group/t mt-7 inline-flex items-baseline gap-3 font-display text-[length:clamp(1.9rem,3.6vw,2.9rem)] font-normal tracking-[-0.04em] text-[#F9F2E9] transition-colors duration-300 ease-plan hover:text-[#C9A66B]"
           >
-            {t('menu.contacter')}
-            <ArrowRight
-              className="h-4 w-4 transition-transform duration-300 ease-plan group-hover/c:translate-x-1"
-              strokeWidth={1.5}
+            <Phone
+              className="h-[0.8em] w-[0.8em] shrink-0 translate-y-[0.06em] text-[#C9A66B]"
+              strokeWidth={1.4}
               aria-hidden="true"
             />
-          </Link>
+            <span>{agency.phone}</span>
+          </a>
         </div>
 
         {image(droite, 'aspect-[4/3] lg:aspect-[3/4]')}

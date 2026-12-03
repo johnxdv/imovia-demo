@@ -459,55 +459,107 @@
   }
 
   /* ══════════════════════════════════════════════════════════════════════
-     LE PIED DE PAGE LIQUIDE.
+     LE FILET QUI SE DÉROULE.
 
-     Trois halos relevés sur le plan d'ouverture — le bleu de l'heure bleue,
-     le vert des arbres, la lueur des lanternes — posés sur l'aplat pétrole
-     de la carte et déplacés très lentement. Quarante-huit secondes pour un
-     cycle : à cette vitesse on ne voit pas le mouvement, on constate que la
-     surface n'est plus tout à fait la même qu'il y a une minute.
+     La bande des avis est séparée des publications par un simple trait d'un
+     pixel. Il était là, posé, et il ne disait rien : un trait qui existe
+     déjà quand on arrive dessus est une bordure ; un trait qui se trace
+     pendant qu'on arrive est un geste.
 
-     L'animation porte sur `background-position`, c'est-à-dire sur rien de
-     géométrique : pas un pixel de mise en page n'est recalculé.
+     ─── DEUX COUCHES, DEUX RÔLES ───────────────────────────────────────
+
+     `::before` est LE TRAIT. Il part de `scaleX(0)`, ancré à gauche, et se
+     déploie jusqu'au bord droit. C'est une transformation, donc rien n'est
+     recalculé : le navigateur la joue sur le compositeur.
+
+     `::after` est LA POINTE D'OR. Même largeur que le conteneur, mais son
+     dégradé ne porte de couleur que sur ses derniers pour cent — l'or est
+     donc à son bord droit, et la traîne s'estompe derrière. Il voyage de
+     `translateX(-100%)` (bord droit sur le bord gauche du conteneur) à
+     `translateX(0)` (bord droit sur le bord droit).
+
+     LES DEUX PARTAGENT LA MÊME DURÉE ET LA MÊME COURBE, et c'est tout
+     l'intérêt : la pointe d'or reste exactement sur le front du trait
+     pendant toute la course. Une durée ou une courbe différente, et l'or se
+     détacherait du trait — on verrait deux animations au lieu d'une.
+
+     Elle s'estompe sur les derniers quinze pour cent : une pointe lumineuse
+     qui s'arrête net au bord laisse une marque, alors qu'on veut qu'elle
+     s'éteigne en arrivant.
+
+     ─── POURQUOI UN ATTRIBUT ET PAS UNE CLASSE ─────────────────────────
+
+     `data-vu` est posé par un `IntersectionObserver` quand le filet entre
+     dans l'écran. Au repos le trait est à `scaleX(0)`, donc invisible : si
+     l'observateur ne se déclenchait jamais, le filet n'existerait pas. D'où
+     le repli sous « mouvement réduit », qui l'affiche en entier sans
+     animation — et qui sert aussi de garde-fou.
      ══════════════════════════════════════════════════════════════════════ */
-  .pied-liquide {
-    /* Le même bleu nuit que les blocs qui précèdent : la carte se détache
-       par sa bordure et ses halos, plus par un aplat d'une autre famille. */
-    background-color: #0c1420;
-    background-image:
-      radial-gradient(60% 80% at 12% 8%, rgba(70, 118, 142, 0.5) 0%, transparent 60%),
-      radial-gradient(55% 70% at 88% 92%, rgba(201, 166, 107, 0.26) 0%, transparent 62%),
-      radial-gradient(70% 90% at 70% 20%, rgba(38, 74, 66, 0.42) 0%, transparent 65%),
-      radial-gradient(90% 120% at 30% 100%, rgba(8, 13, 22, 0.85) 0%, transparent 70%);
-    background-size: 160% 160%;
-    background-position:
-      0% 0%,
-      100% 100%,
-      50% 0%,
-      0% 100%;
-    animation: pied-liquide 48s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  .filet-deroule {
+    position: relative;
+    height: 1px;
+    overflow: hidden;
+  }
+  .filet-deroule::before,
+  .filet-deroule::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .filet-deroule::before {
+    background: rgb(249 242 233 / 0.18);
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+  .filet-deroule::after {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgb(201 166 107 / 0.35) 86%,
+      rgb(201 166 107 / 0.95) 100%
+    );
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  .filet-deroule[data-vu='oui']::before {
+    animation: filet-trait 1150ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .filet-deroule[data-vu='oui']::after {
+    animation: filet-pointe 1150ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
   }
 
-  @keyframes pied-liquide {
-    0%,
-    100% {
-      background-position:
-        0% 0%,
-        100% 100%,
-        50% 0%,
-        0% 100%;
+  @keyframes filet-trait {
+    to {
+      transform: scaleX(1);
     }
-    50% {
-      background-position:
-        30% 25%,
-        70% 70%,
-        20% 30%,
-        40% 70%;
+  }
+
+  @keyframes filet-pointe {
+    0% {
+      transform: translateX(-100%);
+      opacity: 0;
+    }
+    10% {
+      opacity: 1;
+    }
+    85% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateX(0);
+      opacity: 0;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .pied-liquide {
+    .filet-deroule::before {
+      transform: none;
+    }
+    .filet-deroule::after {
+      display: none;
+    }
+    .filet-deroule[data-vu='oui']::before,
+    .filet-deroule[data-vu='oui']::after {
       animation: none;
     }
   }

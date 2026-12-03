@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { Quote, Star } from 'lucide-react'
 import { avis } from '../../data/avis'
 import { useLangue } from '../../lib/langue'
@@ -30,6 +31,12 @@ import { Eventail } from './Eventail'
  * qu'une, et deux gestes différents dans un même bloc le coupent en deux
  * aussi sûrement que deux couleurs.
  *
+ * ─── LE FILET D'OUVERTURE SE TRACE ──────────────────────────────────────
+ *
+ * Le trait qui sépare la bande des publications n'est plus une bordure : il
+ * se déroule de gauche à droite quand on arrive dessus. Voir `Filet`
+ * ci-dessous.
+ *
  * ─── AUCUN AVIS N'A ÉTÉ INVENTÉ ─────────────────────────────────────────
  *
  * `src/data/avis.js` est vide et le restera tant que les vrais avis Google
@@ -44,6 +51,55 @@ import { Eventail } from './Eventail'
 
 /** Nombre de cadres montrés tant qu'aucun avis n'est renseigné. */
 const CADRES_VIDES = 4
+
+/**
+ * LE FILET QUI SÉPARE LES AVIS DES PUBLICATIONS — et qui se trace.
+ *
+ * C'était une `border-t`. Un trait déjà là quand on arrive dessus n'est
+ * qu'une bordure ; celui-ci se déroule de gauche à droite à l'instant où il
+ * entre dans l'écran, une pointe d'or sur son front. Il annonce la bande au
+ * lieu de la découper.
+ *
+ * L'OBSERVATEUR NE SERT QU'UNE FOIS : dès que le filet est vu, il se
+ * débranche. Un trait qui se retracerait à chaque remontée deviendrait un
+ * tic — on l'a vu, on n'a pas besoin de le revoir.
+ *
+ * Le seuil est à `0px` avec une marge basse négative de 60 px : le filet ne
+ * mesure qu'un pixel de haut, et sans cette marge il se déclencherait au ras
+ * du bord inférieur, c'est-à-dire là où personne ne regarde encore.
+ *
+ * Le geste lui-même est dans `src/index.css` (`.filet-deroule`), avec son
+ * repli sous « mouvement réduit ».
+ */
+function Filet() {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return undefined
+
+    // Sans `IntersectionObserver` (très vieux navigateur), le filet s'affiche
+    // tout de suite : mieux vaut un trait posé qu'un trait absent.
+    if (typeof IntersectionObserver === 'undefined') {
+      el.dataset.vu = 'oui'
+      return undefined
+    }
+
+    const obs = new IntersectionObserver(
+      (entrees) => {
+        if (entrees.some((e) => e.isIntersecting)) {
+          el.dataset.vu = 'oui'
+          obs.disconnect()
+        }
+      },
+      { rootMargin: '0px 0px -60px 0px' },
+    )
+    obs.observe(el)
+    return () => obs.disconnect()
+  }, [])
+
+  return <span ref={ref} aria-hidden="true" className="filet-deroule block w-full" />
+}
 
 function Etoiles({ note }) {
   return (
@@ -104,8 +160,10 @@ export function AvisClients() {
       }))
 
   return (
-    <div className="mt-14 border-t border-[#F9F2E9]/12 pt-12 sm:mt-16">
-      <div className="flex flex-wrap items-end justify-between gap-5">
+    <div className="mt-14 sm:mt-16">
+      <Filet />
+
+      <div className="mt-12 flex flex-wrap items-end justify-between gap-5">
         <h3 className="font-display text-[length:clamp(1.4rem,2.3vw,1.9rem)] font-normal tracking-[-0.04em]">
           {t('accueil.avisTitre')}{' '}
           <em className="font-normal italic">{t('accueil.avisTitreEm')}</em>

@@ -149,8 +149,17 @@ export function GrilleVilles() {
       pas une carte, et l'effet de profondeur disparaissait entièrement. La
       section extérieure reste donc au fond de la page, et c'est l'élément
       intérieur qui porte la couleur, le rayon et le rembourrage.
+
+      LA CARTE REMONTE VERS LE RUBAN QUI LA PRÉCÈDE.
+
+      La respiration du haut est deux fois plus courte que celle du bas, et
+      c'est volontairement dissymétrique : au-dessus il y a les biens à louer,
+      dont cette carte est la suite — « et si vous cherchiez par commune ? ».
+      En dessous commence un autre chapitre, qui a droit à sa distance. Un
+      rembourrage égal des deux côtés aurait dit que la carte appartient
+      autant à l'un qu'à l'autre.
     */
-    <section className="bg-ink px-5 py-10 sm:px-8 sm:py-14">
+    <section className="bg-ink px-5 pb-10 pt-4 sm:px-8 sm:pb-14 sm:pt-5">
       {/* L'étiquette est sur la CARTE et non sur la section : les 32 px de
           marge laissent voir le fond de page de part et d'autre, et c'est lui
           qui décide quand la barre passe au-dessus d'une marge. */}

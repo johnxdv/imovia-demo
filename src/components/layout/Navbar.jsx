@@ -478,10 +478,17 @@ export function Navbar() {
 
           Relevé à 1440 px : un pavé de 1 376 × 640 px posé juste sous la barre
           de 94, aux marges de 32, au rayon de 8 px, et surtout D'UNE AUTRE
-          COULEUR QUE LA PAGE — un brun profond relevé à `rgb(50, 6, 3)`,
-          #320603. C'est ce basculement qui fait l'effet : le menu n'est pas un
-          volet de plus sur le fond du site, c'est un autre lieu, et on voit
-          qu'on y est entré avant d'avoir lu un seul mot.
+          COULEUR QUE LA PAGE. C'est ce basculement qui fait l'effet : le menu
+          n'est pas un volet de plus sur le fond du site, c'est un autre lieu,
+          et on voit qu'on y est entré avant d'avoir lu un seul mot.
+
+          LA COULEUR EST CELLE DE LA MAISON, PAS CELLE DU RELEVÉ. Chez eux
+          c'est un brun profond, `#320603` ; c'était la valeur ici aussi, et
+          c'était la dernière surface du site à ne pas parler la langue des
+          autres. Le panneau porte maintenant `fond-nuit` — le bleu nuit et
+          ses halos d'or dilués, exactement l'aplat des communes, des réseaux,
+          de l'équipe et du pied de page. Le basculement de couleur reste
+          entier, puisque la page, elle, est ivoire.
 
           À droite, une mosaïque de cartes photographiques occupant 510 px de
           large — chez eux les réseaux, le journal, le recrutement. Ici ce sont
@@ -509,7 +516,7 @@ export function Navbar() {
                 animate={reduce ? { opacity: 1 } : { gridTemplateRows: '1fr' }}
                 exit={reduce ? { opacity: 0 } : { gridTemplateRows: '0fr' }}
                 transition={{ duration: 0.42, ease: EASE }}
-                className="grid overflow-hidden rounded-b-[8px] bg-[#320603] text-[#F9F2E9]"
+                className="fond-nuit grid overflow-hidden rounded-b-[8px] text-[#F9F2E9]"
               >
                 <div className="min-h-0">
                   <div className="flex gap-10 p-8">
@@ -583,7 +590,34 @@ export function Navbar() {
                     {/* ---- La mosaïque de cartes, à droite ---------------
                         Une grande à gauche sur deux rangées, deux petites
                         empilées à droite : leur découpage exact. */}
-                    <div className="grid h-[420px] w-[510px] shrink-0 grid-cols-2 grid-rows-2 gap-4">
+                    <div className="relative h-[420px] w-[510px] shrink-0">
+                      {/* ════════════════════════════════════════════════════
+                          LA LUEUR D'OR DERRIÈRE LA MOSAÏQUE.
+
+                          Un halo doré posé SOUS les quatre cartes et débordant
+                          de 40 px tout autour. Les photographies sont des
+                          rectangles nets sur un aplat uni : sans rien derrière,
+                          elles flottaient. Le halo leur donne un appui, et
+                          c'est le même or que partout — celui du « VIA » du
+                          logo, celui des halos de `fond-nuit`, celui du
+                          dégradé du pied de page.
+
+                          Il est radial et non linéaire, pour la même raison
+                          que dans le pied de page : un dégradé linéaire a un
+                          sens de lecture, donc on le lit ; un halo n'en a pas,
+                          donc on le sent sans le voir.
+
+                          `-z-10` le met sous les cartes sans toucher à leur
+                          empilement entre elles, et le débordement négatif
+                          sort de la grille — c'est pour cela que la grille est
+                          devenue un enfant plutôt que ce conteneur.
+                          ════════════════════════════════════════════════════ */}
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -inset-10 -z-10 bg-[radial-gradient(60%_55%_at_50%_45%,rgba(201,166,107,0.22)_0%,rgba(201,166,107,0.08)_45%,transparent_72%)]"
+                      />
+
+                      <div className="grid h-full w-full grid-cols-2 grid-rows-2 gap-4">
                       {PANNEAUX[panneau].cartes?.map((carte) => (
                         <Link
                           key={carte.href + carte.label}
@@ -620,6 +654,7 @@ export function Navbar() {
                           </span>
                         </Link>
                       ))}
+                      </div>
                     </div>
                   </div>
                 </div>

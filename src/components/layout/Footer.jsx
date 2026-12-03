@@ -3,6 +3,8 @@ import { Phone, MapPin, Mail, Instagram, Linkedin } from 'lucide-react'
 import { agency } from '../../data/agency'
 import { useLangue } from '../../lib/langue'
 import { latestAvailable } from '../../lib/properties'
+import logoUrl from '../../assets/logo.png'
+import logoWebp from '../../assets/logo.webp'
 
 // Colonne « Informations » — ordre et intitulés imposés.
 const infoLinks = (t) => [
@@ -50,73 +52,61 @@ export function Footer() {
 
   return (
     /*
-      LE PIED DE PAGE EST UNE CARTE POSÉE SUR LA PAGE, pas une bande qui la
-      ferme. Relevé chez la référence à 1440 px : l'enveloppe garde le fond du
-      site et 32 px de marge latérale, 16 px en bas ; la carte fait 1 376 px,
-      porte un rayon de 8 px et le même bleu pétrole que le bloc des communes —
-      #436B78.
-
-      Les 16 px conservés SOUS la carte ne sont pas un oubli de symétrie :
-      sans eux, la carte toucherait le bas de la fenêtre et redeviendrait une
-      bande. C'est cette lisière d'ivoire qui dit qu'elle est posée.
-
-      La couleur est écrite en valeur fixe, comme les deux autres aplats de la
-      page : un bleu de marque n'a pas de version claire et une version
-      sombre, et l'encre ivoire posée dessus suit la même règle.
-    */
-    /*
       LE PIED DE PAGE EST UNE CARTE POSÉE SUR LE FOND DE PAGE.
 
-      J'avais essayé de le marier à la section du dessus en passant TOUT au
-      bleu nuit — enveloppe comprise. Le raccord était réussi, mais au prix
-      du reste : la page basculait dans le sombre à l'équipe et n'en sortait
-      plus, et la carte, posée sur sa propre couleur, cessait d'être une
-      carte.
-
-      Le mariage se fait autrement, et mieux : le bloc de l'équipe est
-      devenu lui aussi une CARTE encastrée sur le fond de page. Les deux se
-      suivent donc comme deux cartes de même famille, séparées par une
-      lisière d'ivoire. C'est la répétition d'une forme qui les lie, pas la
-      fusion de leurs fonds.
+      Relevé chez la référence à 1440 px : l'enveloppe garde le fond du site
+      et 32 px de marge latérale, 16 px en bas ; la carte fait 1 376 px et
+      porte un rayon de 8 px.
 
       Les 16 px conservés SOUS la carte ne sont pas un oubli de symétrie :
       sans eux, elle toucherait le bas de la fenêtre et redeviendrait une
-      bande. C'est cette lisière qui dit qu'elle est posée.
+      bande. C'est cette lisière d'ivoire qui dit qu'elle est posée.
+
+      J'avais essayé de marier le pied à la section du dessus en passant TOUT
+      au bleu — enveloppe comprise. Le raccord était réussi, mais la page
+      basculait dans le sombre à l'équipe et n'en sortait plus, et la carte,
+      posée sur sa propre couleur, cessait d'être une carte. Le mariage se
+      fait par la FORME : le bloc de l'équipe est lui aussi une carte
+      encastrée, et les deux se suivent comme deux cartes de même famille.
+
+      ─── LE MÊME BLEU QUE PARTOUT AILLEURS ────────────────────────────
+
+      `fond-nuit` — exactement l'aplat du bloc des communes, de la bande des
+      réseaux et du bloc de l'équipe. Le pied portait jusqu'ici ses propres
+      halos animés (`pied-liquide`), relevés sur la vidéo d'ouverture : une
+      belle matière, mais une matière DE PLUS. Quatre grandes surfaces
+      sombres sur la page, trois d'une famille et une de la sienne — c'est la
+      quatrième qu'on remarquait, et elle n'avait rien de particulier à dire.
     */
     <footer className="bg-ink px-5 pb-4 sm:px-8">
-      {/*
-        LE DÉGRADÉ REPREND LES TEINTES DU PLAN D'OUVERTURE.
-
-        Trois couleurs relevées sur la vidéo du château : le bleu de l'heure
-        bleue en haut à gauche, le vert profond des arbres au centre, et la
-        lueur chaude des lanternes en bas à droite. Elles sont posées en
-        halos superposés et animés très lentement, pour que la surface
-        respire sans jamais attirer l'œil — on ne doit pas la regarder, on
-        doit la sentir.
-
-        POURQUOI DES HALOS ET PAS UN DÉGRADÉ LINÉAIRE : un dégradé linéaire a
-        une direction, donc un début et une fin, et on le lit comme une
-        transition. Des halos radiaux qui se chevauchent n'ont pas de sens de
-        lecture — c'est ce qui leur donne cet aspect de matière plutôt que
-        d'effet.
-
-        L'animation est en `background-position` sur un fond surdimensionné :
-        aucune géométrie ne change, donc aucun recalcul de mise en page. Elle
-        s'arrête sous `prefers-reduced-motion` (voir `src/index.css`).
-      */}
       <div
         data-entete="sombre"
-        className="pied-liquide relative mx-auto w-full max-w-large overflow-hidden rounded-[8px] border border-[#F9F2E9]/10 px-6 pb-6 pt-10 text-[#F9F2E9] sm:px-8 sm:pb-7 sm:pt-12"
+        className="fond-nuit relative mx-auto w-full max-w-large overflow-hidden rounded-[8px] border border-[#F9F2E9]/10 px-6 pb-6 pt-10 text-[#F9F2E9] sm:px-8 sm:pb-7 sm:pt-12"
       >
+        {/* LE DÉGRADÉ D'OR DU BAS.
+
+            Une montée d'or depuis le bord inférieur, qui s'éteint à mi-
+            hauteur. C'est ce qui ramasse le poids de la page : le bleu nuit
+            des trois blocs précédents s'achève sur une chaleur, et le logo
+            géant juste au-dessus y trempe les pieds.
+
+            Il est posé en `-z-0` sous le contenu, qui est lui en `relative` —
+            d'où le `relative` sur chaque bloc ci-dessous. */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[62%] bg-[linear-gradient(to_top,rgba(201,166,107,0.26)_0%,rgba(201,166,107,0.10)_32%,transparent_100%)]"
+        />
 
         <div className="relative grid grid-cols-1 gap-8 lg:grid-cols-4 lg:gap-10">
           {/* IMMOVIA + coordonnées */}
           <div>
-            <span className="font-display text-[1.45rem] font-normal tracking-[-0.02em] text-[#F9F2E9]">
-              {agency.name}
-            </span>
+            {/* Le nom de l'agence était écrit ici en police de titre. Il
+                l'est maintenant au bas de la carte, en 222 px : le répéter
+                en haut d'une colonne serait le dire deux fois dans le même
+                cadre. La colonne reprend donc l'intitulé de ses voisines. */}
+            <ColTitle>{t('pied.nousJoindre')}</ColTitle>
 
-            <ul className="mt-4 space-y-2.5 text-sm">
+            <ul className="space-y-2.5 text-sm">
               <li>
                 <a href={agency.phoneHref} className={`inline-flex items-center gap-2.5 ${linkClass}`}>
                   <Phone className="h-4 w-4 shrink-0 text-[#F9F2E9]/60" strokeWidth={1.6} aria-hidden="true" />
@@ -245,6 +235,43 @@ export function Footer() {
               )
             })}
           </ul>
+        </div>
+
+        {/* ════════════════════════════════════════════════════════════════
+            LE LOGO, EN GRAND, COMME SIGNATURE DE PAGE.
+
+            Il prend toute la largeur de la carte — marges latérales
+            annulées, bord inférieur atteint — et fait donc 222 px de haut
+            sur un écran de 1 440. Ce n'est pas un logo de plus : c'est le
+            point final. On arrive au bas du site, et le nom est là, à la
+            taille où on ne le lit plus, où on le reconnaît.
+
+            POURQUOI IL BAIGNE DANS LE DÉGRADÉ D'OR : les deux sont posés au
+            même endroit, et le « VIA » du logo est déjà doré. L'or du fond
+            monte, l'or du logo descend, et la signature paraît sortir de la
+            matière au lieu d'être collée dessus.
+
+            `aria-hidden` ET `alt=""` : le nom de l'agence est déjà annoncé
+            par le copyright juste au-dessus. Le faire lire une seconde fois
+            à voix haute n'apporterait rien — c'est une image décorative au
+            sens strict.
+
+            `select-none` parce qu'une image qui se surligne au passage d'un
+            double-clic sur le copyright fait sale, et `pointer-events-none`
+            pour qu'elle ne capte rien : elle ne mène nulle part.
+            ════════════════════════════════════════════════════════════════ */}
+        <div className="relative -mx-6 -mb-6 mt-12 sm:-mx-8 sm:-mb-7 sm:mt-14">
+          <picture>
+            <source type="image/webp" srcSet={logoWebp} />
+            <img
+              src={logoUrl}
+              alt=""
+              aria-hidden="true"
+              width={520}
+              height={84}
+              className="pointer-events-none w-full select-none"
+            />
+          </picture>
         </div>
       </div>
     </footer>
