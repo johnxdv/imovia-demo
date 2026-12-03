@@ -88,6 +88,16 @@ export const photosSecteur = {
     licenceHref: 'https://creativecommons.org/licenses/by-sa/3.0/deed.fr',
     source: 'https://commons.wikimedia.org/wiki/File:Saint-Avold_Abbatiale_Saint-Nabor_06.jpg',
   },
+  nancyStanislas: {
+    src: `${BASE}/nancy-stanislas.jpg`,
+    alt: 'Les grilles dorées de Jean Lamour, place Stanislas à Nancy',
+    lieu: 'Place Stanislas, Nancy',
+    auteur: 'Musicaline',
+    licence: 'CC BY-SA 4.0',
+    licenceHref: 'https://creativecommons.org/licenses/by-sa/4.0/deed.fr',
+    source:
+      'https://commons.wikimedia.org/wiki/File:54-Nancy-Place_Stanislas-Grilles_Jean_Lamour-2018.jpg',
+  },
   diebling: {
     src: `${BASE}/diebling.jpg`,
     alt: 'L’église Saint-Wendelin de Diebling, commune du siège de l’agence',

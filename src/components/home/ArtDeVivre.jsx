@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { useReducedMotion } from 'framer-motion'
 import { useLangue } from '../../lib/langue'
 import { useParallaxe } from '../../lib/useParallaxe'
 import { photosSecteur } from '../../data/photos'
@@ -42,10 +42,43 @@ import { photosSecteur } from '../../data/photos'
 /** Ce qu'IMMOVIA met en avant — les engagements que le site porte déjà. */
 const ENGAGEMENTS = ['proximite', 'confiance', 'exigence', 'innovation']
 
+/** Durée d'affichage d'un engagement avant de passer au suivant. */
+const CADENCE = 5200
+
 export function ArtDeVivre() {
   const { t } = useLangue()
   const { sectionRef, coucheRef } = useParallaxe()
-  const photo = photosSecteur.bliesVallee
+  const reduire = useReducedMotion()
+  const [actif, setActif] = useState(0)
+
+  /*
+   * DEUX PAUSES DIFFÉRENTES, ET IL FALLAIT LES SÉPARER.
+   *
+   * `fige` est DÉFINITIF : un clic sur un chiffre, et c'est le visiteur qui
+   * mène. Reprendre tout seul après un délai aurait repris la main sous ses
+   * yeux, ce qui est précisément ce qu'il venait d'empêcher.
+   *
+   * `survol` est TEMPORAIRE : le temps de lire, pas davantage.
+   *
+   * Première version : un seul état, posé au survol et jamais levé — il n'y
+   * avait pas de `onMouseLeave`. Résultat, le cycle s'arrêtait à la première
+   * approche du curseur et ne repartait plus jamais, ce qui ressemblait
+   * exactement à un cycle qui ne marche pas.
+   */
+  const [fige, setFige] = useState(false)
+  const [survol, setSurvol] = useState(false)
+
+  const choisir = (i) => {
+    setActif(i)
+    setFige(true)
+  }
+
+  useEffect(() => {
+    if (reduire || fige || survol) return undefined
+    const id = setInterval(() => setActif((i) => (i + 1) % ENGAGEMENTS.length), CADENCE)
+    return () => clearInterval(id)
+  }, [reduire, fige, survol])
+  const photo = photosSecteur.nancyStanislas
 
   return (
     <section
@@ -90,7 +123,13 @@ export function ArtDeVivre() {
       {/* Le filet d'ouverture, 1 px d'ivoire à 20 % — leur détail. */}
       <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-[#F9F2E9]/20" />
 
-      <div className="container-large flex min-h-[165vh] flex-col justify-between py-24 sm:py-32">
+      <div
+        onMouseEnter={() => setSurvol(true)}
+        onMouseLeave={() => setSurvol(false)}
+        onFocusCapture={() => setSurvol(true)}
+        onBlurCapture={() => setSurvol(false)}
+        className="container-large flex min-h-[165vh] flex-col justify-between py-24 sm:py-32"
+      >
         {/* ---- La phrase, en haut ------------------------------------- */}
         <div className="lg:flex lg:items-start lg:gap-4">
           <p className="intitule-rail mb-8 !text-[#F9F2E9]/70 lg:mb-0 lg:w-[198px] lg:shrink-0">
@@ -103,59 +142,84 @@ export function ArtDeVivre() {
           </p>
         </div>
 
-        {/* ---- Les rangées numérotées, en bas ------------------------- */}
-        <div className="mt-24">
-          <p className="intitule-rail !max-w-none !text-[#F9F2E9]/55">
-            {t('accueil.aProposIntitule')}
-          </p>
+        {/* ---- CE QU'IMMOVIA MET EN AVANT, UN À LA FOIS ---------------
+          Les quatre engagements se succèdent au lieu de s'empiler : quand
+          l'un arrive, le précédent s'efface. Quatre paragraphes posés côte à
+          côte se survolent et ne se lisent pas ; un seul, grand, se lit.
 
-          <ul className="mt-10">
+          Plus de filets entre eux non plus — ils séparaient une liste, et il
+          n'y a plus de liste.
+
+          LE CYCLE S'ARRÊTE AU SURVOL, et les chiffres sont cliquables : il
+          n'y a rien de plus agaçant qu'un texte qui change au moment où on
+          le finit. Sous `prefers-reduced-motion`, il ne tourne pas du tout —
+          le premier engagement s'affiche et les chiffres restent le seul
+          moyen d'en changer. */}
+      <div className="mt-24">
+        <p className="intitule-rail !max-w-none !text-[#F9F2E9]/55">
+          {t('accueil.aProposIntitule')}
+        </p>
+
+        <div className="mt-10 grid gap-x-16 gap-y-8 lg:grid-cols-[auto_1fr] lg:items-start">
+          {/* Les chiffres, en colonne : ils servent d'index et de commande. */}
+          <ul className="flex gap-5 lg:flex-col lg:gap-4">
             {ENGAGEMENTS.map((cle, i) => (
-              <li
-                key={cle}
-                className="grid grid-cols-1 gap-x-16 gap-y-3 border-t border-[#F9F2E9]/15 py-7 lg:grid-cols-[1fr_1fr]"
-              >
-                <h3 className="flex items-baseline gap-4 font-display text-[length:clamp(1.4rem,2.2vw,2rem)] font-normal tracking-[-0.03em]">
-                  <span className="font-mono text-[0.72rem] tracking-[0.06em] text-[#C9A66B]">
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
-                  {t(`engagement.${cle}.titre`)}
-                </h3>
-                <p className="max-w-[34rem] text-[0.95rem] leading-relaxed text-[#F9F2E9]/70">
-                  {t(`engagement.${cle}.texte`)}
-                </p>
+              <li key={cle}>
+                <button
+                  type="button"
+                  onClick={() => choisir(i)}
+                  aria-current={i === actif}
+                  aria-label={t(`engagement.${cle}.titre`)}
+                  className={`font-mono text-[0.85rem] tracking-[0.06em] transition-colors duration-500 ease-plan ${
+                    i === actif ? 'text-[#C9A66B]' : 'text-[#F9F2E9]/30 hover:text-[#F9F2E9]/70'
+                  }`}
+                >
+                  {String(i + 1).padStart(2, '0')}
+                </button>
               </li>
             ))}
           </ul>
 
-          <div className="mt-12 flex flex-wrap items-center justify-between gap-6 border-t border-[#F9F2E9]/15 pt-8">
-            <Link
-              to="/equipe"
-              className="group/v inline-flex items-center gap-2 text-[0.95rem] text-[#F9F2E9] underline decoration-[#F9F2E9]/35 underline-offset-[6px] transition-colors hover:decoration-[#F9F2E9]"
-            >
-              {t('accueil.faireConnaissance')}
-              <ArrowRight
-                className="h-4 w-4 transition-transform duration-300 ease-plan group-hover/v:translate-x-1"
-                strokeWidth={1.5}
-                aria-hidden="true"
-              />
-            </Link>
-
-            {/* Le crédit : la licence l'exige, et sa place est au bas de
-                l'image qu'il concerne. */}
-            <p className="text-[0.62rem] text-[#F9F2E9]/35">
-              {photo.lieu} · {photo.auteur} ·{' '}
-              <a
-                href={photo.licenceHref}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="underline underline-offset-2 transition-colors hover:text-[#F9F2E9]/70"
+          {/* LA ZONE DE TEXTE GARDE SA HAUTEUR.
+              Les quatre engagements n'ont pas la même longueur ; sans
+              `grid` superposée, la page sauterait à chaque changement et
+              entraînerait tout ce qui suit. Ici les quatre occupent la même
+              cellule, et c'est le plus long qui fixe la hauteur. */}
+          <div className="grid">
+            {ENGAGEMENTS.map((cle, i) => (
+              <div
+                key={cle}
+                aria-hidden={i !== actif}
+                className={`col-start-1 row-start-1 transition-all duration-700 ease-plan ${
+                  i === actif
+                    ? 'translate-y-0 opacity-100'
+                    : 'pointer-events-none translate-y-3 opacity-0'
+                }`}
               >
-                {photo.licence}
-              </a>
-            </p>
+                <h3 className="font-display text-[length:clamp(1.8rem,3vw,2.6rem)] font-normal tracking-[-0.03em]">
+                  {t(`engagement.${cle}.titre`)}
+                </h3>
+                <p className="mt-5 max-w-[42rem] text-[1.02rem] leading-relaxed text-[#F9F2E9]/70">
+                  {t(`engagement.${cle}.texte`)}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
+
+        {/* Le crédit de la photographie : la licence l'exige. */}
+        <p className="mt-16 text-[0.62rem] text-[#F9F2E9]/35">
+          {photo.lieu} · {photo.auteur} ·{' '}
+          <a
+            href={photo.licenceHref}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="underline underline-offset-2 transition-colors hover:text-[#F9F2E9]/70"
+          >
+            {photo.licence}
+          </a>
+        </p>
+      </div>
       </div>
     </section>
   )

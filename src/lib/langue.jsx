@@ -182,13 +182,10 @@ const TEXTES = {
   // Romain puis italique, dans la foulée et sans retour à la ligne — la
   // seconde partie est une incise, pas une seconde phrase. Les mots sont ceux
   // de la page « À propos » de l'agence.
-  'accueil.artPhraseA': [
-    'Si l’on choisit de vivre entre Sarreguemines, Saint-Avold et Forbach, ce n’est pas par hasard.',
-    'Wer sich entscheidet, zwischen Saargemünd, Sankt Avold und Forbach zu leben, tut das nicht zufällig.',
-  ],
+  'accueil.artPhraseA': ['On ne vit pas ici par hasard.', 'Man lebt nicht zufällig hier.'],
   'accueil.artPhraseB': [
-    'Un pays de collines et de frontières, où l’on sait encore ce que veut dire être du coin.',
-    'Ein Land der Hügel und der Grenzen, wo man noch weiß, was es heißt, von hier zu sein.',
+    'Encore faut-il bien y choisir sa maison.',
+    'Man muss nur das richtige Haus wählen.',
   ],
   'accueil.aProposIntitule': ['À propos d’IMMOVIA', 'Über IMMOVIA'],
   'accueil.faireConnaissance': ['Faire connaissance', 'Uns kennenlernen'],
@@ -227,9 +224,10 @@ const TEXTES = {
   'accueil.pourquoiA': ['Pourquoi', 'Warum'],
   'accueil.pourquoiB': ['nous choisir', 'uns wählen'],
   'accueil.confianceIntitule': ['Ils nous ont fait confiance', 'Sie haben uns vertraut'],
-  'accueil.avisTitre': ['Ce qu’en disent ', 'Was unsere '],
+  'accueil.avisTitre': ['Ce qu’en disent', 'Was unsere'],
   'accueil.avisTitreEm': ['nos clients.', 'Kunden sagen.'],
   'accueil.avisSur': ['avis vérifiés', 'geprüfte Bewertungen'],
+  'accueil.avisCadreVide': ['Avis Google à venir', 'Google-Bewertung folgt'],
   'accueil.avisVides': [
     'Les avis Google de l’agence n’ont pas encore été repris ici. Aucun témoignage n’a été inventé pour remplir cette section : elle reste vide tant que de vrais avis n’y sont pas recopiés.',
     'Die Google-Bewertungen der Agentur wurden hier noch nicht übernommen. Es wurde kein Erfahrungsbericht erfunden, um diesen Abschnitt zu füllen: Er bleibt leer, bis echte Bewertungen eingetragen sind.',
@@ -239,6 +237,16 @@ const TEXTES = {
   'accueil.journalTitre': ['Le marché de la Moselle-Est, ', 'Der Markt in Ostlothringen, '],
   'accueil.journalTitreEm': ['vu de l’intérieur.', 'von innen gesehen.'],
   'accueil.lireJournal': ['Lire le journal', 'Journal lesen'],
+  'accueil.equipeTitreA': ['Une équipe engagée,', 'Ein engagiertes Team,'],
+  'accueil.equipeTitreB': ['à vos côtés.', 'an Ihrer Seite.'],
+  'accueil.equipeTexte': [
+    'Deux conseillers qui connaissent le secteur, joignables directement, et qui suivent votre projet du premier rendez-vous à la signature.',
+    'Zwei Berater, die das Gebiet kennen, direkt erreichbar sind und Ihr Vorhaben vom ersten Termin bis zur Unterschrift begleiten.',
+  ],
+  'accueil.rejoindreTexte': [
+    'Nous cherchons des conseillers qui font de l’immobilier autrement.',
+    'Wir suchen Berater, die Immobilien anders denken.',
+  ],
   'accueil.agenceIntitule': ['L’agence', 'Die Agentur'],
   'accueil.parlonsA': ['Parlons de ', 'Sprechen wir über '],
   'accueil.parlonsB': ['votre projet.', 'Ihr Vorhaben.'],
