@@ -33,9 +33,6 @@ import { useReducedMotion } from 'framer-motion'
  * demande d'éviter.
  */
 
-/** L'aplat de la famille : le brun relevé sur la référence. */
-export const BRUN = '#320603'
-
 /**
  * Hauteur du cadre selon le rapport des cartes.
  *
@@ -48,6 +45,7 @@ const HAUTEURS = {
   'aspect-[9/16]': 'h-[340px] sm:h-[460px]',
   'aspect-[3/4]': 'h-[290px] sm:h-[370px]',
   'aspect-square': 'h-[230px] sm:h-[290px]',
+  'aspect-[4/3]': 'h-[200px] sm:h-[250px]',
 }
 
 export function BlocEventail({
@@ -60,7 +58,7 @@ export function BlocEventail({
   etiquettePrecedent,
   etiquetteSuivant,
   serre = false,
-  fond = 'bg-[#320603]',
+  fond = 'fond-nuit',
   apres,
 }) {
   const reduire = useReducedMotion()
@@ -160,7 +158,9 @@ export function BlocEventail({
             // de la largeur. Avec `h-full`, la hauteur était fixée d'autorité
             // et `aspect-square` n'avait plus aucun effet — les cartes d'avis
             // restaient verticales.
-            const classeCarte = `absolute left-1/2 top-1/2 w-[200px] transition-[transform,opacity] duration-500 ease-plan sm:w-[260px] ${ratio}`
+            const classeCarte = `absolute left-1/2 top-1/2 w-[200px] rounded-[6px] transition-[transform,opacity] duration-500 ease-plan sm:w-[260px] ${ratio} ${
+              i === actif ? 'carte-allumee' : ''
+            }`
 
             return carte.href ? (
               <Link

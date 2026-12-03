@@ -471,12 +471,14 @@
      géométrique : pas un pixel de mise en page n'est recalculé.
      ══════════════════════════════════════════════════════════════════════ */
   .pied-liquide {
-    background-color: #2d4b56;
+    /* Le même bleu nuit que les blocs qui précèdent : la carte se détache
+       par sa bordure et ses halos, plus par un aplat d'une autre famille. */
+    background-color: #0c1420;
     background-image:
-      radial-gradient(60% 80% at 12% 8%, rgba(94, 148, 173, 0.75) 0%, transparent 60%),
-      radial-gradient(55% 70% at 88% 92%, rgba(201, 166, 107, 0.4) 0%, transparent 62%),
-      radial-gradient(70% 90% at 70% 20%, rgba(38, 74, 66, 0.7) 0%, transparent 65%),
-      radial-gradient(90% 120% at 30% 100%, rgba(12, 20, 32, 0.8) 0%, transparent 70%);
+      radial-gradient(60% 80% at 12% 8%, rgba(70, 118, 142, 0.5) 0%, transparent 60%),
+      radial-gradient(55% 70% at 88% 92%, rgba(201, 166, 107, 0.26) 0%, transparent 62%),
+      radial-gradient(70% 90% at 70% 20%, rgba(38, 74, 66, 0.42) 0%, transparent 65%),
+      radial-gradient(90% 120% at 30% 100%, rgba(8, 13, 22, 0.85) 0%, transparent 70%);
     background-size: 160% 160%;
     background-position:
       0% 0%,
@@ -507,6 +509,79 @@
   @media (prefers-reduced-motion: reduce) {
     .pied-liquide {
       animation: none;
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     LA MATIÈRE DES BLOCS SOMBRES.
+
+     Un bleu nuit profond, et deux halos d'or très dilués posés dessus. L'or
+     est celui du logo — le « VIA » d'IMMOVIA —, et c'est tout l'objet : la
+     marque ne se manifeste pas seulement par un dessin en haut de page, elle
+     teinte la matière même des grandes surfaces.
+
+     LES HALOS SONT À 10 ET 7 % D'OPACITÉ, et c'est volontairement très peu.
+     À 25 % on verrait deux taches dorées ; à 10 %, on ne voit rien de
+     précis — on constate seulement que ce bleu n'est pas un bleu plat. C'est
+     la différence entre un décor et une matière.
+
+     Ils ne bougent pas : ces blocs portent déjà des cartes en mouvement, et
+     un fond animé en plus aurait fait trop de choses vivantes à la fois. Le
+     pied de page, lui, n'a rien d'autre, d'où son dégradé qui respire.
+     ══════════════════════════════════════════════════════════════════════ */
+  .fond-nuit {
+    background-color: #0c1420;
+    background-image:
+      radial-gradient(70% 55% at 15% 0%, rgba(201, 166, 107, 0.1) 0%, transparent 62%),
+      radial-gradient(60% 50% at 88% 100%, rgba(201, 166, 107, 0.07) 0%, transparent 60%);
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     LA LUEUR DE LA CARTE DE DEVANT.
+
+     Un halo d'or qui respire, UNIQUEMENT sur la carte au premier plan. Les
+     voisines, inclinées et reculées, n'en ont pas : c'est ce qui fait que
+     l'éventail a un centre. Allumer tout le monde aurait aplati la pile.
+
+     DEUX COUCHES, ET CHACUNE A SON RÔLE. Le `box-shadow` porte le halo, large
+     et diffus, qui déborde de la carte et la détache du fond. Le pseudo-
+     élément porte le liseré, fin et net, qui redessine le cadre. Un seul des
+     deux ne suffirait pas : le halo seul donne une tache floue sans bord, le
+     liseré seul un contour sec sans lumière.
+
+     La respiration est lente — 3,2 s — et ne descend jamais à zéro : une
+     lueur qui s'éteint franchement clignote, et un clignotement attire l'œil
+     comme une alarme. Celle-ci signale un premier plan.
+     ══════════════════════════════════════════════════════════════════════ */
+  .carte-allumee {
+    animation: lueur-carte 3200ms cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+  .carte-allumee::after {
+    content: '';
+    @apply pointer-events-none absolute inset-0 rounded-[6px];
+    box-shadow: inset 0 0 0 1px rgba(201, 166, 107, 0.55);
+  }
+
+  @keyframes lueur-carte {
+    0%,
+    100% {
+      box-shadow:
+        0 0 0 1px rgba(201, 166, 107, 0.22),
+        0 0 26px -4px rgba(201, 166, 107, 0.4);
+    }
+    50% {
+      box-shadow:
+        0 0 0 1px rgba(201, 166, 107, 0.4),
+        0 0 44px -2px rgba(201, 166, 107, 0.62);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .carte-allumee {
+      animation: none;
+      box-shadow:
+        0 0 0 1px rgba(201, 166, 107, 0.3),
+        0 0 32px -4px rgba(201, 166, 107, 0.45);
     }
   }
 

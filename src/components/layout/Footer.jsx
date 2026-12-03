@@ -63,7 +63,24 @@ export function Footer() {
       page : un bleu de marque n'a pas de version claire et une version
       sombre, et l'encre ivoire posée dessus suit la même règle.
     */
-    <footer className="bg-ink px-5 pb-4 sm:px-8">
+    /*
+      LE RACCORD AVEC LA SECTION DU DESSUS.
+
+      Le pied de page flottait : une carte pétrole posée sur le fond ivoire,
+      juste sous un bloc bleu nuit. Trois surfaces différentes en soixante
+      pixels, et une bande claire coincée entre deux sombres — ça ne se
+      rattrapait pas.
+
+      L'enveloppe prend donc le MÊME bleu nuit que le bloc qui la précède,
+      et la carte le reprend aussi. Il n'y a plus de bande claire du tout :
+      la page bascule dans le sombre à l'équipe et y reste jusqu'en bas.
+
+      LA CARTE RESTE UNE CARTE pour autant — elle garde son rayon et ses
+      marges, mais elle se distingue maintenant par une bordure et un halo
+      plutôt que par un aplat contrasté. C'est la différence entre « une
+      autre zone » et « un autre monde ».
+    */
+    <footer className="fond-nuit px-5 pb-4 sm:px-8">
       {/*
         LE DÉGRADÉ REPREND LES TEINTES DU PLAN D'OUVERTURE.
 
@@ -86,7 +103,7 @@ export function Footer() {
       */}
       <div
         data-entete="sombre"
-        className="pied-liquide relative mx-auto w-full max-w-large overflow-hidden rounded-[8px] px-6 pb-6 pt-10 text-[#F9F2E9] sm:px-8 sm:pb-7 sm:pt-12"
+        className="pied-liquide relative mx-auto w-full max-w-large overflow-hidden rounded-[8px] border border-[#F9F2E9]/10 px-6 pb-6 pt-10 text-[#F9F2E9] sm:px-8 sm:pb-7 sm:pt-12"
       >
 
         <div className="relative grid grid-cols-1 gap-8 lg:grid-cols-4 lg:gap-10">

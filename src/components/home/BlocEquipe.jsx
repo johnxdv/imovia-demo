@@ -74,12 +74,6 @@ export function BlocEquipe() {
       titreBas={t('accueil.equipeTitreB')}
       cartes={cartes}
       ratio="aspect-[3/4]"
-      // UN BLEU TRÈS SOMBRE, et non le brun des deux blocs précédents.
-      // Réseaux et avis parlent de ce qui se dit du dehors ; l'équipe et le
-      // contact sont l'agence elle-même. Le changement d'aplat marque ce
-      // passage mieux qu'un titre, et la page garde deux familles de fond
-      // au lieu d'une seule répétée trois fois.
-      fond="bg-[#0C1420]"
       texte={t('accueil.equipeTexte')}
       etiquettePrecedent={t('carrousel.precedent')}
       etiquetteSuivant={t('carrousel.suivant')}

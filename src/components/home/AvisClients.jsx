@@ -20,10 +20,11 @@ import { BlocEventail } from './BlocEventail'
  * fichier vide serait exactement le genre de chiffre que le reste du dépôt
  * s'interdit.
  *
- * LE FORMAT EST CARRÉ, et c'est le seul écart avec les réseaux : une
- * publication Instagram est verticale, un avis tient dans un carré. Le reste
- * — l'aplat, l'éventail, les flèches, les proportions — vient du même
- * composant, et ne peut donc pas diverger.
+ * LE FORMAT EST UN RECTANGLE COUCHÉ, et c'est le seul écart avec les
+ * réseaux : une publication Instagram est verticale, un avis se lit en
+ * largeur — c'est du texte, pas une image. Le reste — l'aplat, l'éventail,
+ * les flèches, les proportions — vient du même composant, et ne peut donc
+ * pas diverger.
  */
 
 function Etoiles({ note }) {
@@ -91,7 +92,7 @@ export function AvisClients() {
       titreHaut={t('accueil.avisTitre')}
       titreBas={t('accueil.avisTitreEm')}
       cartes={cartes}
-      ratio="aspect-square"
+      ratio="aspect-[4/3]"
       serre
       texte={avis.length ? null : t('accueil.avisVides')}
       etiquettePrecedent={t('carrousel.precedent')}

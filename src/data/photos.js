@@ -88,14 +88,77 @@ export const photosSecteur = {
     licenceHref: 'https://creativecommons.org/licenses/by-sa/3.0/deed.fr',
     source: 'https://commons.wikimedia.org/wiki/File:Saint-Avold_Abbatiale_Saint-Nabor_06.jpg',
   },
-  malbrouck: {
-    src: `${BASE}/malbrouck.jpg`,
-    alt: 'La cour du château de Malbrouck à Manderen, en Moselle, à l’heure bleue',
-    lieu: 'Château de Malbrouck, Manderen',
-    auteur: 'Musicaline',
+  pange: {
+    src: `${BASE}/pange.jpg`,
+    alt: 'Le château de Pange, en Moselle, vu depuis sa prairie fleurie',
+    lieu: 'Château de Pange, Moselle',
+    auteur: 'Sciurus54',
+    licence: 'CC BY-SA 3.0',
+    licenceHref: 'https://creativecommons.org/licenses/by-sa/3.0/deed.fr',
+    source: 'https://commons.wikimedia.org/wiki/File:Chateau_Pange.jpg',
+  },
+  metz: {
+    src: `${BASE}/ville-metz.jpg`,
+    alt: 'Le Temple Neuf de Metz, sur l’île du Petit-Saulcy',
+    lieu: 'Metz',
+    auteur: 'Flocci Nivis',
     licence: 'CC BY-SA 4.0',
     licenceHref: 'https://creativecommons.org/licenses/by-sa/4.0/deed.fr',
-    source: 'https://commons.wikimedia.org/wiki/File:Château_de_Malbrouck_DSCF6996.jpg',
+    source: 'https://commons.wikimedia.org/wiki/File:20180922_Temple_neuf_de_Metz_03.jpg',
+  },
+  hundling: {
+    src: `${BASE}/ville-hundling.jpg`,
+    alt: 'L’église Saint-Jacques-le-Majeur de Hundling',
+    lieu: 'Hundling',
+    auteur: 'Aimelaime',
+    licence: 'CC BY-SA 4.0',
+    licenceHref: 'https://creativecommons.org/licenses/by-sa/4.0/deed.fr',
+    source: 'https://commons.wikimedia.org/wiki/File:Hundling_Église_Saint-Jacques-le-Majeur.jpg',
+  },
+  folschviller: {
+    src: `${BASE}/ville-folschviller.jpg`,
+    alt: 'L’oratoire de Folschviller',
+    lieu: 'Folschviller',
+    auteur: 'Aimelaime',
+    licence: 'CC BY-SA 4.0',
+    licenceHref: 'https://creativecommons.org/licenses/by-sa/4.0/deed.fr',
+    source: 'https://commons.wikimedia.org/wiki/File:Folschviller_oratoire.JPG',
+  },
+  porcelette: {
+    src: `${BASE}/ville-porcelette.jpg`,
+    alt: 'L’église Sainte-Croix de Porcelette',
+    lieu: 'Porcelette',
+    auteur: 'Benoît Stella',
+    licence: 'CC BY-SA 3.0',
+    licenceHref: 'https://creativecommons.org/licenses/by-sa/3.0/deed.fr',
+    source: 'https://commons.wikimedia.org/wiki/File:Porcelette_Église_Sainte-Croix_02.jpg',
+  },
+  rosbruck: {
+    src: `${BASE}/ville-rosbruck.jpg`,
+    alt: 'La mairie de Rosbruck',
+    lieu: 'Rosbruck',
+    auteur: 'Birckner Cyril',
+    licence: 'CC BY-SA 3.0',
+    licenceHref: 'https://creativecommons.org/licenses/by-sa/3.0/deed.fr',
+    source: 'https://commons.wikimedia.org/wiki/File:Mairie_rosbruck.JPG',
+  },
+  valmont: {
+    src: `${BASE}/ville-valmont.jpg`,
+    alt: 'L’église de Valmont',
+    lieu: 'Valmont',
+    auteur: 'Aimelaime',
+    licence: 'CC BY-SA 4.0',
+    licenceHref: 'https://creativecommons.org/licenses/by-sa/4.0/deed.fr',
+    source: 'https://commons.wikimedia.org/wiki/File:Valmont_eglise.JPG',
+  },
+  hambach: {
+    src: `${BASE}/ville-hambach.jpg`,
+    alt: 'L’église Saint-Hubert de Hambach',
+    lieu: 'Hambach',
+    auteur: 'Aimelaime',
+    licence: 'CC BY-SA 4.0',
+    licenceHref: 'https://creativecommons.org/licenses/by-sa/4.0/deed.fr',
+    source: 'https://commons.wikimedia.org/wiki/File:Hambach_Église_Saint-Hubert.jpg',
   },
   diebling: {
     src: `${BASE}/diebling.jpg`,
@@ -114,15 +177,32 @@ export const creditsPhotos = Object.values(photosSecteur)
 /**
  * La photographie associée à une commune, s'il y en a une.
  *
- * Rend `null` plutôt qu'une image par défaut : montrer la Blies au-dessus du
- * nom de Metz dirait quelque chose de faux. Les communes sans photo retombent
- * sur le premier visuel d'un de leurs biens.
+ * LES DIX COMMUNES OÙ L'AGENCE DIFFUSE ONT TOUTES LEUR VUE. La grille
+ * montrait jusqu'ici des salons et des cuisines : le premier visuel d'une
+ * annonce, faute de mieux. Un intérieur d'appartement répond à « voilà ce
+ * qu'on y vend » ; la question posée par cette section est « où ? », et
+ * seule une vue de la commune y répond.
+ *
+ * Ce sont, pour les villages, des églises et des mairies — ce que Wikimedia
+ * Commons a de libre sur des communes de mille habitants. Ce n'est pas du
+ * grand paysage, mais c'est le village, et un habitant le reconnaît.
+ *
+ * Rend `null` pour une commune absente : montrer la Blies au-dessus du nom
+ * de Forbach dirait quelque chose de faux. Les communes sans vue retombent
+ * alors sur le premier visuel d'un de leurs biens.
  */
 const PAR_COMMUNE = {
   Sarreguemines: photosSecteur.sarregueminesPont,
   Forbach: photosSecteur.forbach,
   'Saint-Avold': photosSecteur.saintAvold,
   Diebling: photosSecteur.diebling,
+  Metz: photosSecteur.metz,
+  Hundling: photosSecteur.hundling,
+  Folschviller: photosSecteur.folschviller,
+  Porcelette: photosSecteur.porcelette,
+  Rosbruck: photosSecteur.rosbruck,
+  Valmont: photosSecteur.valmont,
+  Hambach: photosSecteur.hambach,
 }
 
 export const photoDeLaCommune = (nom) => PAR_COMMUNE[nom] ?? null

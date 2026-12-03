@@ -119,14 +119,13 @@ export function GrilleVilles() {
   return (
     /*
       LA SECTION DES COMMUNES, SUR L'APLAT DE LA RÉFÉRENCE.
-      Leur bloc « ville par ville » est posé sur un bleu pétrole plein écran,
-      relevé à `rgb(67, 107, 120)` — #436B78. C'est la seule rupture de couleur
-      franche de leur page d'accueil avec le bloc réseaux, et c'est elle qui
-      découpe la page en chapitres : trois sections ivoire de suite se lisent
-      comme une seule.
+      La référence pose son bloc « ville par ville » sur un aplat encastré.
+      Ici c'est le bleu nuit teinté d'or de `.fond-nuit`, le même que les
+      blocs réseaux, avis et équipe : quatre surfaces sombres de la même
+      famille, qui découpent la page en chapitres sans y introduire quatre
+      couleurs différentes.
 
-      L'APLAT EST ÉCRIT EN VALEUR FIXE, et non en jeton de thème. Un bleu
-      pétrole n'a pas de version claire et une version sombre : c'est une
+      L'APLAT EST ÉCRIT EN VALEUR FIXE, et non en jeton de thème : c'est une
       couleur de marque, elle vaut la même de jour comme de nuit, et l'encre
       ivoire posée dessus suit la même règle.
 
@@ -157,7 +156,7 @@ export function GrilleVilles() {
           qui décide quand la barre passe au-dessus d'une marge. */}
       <div
         data-entete="sombre"
-        className="mx-auto w-full max-w-large overflow-hidden rounded-[10px] bg-[#436B78] py-20 text-[#F9F2E9] sm:py-28"
+        className="fond-nuit mx-auto w-full max-w-large overflow-hidden rounded-[10px] py-16 text-[#F9F2E9] sm:py-20"
       >
         <div className="px-5 sm:px-8">
         <header className="mx-auto max-w-[46rem] text-center">

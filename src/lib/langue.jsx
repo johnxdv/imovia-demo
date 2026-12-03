@@ -199,15 +199,16 @@ const TEXTES = {
     'En construisant une relation basée sur la transparence, la sincérité et le respect de nos engagements.',
     'Indem wir eine Beziehung aufbauen, die auf Transparenz, Aufrichtigkeit und der Einhaltung unserer Zusagen beruht.',
   ],
+  // TROIS ENGAGEMENTS, ET NON QUATRE. « Exigence » et « Innovation »
+  // disaient la même chose par deux chemins — soigner la présentation d'un
+  // bien, et employer les bons outils pour la diffuser. Les deux textes sont
+  // fondus en un seul, sans qu'une idée soit perdue : la présentation
+  // soignée, les photos professionnelles, la sélection des acquéreurs, les
+  // méthodes éprouvées et les outils numériques y sont tous.
   'engagement.exigence.titre': ['Exigence', 'Anspruch'],
   'engagement.exigence.texte': [
-    'En valorisant chaque bien grâce à une présentation soignée, des photos professionnelles, une communication de qualité et une sélection rigoureuse des acquéreurs.',
-    'Indem wir jedes Objekt durch eine sorgfältige Präsentation, professionelle Fotos, hochwertige Kommunikation und eine strenge Auswahl der Käufer aufwerten.',
-  ],
-  'engagement.innovation.titre': ['Innovation', 'Innovation'],
-  'engagement.innovation.texte': [
-    'En associant les méthodes traditionnelles qui ont fait leurs preuves aux outils numériques les plus performants pour offrir une visibilité maximale à votre bien.',
-    'Indem wir bewährte klassische Methoden mit den leistungsfähigsten digitalen Werkzeugen verbinden, um Ihrem Objekt größtmögliche Sichtbarkeit zu geben.',
+    'En valorisant chaque bien par une présentation soignée, des photographies professionnelles et une sélection rigoureuse des acquéreurs — en associant les méthodes qui ont fait leurs preuves aux outils numériques les plus performants.',
+    'Indem wir jedes Objekt durch eine sorgfältige Präsentation, professionelle Fotos und eine strenge Auswahl der Käufer aufwerten — und bewährte Methoden mit den leistungsfähigsten digitalen Werkzeugen verbinden.',
   ],
   'accueil.pointAcheter': [
     'Découvrez nos biens disponibles et trouvez celui qui correspond à votre projet.',

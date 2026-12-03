@@ -41,12 +41,12 @@ import logoWebp from '../../assets/logo.webp'
  */
 
 /** Ce qu'IMMOVIA met en avant — les engagements que le site porte déjà. */
-const ENGAGEMENTS = ['proximite', 'confiance', 'exigence', 'innovation']
+const ENGAGEMENTS = ['proximite', 'confiance', 'exigence']
 
 export function ArtDeVivre() {
   const { t } = useLangue()
   const { sectionRef, coucheRef } = useParallaxe()
-  const photo = photosSecteur.malbrouck
+  const photo = photosSecteur.pange
   const [actif, setActif] = useState(0)
 
   /**
