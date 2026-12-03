@@ -5,7 +5,6 @@ import { BandeReseaux } from '../components/home/BandeReseaux'
 import { BlocEquipe } from '../components/home/BlocEquipe'
 import { ArtDeVivre } from '../components/home/ArtDeVivre'
 import { AvisClients } from '../components/home/AvisClients'
-import { BlocAgence } from '../components/home/BlocAgence'
 import { availableFor } from '../lib/properties'
 import { useLangue } from '../lib/langue'
 
@@ -92,8 +91,12 @@ export default function Home() {
           met en avant. */}
       <ArtDeVivre />
 
+      {/* « Parlons de votre projet » n'est plus une section à part : elle
+          est repliée sous les visages de l'équipe, c'est-à-dire à l'endroit
+          exact où la question de les appeler se pose. Un écran entier pour
+          une adresse et des horaires, c'était trois secondes de défilement
+          pour trois lignes. */}
       <BlocEquipe />
-      <BlocAgence />
 
       {/* CE QUI A ÉTÉ RETIRÉ DE L'ACCUEIL, ET POURQUOI.
 

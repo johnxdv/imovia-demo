@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
-import { useReducedMotion } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
 import { useLangue } from '../../lib/langue'
 import { useParallaxe } from '../../lib/useParallaxe'
 import { photosSecteur } from '../../data/photos'
+import logoUrl from '../../assets/logo.png'
+import logoWebp from '../../assets/logo.webp'
 
 /**
  * « LA VIE EN MOSELLE-EST » — un chapitre entier posé sur une seule image.
@@ -42,43 +43,73 @@ import { photosSecteur } from '../../data/photos'
 /** Ce qu'IMMOVIA met en avant — les engagements que le site porte déjà. */
 const ENGAGEMENTS = ['proximite', 'confiance', 'exigence', 'innovation']
 
-/** Durée d'affichage d'un engagement avant de passer au suivant. */
-const CADENCE = 5200
-
 export function ArtDeVivre() {
   const { t } = useLangue()
   const { sectionRef, coucheRef } = useParallaxe()
-  const reduire = useReducedMotion()
+  const photo = photosSecteur.malbrouck
   const [actif, setActif] = useState(0)
 
-  /*
-   * DEUX PAUSES DIFFÉRENTES, ET IL FALLAIT LES SÉPARER.
+  /**
+   * LES QUATRE ENGAGEMENTS SUIVENT LE DÉFILEMENT, PAS UNE HORLOGE.
    *
-   * `fige` est DÉFINITIF : un clic sur un chiffre, et c'est le visiteur qui
-   * mène. Reprendre tout seul après un délai aurait repris la main sous ses
-   * yeux, ce qui est précisément ce qu'il venait d'empêcher.
+   * Première version : un minuteur de 5,2 s. Ça marchait, mais c'était un
+   * diaporama posé dans la page — le texte changeait pendant qu'on le lisait,
+   * et il fallait des pauses au survol, une pause définitive au clic, bref
+   * tout un appareillage pour réparer un mouvement que personne n'avait
+   * demandé.
    *
-   * `survol` est TEMPORAIRE : le temps de lire, pas davantage.
+   * Ici c'est le visiteur qui mène, et sans rien devoir apprendre : la
+   * section fait 165 vh, on la traverse, et les quatre engagements se
+   * succèdent AU RYTHME DE SA MAIN. Descendre les avance, remonter les
+   * ramène. Il n'y a plus rien à mettre en pause puisque rien ne bouge tout
+   * seul.
    *
-   * Première version : un seul état, posé au survol et jamais levé — il n'y
-   * avait pas de `onMouseLeave`. Résultat, le cycle s'arrêtait à la première
-   * approche du curseur et ne repartait plus jamais, ce qui ressemblait
-   * exactement à un cycle qui ne marche pas.
+   * ─── LA PLAGE UTILE EST CELLE OÙ LA ZONE SE LIT ───────────────────────
+   *
+   * Première version : la progression allait de « la zone entre par le bas »
+   * à « la zone sort par le haut ». Mesuré, ça ne marchait pas — la zone ne
+   * fait que 162 px et vit tout en bas d'une section de 1 485 : les deux
+   * premiers engagements défilaient pendant qu'elle était encore sous la
+   * ligne de flottaison, et on arrivait dessus en trouvant déjà « Exigence ».
+   *
+   * La plage retenue est donc celle où la zone est VRAIMENT LISIBLE : elle
+   * commence quand son haut passe sous 95 % de la hauteur d'écran, elle finit
+   * quand il atteint 5 %. Les quatre engagements se répartissent sur ces
+   * quatre-vingt-dix pour cent d'écran, soit environ un écran de défilement —
+   * assez pour que chacun ait son tour, assez court pour que la page se
+   * parcoure vite.
    */
-  const [fige, setFige] = useState(false)
-  const [survol, setSurvol] = useState(false)
-
-  const choisir = (i) => {
-    setActif(i)
-    setFige(true)
-  }
+  const zoneRef = useRef(null)
 
   useEffect(() => {
-    if (reduire || fige || survol) return undefined
-    const id = setInterval(() => setActif((i) => (i + 1) % ENGAGEMENTS.length), CADENCE)
-    return () => clearInterval(id)
-  }, [reduire, fige, survol])
-  const photo = photosSecteur.nancyStanislas
+    const zone = zoneRef.current
+    if (!zone) return undefined
+
+    let enAttente = false
+    const relire = () => {
+      enAttente = false
+      const rect = zone.getBoundingClientRect()
+      const fenetre = window.innerHeight
+      const debut = fenetre * 0.95
+      const fin = fenetre * 0.05
+      const p = Math.min(0.9999, Math.max(0, (debut - rect.top) / (debut - fin)))
+      setActif(Math.floor(p * ENGAGEMENTS.length))
+    }
+
+    const surDefilement = () => {
+      if (enAttente) return
+      enAttente = true
+      requestAnimationFrame(relire)
+    }
+
+    relire()
+    window.addEventListener('scroll', surDefilement, { passive: true })
+    window.addEventListener('resize', relire)
+    return () => {
+      window.removeEventListener('scroll', surDefilement)
+      window.removeEventListener('resize', relire)
+    }
+  }, [])
 
   return (
     <section
@@ -123,13 +154,7 @@ export function ArtDeVivre() {
       {/* Le filet d'ouverture, 1 px d'ivoire à 20 % — leur détail. */}
       <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-[#F9F2E9]/20" />
 
-      <div
-        onMouseEnter={() => setSurvol(true)}
-        onMouseLeave={() => setSurvol(false)}
-        onFocusCapture={() => setSurvol(true)}
-        onBlurCapture={() => setSurvol(false)}
-        className="container-large flex min-h-[165vh] flex-col justify-between py-24 sm:py-32"
-      >
+      <div className="container-large flex min-h-[165vh] flex-col justify-between py-24 sm:py-32">
         {/* ---- La phrase, en haut ------------------------------------- */}
         <div className="lg:flex lg:items-start lg:gap-4">
           <p className="intitule-rail mb-8 !text-[#F9F2E9]/70 lg:mb-0 lg:w-[198px] lg:shrink-0">
@@ -156,26 +181,33 @@ export function ArtDeVivre() {
           le premier engagement s'affiche et les chiffres restent le seul
           moyen d'en changer. */}
       <div className="mt-24">
-        <p className="intitule-rail !max-w-none !text-[#F9F2E9]/55">
-          {t('accueil.aProposIntitule')}
+        {/* L'INTITULÉ EST LE LOGO, et non son nom écrit. « À propos
+            d'IMMOVIA » en petites capitales disait le mot ; la marque, elle,
+            se reconnaît. `logo-adapte` n'est pas appliqué : le logo est
+            dessiné pour les fonds sombres, et il est ici sur une
+            photographie assombrie. */}
+        <p className="flex items-center gap-3">
+          <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C9A66B]" />
+          <picture>
+            <source type="image/webp" srcSet={logoWebp} />
+            <img src={logoUrl} alt={t('accueil.aProposIntitule')} width={520} height={84} className="h-5 w-auto" />
+          </picture>
         </p>
 
-        <div className="mt-10 grid gap-x-16 gap-y-8 lg:grid-cols-[auto_1fr] lg:items-start">
+        <div ref={zoneRef} className="mt-10 grid gap-x-16 gap-y-8 lg:grid-cols-[auto_1fr] lg:items-start">
           {/* Les chiffres, en colonne : ils servent d'index et de commande. */}
-          <ul className="flex gap-5 lg:flex-col lg:gap-4">
+          {/* Les chiffres INDIQUENT, ils ne commandent plus : c'est le
+              défilement qui mène, et un bouton qui prétendrait faire la même
+              chose entrerait en conflit avec lui dès le geste suivant. */}
+          <ul aria-hidden="true" className="flex gap-5 lg:flex-col lg:gap-4">
             {ENGAGEMENTS.map((cle, i) => (
-              <li key={cle}>
-                <button
-                  type="button"
-                  onClick={() => choisir(i)}
-                  aria-current={i === actif}
-                  aria-label={t(`engagement.${cle}.titre`)}
-                  className={`font-mono text-[0.85rem] tracking-[0.06em] transition-colors duration-500 ease-plan ${
-                    i === actif ? 'text-[#C9A66B]' : 'text-[#F9F2E9]/30 hover:text-[#F9F2E9]/70'
-                  }`}
-                >
-                  {String(i + 1).padStart(2, '0')}
-                </button>
+              <li
+                key={cle}
+                className={`font-mono text-[0.85rem] tracking-[0.06em] transition-colors duration-500 ease-plan ${
+                  i === actif ? 'text-[#C9A66B]' : 'text-[#F9F2E9]/25'
+                }`}
+              >
+                {String(i + 1).padStart(2, '0')}
               </li>
             ))}
           </ul>

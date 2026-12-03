@@ -39,7 +39,7 @@ const linkClass =
 
 function ColTitle({ children }) {
   return (
-    <h2 className="mb-5 font-mono text-[0.66rem] uppercase tracking-micro text-[#F9F2E9]/55">{children}</h2>
+    <h2 className="mb-3.5 font-mono text-[0.66rem] uppercase tracking-micro text-[#F9F2E9]/55">{children}</h2>
   )
 }
 
@@ -64,19 +64,39 @@ export function Footer() {
       sombre, et l'encre ivoire posée dessus suit la même règle.
     */
     <footer className="bg-ink px-5 pb-4 sm:px-8">
+      {/*
+        LE DÉGRADÉ REPREND LES TEINTES DU PLAN D'OUVERTURE.
+
+        Trois couleurs relevées sur la vidéo du château : le bleu de l'heure
+        bleue en haut à gauche, le vert profond des arbres au centre, et la
+        lueur chaude des lanternes en bas à droite. Elles sont posées en
+        halos superposés et animés très lentement, pour que la surface
+        respire sans jamais attirer l'œil — on ne doit pas la regarder, on
+        doit la sentir.
+
+        POURQUOI DES HALOS ET PAS UN DÉGRADÉ LINÉAIRE : un dégradé linéaire a
+        une direction, donc un début et une fin, et on le lit comme une
+        transition. Des halos radiaux qui se chevauchent n'ont pas de sens de
+        lecture — c'est ce qui leur donne cet aspect de matière plutôt que
+        d'effet.
+
+        L'animation est en `background-position` sur un fond surdimensionné :
+        aucune géométrie ne change, donc aucun recalcul de mise en page. Elle
+        s'arrête sous `prefers-reduced-motion` (voir `src/index.css`).
+      */}
       <div
         data-entete="sombre"
-        className="mx-auto w-full max-w-large rounded-[8px] bg-[#436B78] px-6 pb-8 pt-12 text-[#F9F2E9] sm:px-8 sm:pb-8 sm:pt-[46px]"
+        className="pied-liquide relative mx-auto w-full max-w-large overflow-hidden rounded-[8px] px-6 pb-6 pt-10 text-[#F9F2E9] sm:px-8 sm:pb-7 sm:pt-12"
       >
 
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-4">
+        <div className="relative grid grid-cols-1 gap-8 lg:grid-cols-4 lg:gap-10">
           {/* IMMOVIA + coordonnées */}
           <div>
-            <span className="font-display text-[1.7rem] font-normal tracking-[-0.02em] text-[#F9F2E9]">
+            <span className="font-display text-[1.45rem] font-normal tracking-[-0.02em] text-[#F9F2E9]">
               {agency.name}
             </span>
 
-            <ul className="mt-6 space-y-4 text-sm">
+            <ul className="mt-4 space-y-2.5 text-sm">
               <li>
                 <a href={agency.phoneHref} className={`inline-flex items-center gap-2.5 ${linkClass}`}>
                   <Phone className="h-4 w-4 shrink-0 text-[#F9F2E9]/60" strokeWidth={1.6} aria-hidden="true" />
@@ -113,7 +133,7 @@ export function Footer() {
           {/* Biens récents */}
           <nav aria-label={t('pied.biensRecents')}>
             <ColTitle>{t('pied.biensRecents')}</ColTitle>
-            <ul className="space-y-4 text-sm">
+            <ul className="space-y-2 text-sm">
               {recent.map((p) => (
                 <li key={p.reference}>
                   <Link to={`/bien/${p.reference}`} className={`group flex flex-col ${linkClass}`}>
@@ -130,7 +150,7 @@ export function Footer() {
           {/* Informations */}
           <nav aria-label={t('pied.informations')}>
             <ColTitle>{t('pied.informations')}</ColTitle>
-            <ul className="space-y-4 text-sm">
+            <ul className="space-y-2 text-sm">
               {infoLinks(t).map((l) => (
                 <li key={l.to}>
                   <Link to={l.to} className={linkClass}>
@@ -144,7 +164,7 @@ export function Footer() {
           {/* Informations légales */}
           <nav aria-label={t('pied.legales')}>
             <ColTitle>{t('pied.legales')}</ColTitle>
-            <ul className="space-y-4 text-sm">
+            <ul className="space-y-2 text-sm">
               {legalFooterLinks(t).map((l) => (
                 <li key={l.to || l.href}>
                   {l.to ? (
@@ -171,12 +191,12 @@ export function Footer() {
             mentions légales que personne n'a relus. La phrase n'apparaît
             qu'en allemand, parce qu'elle n'a de sens que là. */}
         {langue === 'de' ? (
-          <p className="mt-14 max-w-3xl border-t border-[#F9F2E9]/20 pt-8 text-[0.86rem] leading-relaxed text-[#F9F2E9]/60">
+          <p className="relative mt-10 max-w-3xl border-t border-[#F9F2E9]/20 pt-6 text-[0.86rem] leading-relaxed text-[#F9F2E9]/60">
             {t('langue.contenuFr')}
           </p>
         ) : null}
 
-        <div className="mt-16 flex flex-col gap-8 border-t border-[#F9F2E9]/20 pt-8 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative mt-10 flex flex-col gap-5 border-t border-[#F9F2E9]/20 pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="font-mono text-xs text-[#F9F2E9]/55">
             © {new Date().getFullYear()} {agency.name}. {t('pied.droits')}
           </p>

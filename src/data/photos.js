@@ -88,15 +88,14 @@ export const photosSecteur = {
     licenceHref: 'https://creativecommons.org/licenses/by-sa/3.0/deed.fr',
     source: 'https://commons.wikimedia.org/wiki/File:Saint-Avold_Abbatiale_Saint-Nabor_06.jpg',
   },
-  nancyStanislas: {
-    src: `${BASE}/nancy-stanislas.jpg`,
-    alt: 'Les grilles dorées de Jean Lamour, place Stanislas à Nancy',
-    lieu: 'Place Stanislas, Nancy',
+  malbrouck: {
+    src: `${BASE}/malbrouck.jpg`,
+    alt: 'La cour du château de Malbrouck à Manderen, en Moselle, à l’heure bleue',
+    lieu: 'Château de Malbrouck, Manderen',
     auteur: 'Musicaline',
     licence: 'CC BY-SA 4.0',
     licenceHref: 'https://creativecommons.org/licenses/by-sa/4.0/deed.fr',
-    source:
-      'https://commons.wikimedia.org/wiki/File:54-Nancy-Place_Stanislas-Grilles_Jean_Lamour-2018.jpg',
+    source: 'https://commons.wikimedia.org/wiki/File:Château_de_Malbrouck_DSCF6996.jpg',
   },
   diebling: {
     src: `${BASE}/diebling.jpg`,

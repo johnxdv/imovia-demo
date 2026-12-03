@@ -59,6 +59,9 @@ export function BlocEventail({
   pied,
   etiquettePrecedent,
   etiquetteSuivant,
+  serre = false,
+  fond = 'bg-[#320603]',
+  apres,
 }) {
   const reduire = useReducedMotion()
   const [actif, setActif] = useState(0)
@@ -68,9 +71,17 @@ export function BlocEventail({
   const aller = (sens) => setActif((i) => (i + sens + total) % total)
 
   return (
+    /*
+      `serre` supprime la respiration du HAUT. Deux blocs de même couleur
+      séparés par deux fois 112 px se lisent comme deux chapitres distincts
+      alors qu'ils n'en forment qu'un ; collés, la transition d'un titre à
+      l'autre suffit à les distinguer, et la page raccourcit d'autant.
+    */
     <section
       data-entete="sombre"
-      className="overflow-hidden bg-[#320603] py-20 text-[#F9F2E9] sm:py-28"
+      className={`overflow-hidden text-[#F9F2E9] ${fond} pb-20 sm:pb-28 ${
+        serre ? 'pt-6 sm:pt-8' : 'pt-20 sm:pt-28'
+      }`}
     >
       <div className="container-large">
         <h2 className="mx-auto max-w-[20ch] text-center font-display text-display-md font-normal leading-[1.1] tracking-[-0.05em]">
@@ -80,7 +91,7 @@ export function BlocEventail({
 
         {/* L'éventail. Hauteur fixée : les cartes sont en `absolute` et ne
             portent donc plus leur conteneur. */}
-        <div className={`relative mt-14 sm:mt-16 ${HAUTEURS[ratio] || HAUTEURS['aspect-[9/16]']}`}>
+        <div className={`relative mt-10 sm:mt-12 ${HAUTEURS[ratio] || HAUTEURS['aspect-[9/16]']}`}>
           {cartes.map((carte, i) => {
             // Distance signée à la carte active, repliée sur le plus court
             // chemin : avec cinq cartes, la 4ᵉ est à −1 de la 0ᵉ, pas à +4.
@@ -186,7 +197,7 @@ export function BlocEventail({
         </div>
 
         {total > 1 ? (
-          <div className="mt-10 flex items-center justify-center gap-2">
+          <div className="mt-8 flex items-center justify-center gap-2">
             {[
               { sens: -1, Icone: ArrowLeft, libelle: etiquettePrecedent },
               { sens: 1, Icone: ArrowRight, libelle: etiquetteSuivant },
@@ -205,7 +216,7 @@ export function BlocEventail({
         ) : null}
 
         {texte || pied ? (
-          <div className="mt-14 flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
+          <div className="mt-10 flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
             {texte ? (
               <p className="max-w-[22rem] text-[0.92rem] leading-relaxed text-[#F9F2E9]/70">
                 {texte}
@@ -216,6 +227,8 @@ export function BlocEventail({
             {pied}
           </div>
         ) : null}
+
+        {apres}
       </div>
     </section>
   )

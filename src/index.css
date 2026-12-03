@@ -458,6 +458,58 @@
     }
   }
 
+  /* ══════════════════════════════════════════════════════════════════════
+     LE PIED DE PAGE LIQUIDE.
+
+     Trois halos relevés sur le plan d'ouverture — le bleu de l'heure bleue,
+     le vert des arbres, la lueur des lanternes — posés sur l'aplat pétrole
+     de la carte et déplacés très lentement. Quarante-huit secondes pour un
+     cycle : à cette vitesse on ne voit pas le mouvement, on constate que la
+     surface n'est plus tout à fait la même qu'il y a une minute.
+
+     L'animation porte sur `background-position`, c'est-à-dire sur rien de
+     géométrique : pas un pixel de mise en page n'est recalculé.
+     ══════════════════════════════════════════════════════════════════════ */
+  .pied-liquide {
+    background-color: #2d4b56;
+    background-image:
+      radial-gradient(60% 80% at 12% 8%, rgba(94, 148, 173, 0.75) 0%, transparent 60%),
+      radial-gradient(55% 70% at 88% 92%, rgba(201, 166, 107, 0.4) 0%, transparent 62%),
+      radial-gradient(70% 90% at 70% 20%, rgba(38, 74, 66, 0.7) 0%, transparent 65%),
+      radial-gradient(90% 120% at 30% 100%, rgba(12, 20, 32, 0.8) 0%, transparent 70%);
+    background-size: 160% 160%;
+    background-position:
+      0% 0%,
+      100% 100%,
+      50% 0%,
+      0% 100%;
+    animation: pied-liquide 48s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  @keyframes pied-liquide {
+    0%,
+    100% {
+      background-position:
+        0% 0%,
+        100% 100%,
+        50% 0%,
+        0% 100%;
+    }
+    50% {
+      background-position:
+        30% 25%,
+        70% 70%,
+        20% 30%,
+        40% 70%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pied-liquide {
+      animation: none;
+    }
+  }
+
   .ruban {
     @apply flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth;
     scrollbar-width: none;

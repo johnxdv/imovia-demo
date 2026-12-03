@@ -92,6 +92,7 @@ export function AvisClients() {
       titreBas={t('accueil.avisTitreEm')}
       cartes={cartes}
       ratio="aspect-square"
+      serre
       texte={avis.length ? null : t('accueil.avisVides')}
       etiquettePrecedent={t('carrousel.precedent')}
       etiquetteSuivant={t('carrousel.suivant')}

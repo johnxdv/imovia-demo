@@ -188,6 +188,13 @@ export default {
           '0%, 100%': { opacity: '0', transform: 'scale(0.9)' },
           '50%': { opacity: '1', transform: 'scale(1.08)' },
         },
+        // Pastille « ouvert maintenant » : une respiration lente, pas un
+        // clignotement. Un point qui s'éteint franchement attire l'œil comme
+        // une alarme ; celui-ci signale une présence.
+        pouls: {
+          '0%, 100%': { opacity: '1', transform: 'scale(1)' },
+          '50%': { opacity: '0.45', transform: 'scale(0.82)' },
+        },
         // Curseur de saisie du champ de recherche d'accueil. `step-end` dans
         // l'animation, et non une courbe : un curseur de terminal ne s'estompe
         // pas, il est allumé ou éteint. La durée de 1,1 s est celle relevée sur
@@ -219,6 +226,7 @@ export default {
         'figure-forming': 'figure-forming 2.3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
         'spark-twinkle': 'spark-twinkle 3.1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
         caret: 'caret 1.1s step-end infinite',
+        pouls: 'pouls 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
         appel: 'appel 1.6s cubic-bezier(0.4, 0, 0.6, 1) 3',
         'building-blink': 'building-blink 0.9s ease-in-out infinite',
       },

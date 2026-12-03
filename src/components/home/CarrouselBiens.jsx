@@ -182,7 +182,9 @@ export function CarrouselBiens({ intitule, titre, chapeau, biens, lienTout, serr
     // bloc ; les séparer de deux respirations de 96 px en faisait deux
     // chapitres, et on redescendait en se demandant si on avait sauté quelque
     // chose.
-    <section className={`bg-ink pb-16 sm:pb-24 ${serre ? 'pt-10 sm:pt-12' : 'pt-16 sm:pt-24'}`}>
+    <section
+      className={`bg-ink ${serre ? 'pb-14 pt-4 sm:pb-20 sm:pt-6' : 'pb-10 pt-16 sm:pb-12 sm:pt-24'}`}
+    >
       <div className="container-large">
         {/*
           DEUX RUBANS, UN SEUL CHAPITRE.
@@ -193,7 +195,7 @@ export function CarrouselBiens({ intitule, titre, chapeau, biens, lienTout, serr
           pour la structure du document, mais il se compose comme une
           étiquette.
         */}
-        <header className={serre ? 'mb-6' : 'mb-12 sm:mb-16'}>
+        <header className={serre ? 'mb-5' : 'mb-10 sm:mb-12'}>
           {serre ? (
             <h2 className="intitule-section">{titre}</h2>
           ) : (
@@ -256,7 +258,7 @@ export function CarrouselBiens({ intitule, titre, chapeau, biens, lienTout, serr
         </div>
 
         {/* La ligne de commandes, alignée sur le bord gauche du ruban. */}
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-6 lg:pl-[214px]">
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-6 lg:pl-[214px]">
           <div className="flex items-center gap-5">
             <div className="flex items-center gap-2">
               <button
