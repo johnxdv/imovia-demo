@@ -206,9 +206,13 @@ const TEXTES = {
   // soignée, les photos professionnelles, la sélection des acquéreurs, les
   // méthodes éprouvées et les outils numériques y sont tous.
   'engagement.exigence.titre': ['Exigence', 'Anspruch'],
+  // La fusion des deux engagements avait donné une phrase de trente-cinq
+  // mots, avec un tiret au milieu pour recoller les morceaux. C'était du
+  // français de synthèse : grammaticalement juste, et illisible à voix haute.
+  // Deux phrases courtes disent la même chose et se lisent.
   'engagement.exigence.texte': [
-    'En valorisant chaque bien par une présentation soignée, des photographies professionnelles et une sélection rigoureuse des acquéreurs — en associant les méthodes qui ont fait leurs preuves aux outils numériques les plus performants.',
-    'Indem wir jedes Objekt durch eine sorgfältige Präsentation, professionelle Fotos und eine strenge Auswahl der Käufer aufwerten — und bewährte Methoden mit den leistungsfähigsten digitalen Werkzeugen verbinden.',
+    'Des photographies professionnelles, une présentation soignée, des acquéreurs choisis avec soin. Aux méthodes qui ont fait leurs preuves, nous ajoutons les meilleurs outils d’aujourd’hui.',
+    'Professionelle Fotos, eine sorgfältige Präsentation, mit Bedacht ausgewählte Käufer. Zu den bewährten Methoden fügen wir die besten Werkzeuge von heute hinzu.',
   ],
   'accueil.pointAcheter': [
     'Découvrez nos biens disponibles et trouvez celui qui correspond à votre projet.',
@@ -252,6 +256,10 @@ const TEXTES = {
   'accueil.parlonsA': ['Parlons de ', 'Sprechen wir über '],
   'accueil.parlonsB': ['votre projet.', 'Ihr Vorhaben.'],
   'accueil.horaires': ['Horaires', 'Öffnungszeiten'],
+  'accueil.parlonsTexte': [
+    'Une question, une visite, une estimation : passez nous voir à Diebling, ou écrivez-nous.',
+    'Eine Frage, eine Besichtigung, eine Bewertung: Besuchen Sie uns in Diebling oder schreiben Sie uns.',
+  ],
 
   /* ---- Carrousels ------------------------------------------------------ */
   'carrousel.precedents': ['Biens précédents', 'Vorherige Objekte'],
@@ -313,6 +321,7 @@ const TEXTES = {
   'pied.mentions': ['Mentions légales', 'Impressum'],
   'pied.confidentialite': ['Politique de confidentialité', 'Datenschutzerklärung'],
   'pied.planDuSite': ['Plan du site', 'Sitemap'],
+  'pied.creditsPhotos': ['Crédits photos', 'Bildnachweise'],
   'pied.legales': ['Informations légales', 'Rechtliche Hinweise'],
   'pied.biensRecents': ['Biens récents', 'Neueste Objekte'],
   'pied.droits': ['Tous droits réservés.', 'Alle Rechte vorbehalten.'],

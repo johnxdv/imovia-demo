@@ -239,18 +239,6 @@ export function ArtDeVivre() {
           </div>
         </div>
 
-        {/* Le crédit de la photographie : la licence l'exige. */}
-        <p className="mt-16 text-[0.62rem] text-[#F9F2E9]/35">
-          {photo.lieu} · {photo.auteur} ·{' '}
-          <a
-            href={photo.licenceHref}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="underline underline-offset-2 transition-colors hover:text-[#F9F2E9]/70"
-          >
-            {photo.licence}
-          </a>
-        </p>
       </div>
       </div>
     </section>

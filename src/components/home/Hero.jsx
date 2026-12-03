@@ -159,23 +159,6 @@ export function Hero() {
         slogan reste le plus gros élément à l'écran, mais en `<p>` : la taille
         est une affaire de composition, le niveau de titre une affaire de sens.
       */}
-      {/* LE RACCORD AVEC LA SECTION SUIVANTE.
-          La vidéo s'arrêtait net sur le fond de page : une ligne horizontale
-          en travers de l'écran, qui disait « ici finit l'image ». Ce dégradé
-          occupe les cent soixante derniers pixels du hero et va du
-          transparent au fond de page — la photographie s'y dissout au lieu
-          d'être coupée.
-
-          Il est en `bg-ink`, donc en JETON DE THÈME et non en valeur fixe :
-          c'est le seul voile de cette page qui doive se raccorder à ce qui
-          SUIT plutôt qu'assombrir ce qu'il couvre. De nuit il fond vers le
-          fond sombre, de jour vers l'ivoire ; une valeur fixe aurait laissé
-          une bande d'une couleur étrangère dans l'un des deux modes. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-b from-transparent to-ink"
-      />
-
       <div className="container-large flex flex-1 flex-col justify-end pb-12 pt-32 sm:pb-16">
         <div className="flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
           <motion.p

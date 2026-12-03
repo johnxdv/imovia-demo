@@ -2,6 +2,7 @@ import { Instagram, Linkedin } from 'lucide-react'
 import { agency } from '../../data/agency'
 import { useLangue } from '../../lib/langue'
 import { BlocEventail } from './BlocEventail'
+import { AvisClients } from './AvisClients'
 
 /**
  * EN DIRECT DE NOS RÉSEAUX.
@@ -55,6 +56,9 @@ export function BandeReseaux() {
       texte={t('accueil.reseauxTexte')}
       etiquettePrecedent={t('carrousel.precedentes')}
       etiquetteSuivant={t('carrousel.suivantes')}
+      // La bande des avis vit DANS ce bloc : une seule section, un seul
+      // aplat, un seul dégradé du haut jusqu'en bas.
+      apres={<AvisClients />}
       pied={
         <div className="sm:text-right">
           <p className="font-mono text-[0.68rem] uppercase tracking-[0.1em] text-[#F9F2E9]/55">

@@ -1,5 +1,6 @@
 import { LegalPage } from '../components/ui/LegalPage'
 import { agency } from '../data/agency'
+import { creditsPhotos } from '../data/photos'
 
 export default function MentionsLegales() {
   const { legal } = agency
@@ -47,6 +48,29 @@ export default function MentionsLegales() {
         {
           titre: 'Droit applicable',
           corps: ['Le présent site et les présentes mentions légales sont soumis au droit français.'],
+        },
+        {
+          // LES CRÉDITS SONT ICI, ET PAS SUR LES PHOTOGRAPHIES.
+          //
+          // Ils étaient inscrits en bas de chaque image. Les licences CC BY et
+          // CC BY-SA exigent de nommer l'auteur et d'indiquer la licence —
+          // elles n'exigent PAS que ce soit sur l'image elle-même : « de
+          // manière raisonnable au regard du support » est la formule, et
+          // une page de mentions légales est le support raisonnable sur un
+          // site. Une ligne de crédit en travers d'une photographie pleine
+          // page est, elle, le genre de détail qui se remarque.
+          //
+          // La liste est CONSTRUITE à partir de `src/data/photos.js` : une
+          // photo ajoutée là apparaît ici sans qu'on y pense, et une photo
+          // publiée sans son entrée reste donc impossible à oublier.
+          titre: 'Crédits photographiques',
+          corps: [
+            'Les vues du secteur publiées sur ce site proviennent de Wikimedia Commons et sont diffusées sous licence libre. Chacune est créditée ci-dessous, conformément aux conditions de sa licence.',
+            ...creditsPhotos.map(
+              (p) => `${p.lieu} — ${p.auteur}, ${p.licence} (${p.source})`,
+            ),
+            'Les photographies des biens et des conseillers appartiennent à l’agence.',
+          ],
         },
       ]}
     />

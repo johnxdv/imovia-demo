@@ -4,7 +4,6 @@ import { GrilleVilles } from '../components/home/GrilleVilles'
 import { BandeReseaux } from '../components/home/BandeReseaux'
 import { BlocEquipe } from '../components/home/BlocEquipe'
 import { ArtDeVivre } from '../components/home/ArtDeVivre'
-import { AvisClients } from '../components/home/AvisClients'
 import { availableFor } from '../lib/properties'
 import { useLangue } from '../lib/langue'
 
@@ -85,7 +84,6 @@ export default function Home() {
           mouvement — ce que l'agence publie, ce qu'on dit d'elle, qui elle
           est. Les séparer aurait dissous l'effet. */}
       <BandeReseaux />
-      <AvisClients />
 
       {/* La respiration : une photographie, pleine page, et ce qu'IMMOVIA
           met en avant. */}

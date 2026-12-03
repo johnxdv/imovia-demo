@@ -26,6 +26,7 @@ const legalFooterLinks = (t) => [
   { to: '/mentions-legales', label: t('pied.mentions') },
   { to: '/confidentialite', label: t('pied.confidentialite') },
   { to: '/plan-du-site', label: t('pied.planDuSite') },
+  { to: '/mentions-legales', label: t('pied.creditsPhotos') },
 ]
 
 // Pas d'entrée Facebook : l'agence n'a pas de page. L'icône était importée et
@@ -64,23 +65,25 @@ export function Footer() {
       sombre, et l'encre ivoire posée dessus suit la même règle.
     */
     /*
-      LE RACCORD AVEC LA SECTION DU DESSUS.
+      LE PIED DE PAGE EST UNE CARTE POSÉE SUR LE FOND DE PAGE.
 
-      Le pied de page flottait : une carte pétrole posée sur le fond ivoire,
-      juste sous un bloc bleu nuit. Trois surfaces différentes en soixante
-      pixels, et une bande claire coincée entre deux sombres — ça ne se
-      rattrapait pas.
+      J'avais essayé de le marier à la section du dessus en passant TOUT au
+      bleu nuit — enveloppe comprise. Le raccord était réussi, mais au prix
+      du reste : la page basculait dans le sombre à l'équipe et n'en sortait
+      plus, et la carte, posée sur sa propre couleur, cessait d'être une
+      carte.
 
-      L'enveloppe prend donc le MÊME bleu nuit que le bloc qui la précède,
-      et la carte le reprend aussi. Il n'y a plus de bande claire du tout :
-      la page bascule dans le sombre à l'équipe et y reste jusqu'en bas.
+      Le mariage se fait autrement, et mieux : le bloc de l'équipe est
+      devenu lui aussi une CARTE encastrée sur le fond de page. Les deux se
+      suivent donc comme deux cartes de même famille, séparées par une
+      lisière d'ivoire. C'est la répétition d'une forme qui les lie, pas la
+      fusion de leurs fonds.
 
-      LA CARTE RESTE UNE CARTE pour autant — elle garde son rayon et ses
-      marges, mais elle se distingue maintenant par une bordure et un halo
-      plutôt que par un aplat contrasté. C'est la différence entre « une
-      autre zone » et « un autre monde ».
+      Les 16 px conservés SOUS la carte ne sont pas un oubli de symétrie :
+      sans eux, elle toucherait le bas de la fenêtre et redeviendrait une
+      bande. C'est cette lisière qui dit qu'elle est posée.
     */
-    <footer className="fond-nuit px-5 pb-4 sm:px-8">
+    <footer className="bg-ink px-5 pb-4 sm:px-8">
       {/*
         LE DÉGRADÉ REPREND LES TEINTES DU PLAN D'OUVERTURE.
 
@@ -183,7 +186,12 @@ export function Footer() {
             <ColTitle>{t('pied.legales')}</ColTitle>
             <ul className="space-y-2 text-sm">
               {legalFooterLinks(t).map((l) => (
-                <li key={l.to || l.href}>
+                // La clé mêle l'adresse ET le libellé : deux entrées peuvent
+                // mener au même endroit — « Mentions légales » et « Crédits
+                // photos » pointent toutes deux vers la page légale, où les
+                // crédits figurent — et l'adresse seule ne les distinguerait
+                // pas.
+                <li key={`${l.to || l.href}-${l.label}`}>
                   {l.to ? (
                     <Link to={l.to} className={linkClass}>
                       {l.label}

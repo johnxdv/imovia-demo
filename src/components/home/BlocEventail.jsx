@@ -60,6 +60,8 @@ export function BlocEventail({
   serre = false,
   fond = 'fond-nuit',
   apres,
+  encastre = false,
+  avantTitre,
 }) {
   const reduire = useReducedMotion()
   const [actif, setActif] = useState(0)
@@ -70,18 +72,35 @@ export function BlocEventail({
 
   return (
     /*
-      `serre` supprime la respiration du HAUT. Deux blocs de même couleur
-      séparés par deux fois 112 px se lisent comme deux chapitres distincts
-      alors qu'ils n'en forment qu'un ; collés, la transition d'un titre à
-      l'autre suffit à les distinguer, et la page raccourcit d'autant.
+      DEUX FORMES POUR UNE MÊME MATIÈRE.
+
+      `serre` supprime la respiration du HAUT : deux blocs de même couleur
+      séparés par deux fois 112 px se lisent comme deux chapitres alors qu'ils
+      n'en forment qu'un.
+
+      `encastre` en fait une CARTE posée sur le fond de page — 32 px de marge,
+      un rayon — au lieu d'une bande d'un bord à l'autre. C'est la forme du
+      bloc des communes, et elle sert ici la même chose : on voit la page
+      continuer derrière, et ce qui suit (le pied de page) retrouve un fond
+      clair au lieu d'enchaîner sur un troisième aplat sombre.
     */
     <section
-      data-entete="sombre"
-      className={`overflow-hidden text-[#F9F2E9] ${fond} pb-20 sm:pb-28 ${
-        serre ? 'pt-6 sm:pt-8' : 'pt-20 sm:pt-28'
-      }`}
+      className={
+        encastre
+          ? 'bg-ink px-5 py-10 sm:px-8 sm:py-14'
+          : `overflow-hidden text-[#F9F2E9] ${fond} pb-20 sm:pb-28 ${serre ? 'pt-6 sm:pt-8' : 'pt-20 sm:pt-28'}`
+      }
     >
-      <div className="container-large">
+      <div
+        data-entete="sombre"
+        className={
+          encastre
+            ? `${fond} mx-auto w-full max-w-large overflow-hidden rounded-[10px] px-5 py-16 text-[#F9F2E9] sm:px-8 sm:py-20`
+            : 'container-large'
+        }
+      >
+        {avantTitre}
+
         <h2 className="mx-auto max-w-[20ch] text-center font-display text-display-md font-normal leading-[1.1] tracking-[-0.05em]">
           <span className="block">{titreHaut}</span>
           {titreBas ? <span className="block">{titreBas}</span> : null}
