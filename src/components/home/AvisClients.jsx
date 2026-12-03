@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
 import { Quote, Star } from 'lucide-react'
 import { avis } from '../../data/avis'
 import { useLangue } from '../../lib/langue'
+import { Eventail } from './Eventail'
 
 /**
  * LA BANDE DES AVIS — une PARTIE du bloc réseaux, et non une section.
@@ -18,12 +18,17 @@ import { useLangue } from '../../lib/langue'
  * bloc jusqu'en bas. La couture a disparu parce qu'il n'y a plus deux
  * morceaux à raccorder.
  *
- * ─── ELLE EST BEAUCOUP PLUS PETITE, ET C'EST LE POINT ───────────────────
+ * ─── MÊME GESTE, PLUS PETIT ─────────────────────────────────────────────
  *
- * Plus d'éventail, plus de flèches, plus de grand titre : une ligne de titre
- * et une rangée de cartes basses. L'éventail est le GESTE du bloc réseaux ;
- * le répéter cinquante pixels plus bas en aurait fait une figure de style au
- * lieu d'une signature. La bande se range sous lui au lieu de lui répondre.
+ * Le même éventail que les publications, aux mêmes inclinaisons, avec la même
+ * carte allumée au premier plan et les mêmes flèches. Pas une seconde
+ * animation : la MÊME, à une taille réduite. C'est `Eventail` qui la porte
+ * pour les deux, donc elles ne peuvent pas diverger.
+ *
+ * J'avais d'abord mis une rangée de cartes qui montaient une à une à
+ * l'entrée dans l'écran. C'était une deuxième idée là où il n'en fallait
+ * qu'une, et deux gestes différents dans un même bloc le coupent en deux
+ * aussi sûrement que deux couleurs.
  *
  * ─── AUCUN AVIS N'A ÉTÉ INVENTÉ ─────────────────────────────────────────
  *
@@ -63,60 +68,52 @@ function moyenne(liste) {
   return Math.round((notes.reduce((s, n) => s + n, 0) / notes.length) * 10) / 10
 }
 
-/**
- * « Est-ce que c'est entré dans l'écran ? » — une fois, et pour de bon.
- *
- * L'observateur se débranche dès qu'il a répondu oui : l'arrivée est un
- * moment, pas un état. Refaire disparaître les cartes en remontant donnerait
- * l'impression d'une page qui se défait derrière soi.
- */
-function useArriveeAuDefilement() {
-  const ref = useRef(null)
-  const [vu, setVu] = useState(false)
-
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return undefined
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      setVu(true)
-      return undefined
-    }
-    const observateur = new IntersectionObserver(
-      ([entree]) => {
-        if (entree.isIntersecting) {
-          setVu(true)
-          observateur.disconnect()
-        }
-      },
-      { rootMargin: '0px 0px -12% 0px' },
-    )
-    observateur.observe(el)
-    return () => observateur.disconnect()
-  }, [])
-
-  return { ref, vu }
-}
-
 export function AvisClients() {
   const { t } = useLangue()
   const note = moyenne(avis)
-  const { ref, vu } = useArriveeAuDefilement()
 
   const cartes = avis.length
-    ? avis.slice(0, 4)
-    : Array.from({ length: CADRES_VIDES }, (_, i) => ({ vide: true, cle: i }))
+    ? avis.map((a, i) => ({
+        cle: i,
+        contenu: (
+          <span className="flex h-full w-full flex-col justify-between p-4 text-left">
+            <Quote className="h-4 w-4 text-[#C9A66B]" strokeWidth={1.5} aria-hidden="true" />
+            <span className="font-display text-[0.95rem] leading-[1.35] tracking-[-0.01em] text-[#F9F2E9]">
+              {a.texte}
+            </span>
+            <span className="flex items-center justify-between gap-2">
+              <span className="text-[0.76rem] text-[#F9F2E9]/70">{a.auteur}</span>
+              <Etoiles note={a.note} />
+            </span>
+          </span>
+        ),
+      }))
+    : Array.from({ length: CADRES_VIDES }, (_, i) => ({
+        cle: i,
+        contenu: (
+          <>
+            <Quote className="h-5 w-5 text-[#F9F2E9]/45" strokeWidth={1.4} aria-hidden="true" />
+            <span className="font-mono text-[0.55rem] uppercase tracking-[0.14em] text-[#C9A66B]">
+              À remplir
+            </span>
+            <span className="text-[0.72rem] leading-snug text-[#F9F2E9]/40">
+              {t('accueil.avisCadreVide')}
+            </span>
+          </>
+        ),
+      }))
 
   return (
-    <div ref={ref} className="mt-16 border-t border-[#F9F2E9]/12 pt-12 sm:mt-20">
-      <div className="flex flex-wrap items-end justify-between gap-6">
-        <h3 className="font-display text-[length:clamp(1.5rem,2.6vw,2.1rem)] font-normal tracking-[-0.04em]">
+    <div className="mt-14 border-t border-[#F9F2E9]/12 pt-12 sm:mt-16">
+      <div className="flex flex-wrap items-end justify-between gap-5">
+        <h3 className="font-display text-[length:clamp(1.4rem,2.3vw,1.9rem)] font-normal tracking-[-0.04em]">
           {t('accueil.avisTitre')}{' '}
           <em className="font-normal italic">{t('accueil.avisTitreEm')}</em>
         </h3>
 
         {note !== null ? (
           <p className="flex items-center gap-3">
-            <span className="font-display text-[2.2rem] leading-none tracking-[-0.04em]">
+            <span className="font-display text-[2rem] leading-none tracking-[-0.04em]">
               {note.toLocaleString('fr-FR', { minimumFractionDigits: 1 })}
             </span>
             <span>
@@ -129,45 +126,18 @@ export function AvisClients() {
         ) : null}
       </div>
 
-      {/* Les cartes se découvrent une à une à l'entrée dans l'écran. */}
-      <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {cartes.map((a, i) => (
-          <li
-            key={a.cle ?? i}
-            style={{ transitionDelay: `${i * 110}ms` }}
-            className={`rounded-[6px] border p-5 transition-all duration-700 ease-plan ${
-              vu ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
-            } ${
-              a.vide
-                ? 'border-dashed border-[#F9F2E9]/22 bg-[#F9F2E9]/[0.03]'
-                : 'border-[#F9F2E9]/14 bg-[#F9F2E9]/[0.04]'
-            }`}
-          >
-            <Quote className="h-4 w-4 text-[#C9A66B]" strokeWidth={1.5} aria-hidden="true" />
-            {a.vide ? (
-              <>
-                <p className="mt-3 font-mono text-[0.58rem] uppercase tracking-[0.14em] text-[#C9A66B]">
-                  À remplir
-                </p>
-                <p className="mt-2 text-[0.8rem] leading-snug text-[#F9F2E9]/45">
-                  {t('accueil.avisCadreVide')}
-                </p>
-              </>
-            ) : (
-              <>
-                <p className="mt-3 text-[0.9rem] leading-relaxed text-[#F9F2E9]/85">{a.texte}</p>
-                <p className="mt-4 flex items-center justify-between gap-3 border-t border-[#F9F2E9]/10 pt-3">
-                  <span className="text-[0.82rem] text-[#F9F2E9]/70">{a.auteur}</span>
-                  <Etoiles note={a.note} />
-                </p>
-              </>
-            )}
-          </li>
-        ))}
-      </ul>
+      <div className="mt-8">
+        <Eventail
+          cartes={cartes}
+          ratio="aspect-[4/3]"
+          taille="petit"
+          etiquettePrecedent={t('carrousel.precedent')}
+          etiquetteSuivant={t('carrousel.suivant')}
+        />
+      </div>
 
       {!avis.length ? (
-        <p className="mt-6 max-w-[44rem] text-[0.86rem] leading-relaxed text-[#F9F2E9]/55">
+        <p className="mx-auto mt-7 max-w-[44rem] text-center text-[0.84rem] leading-relaxed text-[#F9F2E9]/50">
           {t('accueil.avisVides')}
         </p>
       ) : null}
