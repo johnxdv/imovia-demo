@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Clock, Phone } from 'lucide-react'
 import { useLangue } from '../../lib/langue'
 import { team } from '../../data/team'
@@ -78,6 +78,7 @@ export function BlocEquipe() {
       etiquettePrecedent={t('carrousel.precedent')}
       etiquetteSuivant={t('carrousel.suivant')}
       encastre
+      revele
       avantTitre={<Horaires />}
       apres={<Contact />}
     />
@@ -114,6 +115,43 @@ function Horaires() {
   const { t } = useLangue()
   const jour = useJourCourant()
 
+  /**
+   * LE JOUR CHOISI À LA MAIN, ET LE BALAYAGE QUI LE CONFIRME.
+   *
+   * Une cellule d'horaire n'est pas un lien : cliquer dessus ne change pas
+   * de page, et sans retour on se demande si le clic a été pris. D'où les
+   * deux effets du clic — la cellule reste allumée (liseré d'or, horaire en
+   * plein), et une bande d'or la traverse une fois.
+   *
+   * ─── POURQUOI L'ANIMATION EST RELANCÉE À LA MAIN ──────────────────────
+   *
+   * Une animation CSS ne repart pas si l'attribut qui la déclenche est déjà
+   * posé : recliquer sur la même cellule ne ferait rien. On le retire, on
+   * force un reflux en lisant `offsetWidth` — c'est la seule façon de dire
+   * au navigateur « oublie ce que tu sais de cet élément » — puis on le
+   * repose. Sans la lecture, les deux écritures seraient groupées et
+   * l'attribut n'aurait jamais semblé changer.
+   *
+   * ─── CE QUE LE CHOIX NE FAIT PAS ──────────────────────────────────────
+   *
+   * Il ne remplace pas « aujourd'hui ». La pastille verte reste sur le jour
+   * courant, toujours, même quand on en regarde un autre : c'est une
+   * information, pas une sélection. Les deux cellules peuvent être allumées
+   * en même temps, et c'est juste — l'une dit « nous sommes mardi », l'autre
+   * dit « vous regardez jeudi ».
+   */
+  const [actif, setActif] = useState(null)
+  const cellules = useRef([])
+
+  const choisir = (i) => {
+    setActif(i)
+    const el = cellules.current[i]
+    if (!el) return
+    el.removeAttribute('data-balaye')
+    void el.offsetWidth
+    el.dataset.balaye = 'oui'
+  }
+
   return (
     <div className="mb-14 sm:mb-16">
       <p className="flex items-center justify-center gap-2.5 font-mono text-[0.66rem] uppercase tracking-[0.12em] text-[#C9A66B]">
@@ -129,21 +167,29 @@ function Horaires() {
       <ul className="mx-auto mt-6 grid max-w-[54rem] grid-cols-2 overflow-hidden rounded-[8px] border border-[#F9F2E9]/12 bg-[#F9F2E9]/[0.03] sm:grid-cols-3 lg:grid-cols-6">
         {agency.hours.map((ligne, i) => {
           const cest = jour === i
+          const choisi = actif === i
           return (
-            <li
-              key={ligne.jour}
-              aria-current={cest || undefined}
-              className={[
-                'relative flex flex-col items-center gap-1.5 px-3 py-4 text-center',
-                'border-[#F9F2E9]/10 [&:not(:last-child)]:border-r',
-                'transition-colors duration-500 ease-plan',
-                cest ? 'bg-[#C9A66B]/12' : '',
-              ].join(' ')}
-            >
+            <li key={ligne.jour} className="contents">
+              <button
+                type="button"
+                ref={(el) => {
+                  cellules.current[i] = el
+                }}
+                onClick={() => choisir(i)}
+                aria-pressed={choisi}
+                aria-current={cest || undefined}
+                className={[
+                  'balayage relative flex flex-col items-center gap-1.5 overflow-hidden px-3 py-4 text-center',
+                  i < agency.hours.length - 1 ? 'border-r border-[#F9F2E9]/10' : '',
+                  'transition-colors duration-500 ease-plan',
+                  'hover:bg-[#F9F2E9]/[0.05] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A66B]',
+                  cest || choisi ? 'bg-[#C9A66B]/12' : '',
+                ].join(' ')}
+              >
               {/* Le liseré d'or du jour courant est posé en superposition :
                   une bordure réelle aurait décalé la cellule d'un pixel et
                   fait sauter toute la rangée. */}
-              {cest ? (
+              {cest || choisi ? (
                 <span
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 rounded-[2px] shadow-[inset_0_0_0_1px_rgba(201,166,107,0.5)]"
@@ -152,7 +198,7 @@ function Horaires() {
 
               <span
                 className={`flex items-center gap-1.5 font-mono text-[0.6rem] uppercase tracking-[0.14em] ${
-                  cest ? 'text-[#C9A66B]' : 'text-[#F9F2E9]/45'
+                  cest || choisi ? 'text-[#C9A66B]' : 'text-[#F9F2E9]/45'
                 }`}
               >
                 {cest ? (
@@ -178,7 +224,7 @@ function Horaires() {
                   seul. */}
               <span
                 className={`flex flex-col items-center leading-[1.3] tracking-[-0.01em] ${
-                  cest ? 'text-[#F9F2E9]' : 'text-[#F9F2E9]/70'
+                  cest || choisi ? 'text-[#F9F2E9]' : 'text-[#F9F2E9]/70'
                 }`}
               >
                 {ligne.horaire.split('/').map((moitie) => (
@@ -187,6 +233,7 @@ function Horaires() {
                   </span>
                 ))}
               </span>
+              </button>
             </li>
           )
         })}
@@ -214,8 +261,8 @@ function Horaires() {
  */
 function Contact() {
   const { t } = useLangue()
-  const gauche = photosSecteur.sarregueminesPont
-  const droite = photosSecteur.bliesAutomne
+  const gauche = photosSecteur.lacBlanc
+  const droite = photosSecteur.villaMajorelle
 
   const image = (photo, classe) => (
     <span className={`block overflow-hidden rounded-[6px] ${classe}`}>
@@ -256,16 +303,37 @@ function Contact() {
               L'adresse du lien reste `agency.phoneHref`, donc la source
               unique : le numéro affiché et le numéro composé ne peuvent pas
               diverger. */}
+          {/* LE NUMÉRO DANS SON CADRE ALLUMÉ.
+
+              Il était posé nu, en grand. C'était lisible et ça ne se voyait
+              pas : un chiffre, même gros, ne se distingue pas d'un titre
+              quand il est écrit dans la même police au milieu du même texte.
+
+              Le cadre fait ce que le corps de texte ne peut pas faire — il
+              dit « ceci est un objet, pas une phrase ». Trois couches :
+
+                le verre …… un aplat d'or très dilué qui détache le bloc du
+                             bleu nuit, sans en faire un bouton plein ;
+                la lueur …… `lueur-appel`, un halo d'or qui respire en quatre
+                             secondes et ne s'éteint jamais tout à fait ;
+                l'intitulé … « Appelez-nous » en petites capitales, au-dessus,
+                             parce qu'un numéro sans verbe est une donnée et
+                             qu'avec un verbe c'est une invitation.
+
+              Le survol intensifie l'aplat ; la lueur, elle, continue de
+              respirer au même rythme. Deux choses qui réagiraient ensemble
+              au survol feraient un bouton qui gonfle. */}
           <a
             href={agency.phoneHref}
-            className="group/t mt-7 inline-flex items-baseline gap-3 font-display text-[length:clamp(1.9rem,3.6vw,2.9rem)] font-normal tracking-[-0.04em] text-[#F9F2E9] transition-colors duration-300 ease-plan hover:text-[#C9A66B]"
+            className="lueur-appel group/t mt-8 inline-flex flex-col items-center gap-1.5 rounded-[10px] border border-[#C9A66B]/35 bg-[#C9A66B]/[0.07] px-8 py-5 transition-colors duration-500 ease-plan hover:bg-[#C9A66B]/[0.14]"
           >
-            <Phone
-              className="h-[0.8em] w-[0.8em] shrink-0 translate-y-[0.06em] text-[#C9A66B]"
-              strokeWidth={1.4}
-              aria-hidden="true"
-            />
-            <span>{agency.phone}</span>
+            <span className="flex items-center gap-2 font-mono text-[0.6rem] uppercase tracking-[0.18em] text-[#C9A66B]">
+              <Phone className="h-3 w-3" strokeWidth={1.8} aria-hidden="true" />
+              {t('accueil.appelezNous')}
+            </span>
+            <span className="font-display text-[length:clamp(1.8rem,3.3vw,2.7rem)] font-normal leading-none tracking-[-0.04em] text-[#F9F2E9] transition-colors duration-300 group-hover/t:text-[#C9A66B]">
+              {agency.phone}
+            </span>
           </a>
         </div>
 

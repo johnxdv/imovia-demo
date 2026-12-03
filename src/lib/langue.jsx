@@ -144,7 +144,9 @@ const TEXTES = {
     'Wohnungen und Gewerbeflächen, ab sofort zur Miete verfügbar.',
   ],
   'accueil.voirVentes': ['Voir tous les biens à vendre', 'Alle Verkaufsobjekte ansehen'],
-  'accueil.enLocation': ['En location', 'Zur Miete'],
+  'accueil.enLocation': ['Nos biens ', 'Unsere Objekte '],
+  'accueil.enLocationEm': ['en location.', 'zur Miete.'],
+  'accueil.badgeLouer': ['À louer', 'Zu vermieten'],
   'accueil.voirLocations': ['Voir toutes les locations', 'Alle Mietobjekte ansehen'],
   'accueil.communesTitre': ['Trouvez votre bien, ', 'Finden Sie Ihre Immobilie, '],
   'accueil.communesTitreEm': ['commune par commune.', 'Gemeinde für Gemeinde.'],
@@ -155,8 +157,8 @@ const TEXTES = {
   ],
   'accueil.aVendre': ['à vendre', 'zum Verkauf'],
   'accueil.aLouer': ['à louer', 'zur Miete'],
-  'accueil.reseauxTitreA': ['En direct', 'Direkt'],
-  'accueil.reseauxTitreB': ['de nos réseaux', 'aus unseren Netzwerken'],
+  'accueil.reseauxTitreA': ['Suivez-nous', 'Folgen Sie uns'],
+  'accueil.reseauxTitreB': ['sur Instagram', 'auf Instagram'],
   'accueil.suivreInstagram': ['Nous suivre sur Instagram', 'Uns auf Instagram folgen'],
   'accueil.publication': ['Publication', 'Beitrag'],
   'accueil.cadreVide': [
@@ -179,10 +181,6 @@ const TEXTES = {
   // seconde partie est une incise, pas une seconde phrase. Les mots sont ceux
   // de la page « À propos » de l'agence.
   'accueil.artPhraseA': ['On ne vit pas ici par hasard.', 'Man lebt nicht zufällig hier.'],
-  'accueil.artPhraseB': [
-    'Encore faut-il bien y choisir sa maison.',
-    'Man muss nur das richtige Haus wählen.',
-  ],
   'accueil.aProposIntitule': ['À propos d’IMMOVIA', 'Über IMMOVIA'],
   'accueil.faireConnaissance': ['Faire connaissance', 'Uns kennenlernen'],
   'engagement.proximite.titre': ['Proximité', 'Nähe'],
@@ -252,6 +250,7 @@ const TEXTES = {
   'accueil.parlonsA': ['Parlons de ', 'Sprechen wir über '],
   'accueil.parlonsB': ['votre projet.', 'Ihr Vorhaben.'],
   'accueil.horaires': ['Horaires', 'Öffnungszeiten'],
+  'accueil.appelezNous': ['Appelez-nous', 'Rufen Sie uns an'],
   'accueil.parlonsTexte': [
     'Une question, une visite, une estimation : passez nous voir à Diebling, ou écrivez-nous.',
     'Eine Frage, eine Besichtigung, eine Bewertung: Besuchen Sie uns in Diebling oder schreiben Sie uns.',

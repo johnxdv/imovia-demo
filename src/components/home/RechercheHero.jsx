@@ -8,11 +8,28 @@ import { SearchBar } from './SearchBar'
 /**
  * LE BLOC DE RECHERCHE DU HERO, À LA COMPOSITION DE LA RÉFÉRENCE.
  *
- * Relevé à 1440 px : deux onglets de 47 px de haut, centrés, dont l'actif est
- * en ivoire plein et l'autre transparent ; 8 px plus bas, un champ unique de
- * 474 × 53 px, rayon 4 px, ivoire, dont le centre tombe à 720 — le milieu
- * exact de l'écran. À l'intérieur : une loupe, un texte qui s'écrit tout seul,
- * et « Entrée ⏎ » poussé à droite.
+ * Relevé à 1440 px : deux onglets de 47 px de haut, centrés ; 8 px plus bas,
+ * un champ unique de 474 × 53 px dont le centre tombe à 720 — le milieu exact
+ * de l'écran. À l'intérieur : une loupe, un texte qui s'écrit tout seul, et
+ * « Entrée ⏎ » poussé à droite.
+ *
+ * ─── LE VERRE LIQUIDE A REMPLACÉ L'IVOIRE PLEIN ─────────────────────────
+ *
+ * Le relevé donnait un champ ivoire opaque et un onglet actif ivoire plein.
+ * C'était juste, et ça posait deux rectangles blancs sur un plan de drone :
+ * la vidéo s'arrêtait là où le module commençait.
+ *
+ * Les deux sont maintenant du VERRE — translucides, floutés, saturés, avec
+ * un liseré de lumière en haut et un reflet qui dérive en neuf secondes. Le
+ * plan continue derrière, déformé. Le module est posé SUR la vidéo au lieu
+ * d'être découpé dedans.
+ *
+ * L'encre a suivi : elle était brun foncé sur l'ivoire, elle est ivoire sur
+ * le verre. Un texte sombre sur un verre sombre n'aurait rien donné de
+ * lisible, et c'est le genre de détail qui décide si l'effet tient ou pas.
+ *
+ * Le rayon passe de 4 à 10-12 px : un verre à angle vif ne lit pas comme du
+ * verre — c'est la courbure qui donne l'épaisseur à l'œil.
  *
  * ─── CE QUI SE PASSE QUAND ON TAPE, ET POURQUOI C'EST FAIT AINSI ─────────
  *
@@ -171,10 +188,10 @@ export function RechercheHero() {
               aria-pressed={actif}
               onClick={() => setTransaction(value)}
               className={[
-                'h-[47px] min-w-[5.5rem] rounded-[4px] px-6 text-[1rem] transition-colors duration-300 ease-plan',
+                'verre-liquide h-[47px] min-w-[5.5rem] rounded-[10px] px-6 text-[1rem] transition-colors duration-300 ease-plan',
                 actif
-                  ? 'bg-[#F9F2E9] text-[#1A1613]'
-                  : 'text-[#F2EBDF]/80 hover:bg-white/10 hover:text-[#F2EBDF]',
+                  ? 'verre-liquide-actif text-[#F9F2E9]'
+                  : 'text-[#F2EBDF]/70 hover:text-[#F2EBDF]',
               ].join(' ')}
             >
               {label}
@@ -187,10 +204,10 @@ export function RechercheHero() {
       <form
         onSubmit={envoyer}
         style={{ '--rang': 3 }}
-        className="intro-trace-bas mt-2 flex h-[53px] w-full max-w-[474px] items-center gap-3 rounded-[4px] bg-[#F9F2E9] px-5"
+        className="verre-liquide intro-trace-bas mt-2 flex h-[53px] w-full max-w-[474px] items-center gap-3 rounded-[12px] px-5"
         role="search"
       >
-        <Search className="intro-contenu-champ h-[1.1rem] w-[1.1rem] shrink-0 text-[#1A1613]/45" strokeWidth={1.7} aria-hidden="true" />
+        <Search className="intro-contenu-champ h-[1.1rem] w-[1.1rem] shrink-0 text-[#F2EBDF]/60" strokeWidth={1.7} aria-hidden="true" />
 
         <div className="intro-contenu-champ relative min-w-0 flex-1">
           <input
@@ -203,22 +220,22 @@ export function RechercheHero() {
             // accessible, elle, est portée par `aria-label` — un lecteur
             // d'écran n'a que faire d'un exemple qui change toutes les
             // secondes.
-            className="w-full appearance-none border-0 bg-transparent p-0 text-[0.98rem] text-[#1A1613] outline-none placeholder:text-transparent focus:ring-0 [&::-webkit-search-cancel-button]:appearance-none"
+            className="w-full appearance-none border-0 bg-transparent p-0 text-[0.98rem] text-[#F9F2E9] outline-none placeholder:text-transparent focus:ring-0 [&::-webkit-search-cancel-button]:appearance-none"
           />
           {saisie === '' ? (
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 left-0 flex items-center text-[0.98rem] text-[#1A1613]/45"
+              className="pointer-events-none absolute inset-y-0 left-0 flex items-center text-[0.98rem] text-[#F2EBDF]/55"
             >
               {fantome}
-              <span className="ml-px inline-block w-px animate-caret bg-[#1A1613]/60 self-stretch my-[0.9rem]" />
+              <span className="ml-px inline-block w-px animate-caret bg-[#F2EBDF]/70 self-stretch my-[0.9rem]" />
             </span>
           ) : null}
         </div>
 
         <button
           type="submit"
-          className="intro-contenu-champ inline-flex shrink-0 items-center gap-1.5 font-mono text-[0.68rem] uppercase tracking-[0.06em] text-[#1A1613]/50 transition-colors hover:text-[#1A1613]"
+          className="intro-contenu-champ inline-flex shrink-0 items-center gap-1.5 font-mono text-[0.68rem] uppercase tracking-[0.06em] text-[#F2EBDF]/55 transition-colors hover:text-[#F2EBDF]"
         >
           {t('recherche.entree')}
           <CornerDownLeft className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />

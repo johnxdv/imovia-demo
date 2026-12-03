@@ -14,8 +14,6 @@ import {
   nombreVente,
   typesLocation,
   typesVente,
-  villesLocation,
-  villesVente,
 } from '../../lib/sousMenus'
 import {
   BANDES,
@@ -52,7 +50,6 @@ const sousMenu = (t) => ({
     colonnes: [
       { titre: t('menu.parType'), entrees: typesVente },
       { titre: t('menu.parBudget'), entrees: budgetsVente },
-      { titre: t('menu.parCommune'), entrees: villesVente },
     ],
     sortie: { label: t('menu.voirTout'), href: '/acheter' },
     cartes: [
@@ -70,7 +67,6 @@ const sousMenu = (t) => ({
     colonnes: [
       { titre: t('menu.parType'), entrees: typesLocation },
       { titre: t('menu.parBudget'), entrees: budgetsLocation },
-      { titre: t('menu.parCommune'), entrees: villesLocation },
     ],
     sortie: { label: t('menu.voirTout'), href: '/louer' },
     cartes: [
@@ -107,15 +103,6 @@ const sousMenu = (t) => ({
           { label: t('nav.journal'), href: '/blog' },
         ],
       },
-      {
-        titre: t('menu.secteur'),
-        entrees: [
-          {
-            label: `${COMMUNE_QUARTIERS} — ${quartiersSarreguemines.length} ${t('menu.quartiersCourt')}`,
-            href: '/quartiers-sarreguemines',
-          },
-        ],
-      },
     ],
     cartes: [
       { photo: photosSecteur.bliesVallee, label: t('nav.equipe'), href: '/equipe', grand: true },
@@ -140,16 +127,102 @@ const sousMenu = (t) => ({
  * mobile ; la barre, elle, a ses propres entrées, parce qu'elle n'a pas le
  * même travail à faire.
  */
-const navBarre = [
+/**
+ * LES QUATRE ENTRÉES, ET LA LIGNE DE PARTAGE.
+ *
+ * Les trois premières nomment une TRANSACTION — acheter, louer, vendre. La
+ * quatrième nomme la MAISON. Ce n'est pas la même chose, et sur l'accueil la
+ * barre le montre : les trois verbes restent à gauche, « L'agence » passe à
+ * droite du logo, avec « Contact ».
+ *
+ * Trois éléments de même nature à gauche, trois de même nature à droite, le
+ * logo entre les deux : la barre se lit alors comme une balance. À quatre
+ * contre deux, elle penchait.
+ *
+ * Dès qu'on quitte la vidéo, les quatre se regroupent à gauche. Sur une page
+ * intérieure, la barre doit tenir le moins de place possible — ce n'est plus
+ * un décor, c'est un outil.
+ */
+const navTransaction = [
   { to: '/acheter', cle: 'nav.acheter' },
   { to: '/louer', cle: 'nav.louer' },
   { to: '/vendre', cle: 'nav.vendre' },
-  { to: '/equipe', cle: 'menu.agence' },
 ]
+
+const navAgence = { to: '/equipe', cle: 'menu.agence' }
+
+const navBarre = [...navTransaction, navAgence]
 
 const CLE_NAV = Object.fromEntries(navBarre.map((i) => [i.to, i.cle]))
 
 const ICONES_RESEAU = { Instagram, LinkedIn: Linkedin }
+
+/**
+ * UNE ENTRÉE DE LA BARRE — lien, panneau déroulant, soulignement.
+ *
+ * Extraite parce qu'elle est désormais rendue à DEUX ENDROITS : dans le
+ * groupe de gauche, et — sur la vidéo d'accueil — dans celui de droite pour
+ * « L'agence ». L'écrire deux fois aurait garanti que les deux versions
+ * divergent au premier réglage.
+ *
+ * Le survol ouvre le panneau quand il y en a un, et le FOCUS aussi : au
+ * clavier, on doit pouvoir atteindre le contenu d'un menu sans souris.
+ * `annulerFermeture` arrête la fermeture différée déclenchée en quittant la
+ * barre — sans elle, traverser un trou de deux pixels entre deux entrées
+ * refermerait le panneau sous le curseur.
+ */
+function EntreeBarre({ item, rang, t, panneaux, panneau, setPanneau, annulerFermeture, encreSombre }) {
+  // `panneaux` est passé en argument et non lu d'une constante de module :
+  // la table des panneaux est construite à partir de `t`, donc elle dépend de
+  // la langue et ne peut pas vivre hors du composant.
+  const aUnPanneau = Boolean(panneaux[item.to])
+  const label = CLE_NAV[item.to] ? t(CLE_NAV[item.to]) : item.label
+
+  return (
+    <div
+      className="intro-trace-haut"
+      style={{ '--rang': rang }}
+      onMouseEnter={() => {
+        annulerFermeture()
+        setPanneau(aUnPanneau ? item.to : null)
+      }}
+    >
+      <NavLink
+        to={item.to}
+        end={item.end}
+        onFocus={() => setPanneau(aUnPanneau ? item.to : null)}
+        aria-expanded={aUnPanneau ? panneau === item.to : undefined}
+        className={({ isActive }) =>
+          [
+            'relative inline-flex items-center gap-1.5 whitespace-nowrap py-1 text-[0.95rem]',
+            // Courbe relevée chez la référence : color .35s
+            // cubic-bezier(.32,.72,0,1).
+            'transition-colors duration-[350ms] ease-[cubic-bezier(0.32,0.72,0,1)]',
+            'after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left',
+            'after:scale-x-0 after:bg-brass after:transition-transform after:duration-300 after:ease-plan',
+            'hover:after:scale-x-100',
+            isActive || panneau === item.to
+              ? `after:scale-x-100 ${encreSombre ? 'text-brass' : 'text-[#C9A66B]'}`
+              : encreSombre
+                ? 'text-stone/80 hover:text-stone'
+                : 'text-[#F2EBDF]/85 hover:text-[#F2EBDF]',
+          ].join(' ')
+        }
+      >
+        {label}
+        {aUnPanneau ? (
+          <ChevronDown
+            className={`h-3.5 w-3.5 transition-transform duration-300 ease-plan ${
+              panneau === item.to ? 'rotate-180' : ''
+            }`}
+            strokeWidth={1.8}
+            aria-hidden="true"
+          />
+        ) : null}
+      </NavLink>
+    </div>
+  )
+}
 
 function Wordmark({ onClick, surFond }) {
   return (
@@ -277,6 +350,44 @@ export function Navbar() {
    * `useSurfaceSousEntete` dit ce qui passe dessous ; le menu ouvert force
    * l'encre claire, parce que son panneau est brun.
    */
+  /**
+   * « ESTIMER MON BIEN » N'EST PAS À DEUX ENDROITS À LA FOIS.
+   *
+   * Sur l'accueil, tant qu'on est devant la vidéo, le bouton vit AU MILIEU
+   * DU PLAN — grand, doré, avec sa lueur qui respire (voir `Hero`). Le
+   * mettre en même temps en haut à droite de la barre aurait fait deux
+   * appels identiques dans le même écran, dont le plus petit aurait gagné :
+   * c'est celui qu'on voit en premier, et il désamorce l'autre.
+   *
+   * Dès qu'on descend sous la vidéo, le grand bouton sort de l'écran et
+   * celui de la barre prend le relais. On n'est jamais sans, on n'en a
+   * jamais deux.
+   *
+   * ─── POURQUOI UNE MESURE ET PAS UN OBSERVATEUR ────────────────────────
+   *
+   * Le hero fait une hauteur d'écran. La barre en couvre 94 px, et on veut
+   * que la bascule ait lieu un peu AVANT que le bouton du plan ne
+   * disparaisse — sans quoi il y aurait un moment sans aucun des deux. Un
+   * `IntersectionObserver` sur le hero aurait basculé exactement au bord ;
+   * ici on choisit le point.
+   */
+  const [heroVisible, setHeroVisible] = useState(pathname === '/')
+
+  useEffect(() => {
+    if (pathname !== '/') {
+      setHeroVisible(false)
+      return undefined
+    }
+    const relire = () => setHeroVisible(window.scrollY < window.innerHeight - 180)
+    relire()
+    window.addEventListener('scroll', relire, { passive: true })
+    window.addEventListener('resize', relire)
+    return () => {
+      window.removeEventListener('scroll', relire)
+      window.removeEventListener('resize', relire)
+    }
+  }, [pathname])
+
   const surfaceSombre = useSurfaceSousEntete(pathname) === SOMBRE
   const menuOuvert = Boolean(panneau)
   // L'encre est sombre quand la surface dessous est claire. Le menu ouvert
@@ -326,62 +437,45 @@ export function Navbar() {
         <span aria-hidden="true" className="intro-filet" />
 
         <div className="container-large">
-          <div className="relative z-10 grid h-[72px] grid-cols-[auto_1fr_auto] items-center gap-4 lg:h-[94px] lg:grid-cols-[1fr_auto_1fr]">
-            {/* ---- Gauche : la navigation ------------------------------- */}
+          <div className={`relative z-10 grid h-[72px] grid-cols-[auto_1fr_auto] items-center gap-4 lg:h-[94px] lg:grid-cols-[1fr_auto_1fr] ${
+              // Sur la vidéo, le logo garde ses distances : « L’agence »
+              // est passée juste à sa droite, et deux mots qui se touchent
+              // se lisent comme un seul.
+              heroVisible ? 'lg:gap-9' : ''
+            }`}>
+            {/* ---- Gauche : les transactions ---------------------------
+                Sur la vidéo, « L'agence » n'est pas ici : elle est passée de
+                l'autre côté du logo (voir `navAgence` plus haut). Les gabarits
+                d'écart sont plus larges aussi — le hero a de la place, et une
+                barre qui respire sur une image de drone n'est pas la même
+                chose qu'une barre posée sur un tableau de biens. */}
             <nav
               aria-label="Navigation principale"
-              className="hidden items-center gap-10 xl:gap-[5.25rem] lg:flex"
+              className={`hidden items-center lg:flex ${
+                // Sur la vidéo, les trois verbes se répartissent sur TOUTE la
+                // colonne : « Acheter » tient la marge, « Vendre » s'arrête à
+                // un écart de grille du logo — exactement comme « L'agence »
+                // de l'autre côté. C'est ce qui rend la barre symétrique, et
+                // c'est ce qu'un écart fixe ne pouvait pas donner : il laissait
+                // les trois tassés à gauche et un grand vide avant le logo.
+                heroVisible
+                  ? 'gap-8 lg:w-full lg:justify-between'
+                  : 'gap-10 xl:gap-[5.25rem]'
+              }`}
             >
-              {navBarre.map((item, i) => {
-                const aUnPanneau = Boolean(PANNEAUX[item.to])
-                const label = CLE_NAV[item.to] ? t(CLE_NAV[item.to]) : item.label
-
-                return (
-                  <div
-                    key={item.to}
-                    className="intro-trace-haut"
-                    style={{ '--rang': i }}
-                    onMouseEnter={() => {
-                      annulerFermeture()
-                      setPanneau(aUnPanneau ? item.to : null)
-                    }}
-                  >
-                    <NavLink
-                      to={item.to}
-                      end={item.end}
-                      onFocus={() => setPanneau(aUnPanneau ? item.to : null)}
-                      aria-expanded={aUnPanneau ? panneau === item.to : undefined}
-                      className={({ isActive }) =>
-                        [
-                          'relative inline-flex items-center gap-1.5 whitespace-nowrap py-1 text-[0.95rem]',
-                          // Courbe relevée chez la référence : color .35s
-                          // cubic-bezier(.32,.72,0,1).
-                          'transition-colors duration-[350ms] ease-[cubic-bezier(0.32,0.72,0,1)]',
-                          'after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left',
-                          'after:scale-x-0 after:bg-brass after:transition-transform after:duration-300 after:ease-plan',
-                          'hover:after:scale-x-100',
-                          isActive || panneau === item.to
-                            ? `after:scale-x-100 ${encreSombre ? 'text-brass' : 'text-[#C9A66B]'}`
-                            : encreSombre
-                              ? 'text-stone/80 hover:text-stone'
-                              : 'text-[#F2EBDF]/85 hover:text-[#F2EBDF]',
-                        ].join(' ')
-                      }
-                    >
-                      {label}
-                      {aUnPanneau ? (
-                        <ChevronDown
-                          className={`h-3.5 w-3.5 transition-transform duration-300 ease-plan ${
-                            panneau === item.to ? 'rotate-180' : ''
-                          }`}
-                          strokeWidth={1.8}
-                          aria-hidden="true"
-                        />
-                      ) : null}
-                    </NavLink>
-                  </div>
-                )
-              })}
+              {(heroVisible ? navTransaction : navBarre).map((item, i) => (
+                <EntreeBarre
+                  key={item.to}
+                  item={item}
+                  rang={i}
+                  t={t}
+                  panneaux={PANNEAUX}
+                  panneau={panneau}
+                  setPanneau={setPanneau}
+                  annulerFermeture={annulerFermeture}
+                  encreSombre={encreSombre}
+                />
+              ))}
             </nav>
 
             {/* ---- Centre : le logo --------------------------------------
@@ -392,8 +486,45 @@ export function Navbar() {
               <Wordmark onClick={() => setOpen(false)} surFond={encreSombre} />
             </div>
 
-            {/* ---- Droite : journal, contact, réglages, action ---------- */}
-            <div className="intro-trace-haut flex items-center justify-end gap-3 sm:gap-5" style={{ '--rang': 5 }}>
+            {/* ---- Droite : l'agence, le contact, les réglages ----------
+
+                SUR LA VIDÉO, LE GROUPE S'ÉTALE (`justify-between`) au lieu de
+                se tasser à droite. « L'agence » se cale alors contre le bord
+                gauche de sa colonne — donc à un écart de grille du logo,
+                exactement comme « Vendre » de l'autre côté — et les réglages
+                tiennent le bord droit. La barre devient symétrique : trois
+                repères à gauche, le logo, trois à droite.
+
+                Ailleurs, le groupe se tasse à droite comme avant : sur une
+                page intérieure, l'espace de la barre sert au contenu. */}
+            <div
+              className={`intro-trace-haut flex items-center ${
+                heroVisible
+                  ? 'w-full justify-end gap-5 sm:gap-8 lg:justify-between'
+                  : 'justify-end gap-3 sm:gap-5'
+              }`}
+              style={{ '--rang': 5 }}
+            >
+              {/* « L'agence », à droite du logo — mais seulement sur la
+                  vidéo. Rendue ici plutôt que déplacée par CSS : l'ordre du
+                  DOM est l'ordre de tabulation, et un lien qui se lirait au
+                  clavier à gauche alors qu'il s'affiche à droite est
+                  exactement le genre de piège qu'on ne voit jamais à l'œil. */}
+              {heroVisible ? (
+                <nav aria-label="L’agence" className="hidden lg:block">
+                  <EntreeBarre
+                    item={navAgence}
+                    rang={3}
+                    t={t}
+                    panneaux={PANNEAUX}
+                    panneau={panneau}
+                    setPanneau={setPanneau}
+                    annulerFermeture={annulerFermeture}
+                    encreSombre={encreSombre}
+                  />
+                </nav>
+              ) : null}
+
               {/* LE JOURNAL ET LES FAVORIS ONT QUITTÉ LA BARRE.
                   Le journal reste atteignable depuis le panneau « L'agence »
                   et le pied de page ; les favoris depuis le volet mobile et le
@@ -432,10 +563,33 @@ export function Navbar() {
 
               {/* « Estimer mon bien » reste : c'est l'entrée du tunnel
                   d'estimation, et la référence n'a pas d'équivalent à préserver
-                  — chez elle, « Estimation » n'est qu'un lien de navigation. */}
+                  — chez elle, « Estimation » n'est qu'un lien de navigation.
+
+                  Il s'efface tant que la vidéo d'accueil tient l'écran : le
+                  grand bouton posé au milieu du plan dit déjà la même chose,
+                  en plus fort. Voir `heroVisible` plus haut.
+
+                  L'effacement est une OPACITÉ accompagnée de
+                  `pointer-events`, pas un démontage : retirer le bouton du
+                  DOM ferait sauter la grille de la barre à chaque bascule,
+                  et le logo, qui tient le milieu, tremblerait. */}
               <Link
                 to="/estimer"
-                className="group/est hidden items-center gap-2 rounded-[4px] bg-brass px-5 py-2.5 text-[0.85rem] text-sur-or transition-colors duration-300 ease-plan hover:bg-brass/90 md:inline-flex"
+                tabIndex={heroVisible ? -1 : undefined}
+                aria-hidden={heroVisible || undefined}
+                className={[
+                  'group/est items-center gap-2 rounded-[4px] bg-brass px-5 py-2.5 text-[0.85rem] text-sur-or',
+                  'transition-[opacity,transform,background-color] duration-500 ease-plan hover:bg-brass/90',
+                  // Sur la vidéo il sort DE LA MISE EN PAGE, et pas seulement
+                  // de la vue : laissé en `opacity-0`, il occupait encore sa
+                  // largeur et poussait tout le groupe de droite vers le
+                  // logo, jusqu'à coller « L'agence » contre lui.
+                  //
+                  // Le logo, lui, ne bouge pas pour autant : la grille est en
+                  // `1fr auto 1fr`, et deux colonnes souples restent égales
+                  // quoi qu'on mette dedans.
+                  heroVisible ? 'hidden' : 'hidden opacity-100 md:inline-flex',
+                ].join(' ')}
               >
                 {t('entete.estimerMonBien')}
                 <ArrowRight

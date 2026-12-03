@@ -1,3 +1,4 @@
+import { enMots, useRevele } from '../../lib/useRevele'
 import { Eventail } from './Eventail'
 
 /**
@@ -34,7 +35,10 @@ export function BlocEventail({
   apres,
   encastre = false,
   avantTitre,
+  revele = false,
 }) {
+  const reveleRef = useRevele()
+
   if (!cartes.length) return null
 
   return (
@@ -59,21 +63,44 @@ export function BlocEventail({
       }
     >
       <div
+        ref={reveleRef}
         data-entete="sombre"
-        className={
+        className={[
           encastre
             ? `${fond} mx-auto w-full max-w-large overflow-hidden rounded-[10px] px-5 py-16 text-[#F9F2E9] sm:px-8 sm:py-20`
-            : 'container-large'
-        }
+            : 'container-large',
+          revele ? 'revele' : '',
+        ].join(' ')}
       >
-        {avantTitre}
+        {revele ? (
+          <div className="revele-bloc" style={{ '--rang': 0 }}>
+            {avantTitre}
+          </div>
+        ) : (
+          avantTitre
+        )}
 
+        {/* LE TITRE S'ÉCRIT, OU NE S'ÉCRIT PAS.
+
+            Sous `revele`, chaque mot monte de derrière sa ligne, décalé de
+            62 ms sur le précédent. La numérotation de la seconde ligne
+            reprend là où la première s'arrête — sinon les deux lignes
+            partiraient ensemble et le geste n'aurait plus de sens de
+            lecture.
+
+            Les autres blocs gardent un titre posé : trois sections qui
+            s'écriraient l'une après l'autre feraient un site qui se raconte
+            au lieu d'un site qui se montre. */}
         <h2 className="mx-auto max-w-[20ch] text-center font-display text-display-md font-normal leading-[1.1] tracking-[-0.05em]">
-          <span className="block">{titreHaut}</span>
-          {titreBas ? <span className="block">{titreBas}</span> : null}
+          <span className="block">{revele ? enMots(titreHaut) : titreHaut}</span>
+          {titreBas ? (
+            <span className="block">
+              {revele ? enMots(titreBas, String(titreHaut).split(' ').length) : titreBas}
+            </span>
+          ) : null}
         </h2>
 
-        <div className="mt-10 sm:mt-12">
+        <div className={`mt-10 sm:mt-12 ${revele ? 'revele-bloc' : ''}`} style={{ '--rang': 7 }}>
           <Eventail
             cartes={cartes}
             ratio={ratio}
@@ -83,7 +110,12 @@ export function BlocEventail({
         </div>
 
         {texte || pied ? (
-          <div className="mt-10 flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
+          <div
+            className={`mt-10 flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between ${
+              revele ? 'revele-bloc' : ''
+            }`}
+            style={{ '--rang': 8 }}
+          >
             {texte ? (
               <p className="max-w-[22rem] text-[0.92rem] leading-relaxed text-[#F9F2E9]/70">
                 {texte}
@@ -95,7 +127,13 @@ export function BlocEventail({
           </div>
         ) : null}
 
-        {apres}
+        {revele ? (
+          <div className="revele-bloc" style={{ '--rang': 9 }}>
+            {apres}
+          </div>
+        ) : (
+          apres
+        )}
       </div>
     </section>
   )

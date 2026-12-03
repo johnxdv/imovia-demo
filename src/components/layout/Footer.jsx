@@ -3,8 +3,7 @@ import { Phone, MapPin, Mail, Instagram, Linkedin } from 'lucide-react'
 import { agency } from '../../data/agency'
 import { useLangue } from '../../lib/langue'
 import { latestAvailable } from '../../lib/properties'
-import logoUrl from '../../assets/logo.png'
-import logoWebp from '../../assets/logo.webp'
+import { LogoDessine } from '../ui/LogoDessine'
 
 // Colonne « Informations » — ordre et intitulés imposés.
 const infoLinks = (t) => [
@@ -251,27 +250,18 @@ export function Footer() {
             monte, l'or du logo descend, et la signature paraît sortir de la
             matière au lieu d'être collée dessus.
 
-            `aria-hidden` ET `alt=""` : le nom de l'agence est déjà annoncé
-            par le copyright juste au-dessus. Le faire lire une seconde fois
-            à voix haute n'apporterait rien — c'est une image décorative au
-            sens strict.
+            IL EST DESSINÉ, PAS PHOTOGRAPHIÉ. Le PNG d'origine fait 520 px
+            de large ; étiré à 1 376, il montrait sa trame sur toutes les
+            diagonales. `LogoDessine` est le même tracé, relevé au pixel sur
+            ce PNG et redessiné en courbes — net à n'importe quelle taille,
+            et qui s'écrit au trait quand on arrive dessus.
 
-            `select-none` parce qu'une image qui se surligne au passage d'un
-            double-clic sur le copyright fait sale, et `pointer-events-none`
-            pour qu'elle ne capte rien : elle ne mène nulle part.
+            `decoratif` : le nom de l'agence est déjà annoncé par le
+            copyright juste au-dessus. Le faire lire une seconde fois n'y
+            ajouterait rien.
             ════════════════════════════════════════════════════════════════ */}
         <div className="relative -mx-6 -mb-6 mt-12 sm:-mx-8 sm:-mb-7 sm:mt-14">
-          <picture>
-            <source type="image/webp" srcSet={logoWebp} />
-            <img
-              src={logoUrl}
-              alt=""
-              aria-hidden="true"
-              width={520}
-              height={84}
-              className="pointer-events-none w-full select-none"
-            />
-          </picture>
+          <LogoDessine decoratif className="block w-full" />
         </div>
       </div>
     </footer>

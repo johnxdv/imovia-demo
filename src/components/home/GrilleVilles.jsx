@@ -267,22 +267,6 @@ export function GrilleVilles() {
           ) : null}
         </div>
 
-        {/* Le lien de sortie, centré et souligné — et non une pilule : la
-            référence met une pilule au bout d'un carrousel de biens, un lien
-            souligné au bout de ses villes. */}
-        <div className="mt-12 text-center sm:mt-16">
-          <Link
-            to="/acheter"
-            className="group/v inline-flex items-center gap-2 text-[0.95rem] text-[#F9F2E9] underline decoration-[#F9F2E9]/35 underline-offset-[6px] transition-colors hover:decoration-[#F9F2E9]"
-          >
-            {t('accueil.toutesCommunes')} ({villes.length})
-            <ArrowRight
-              className="h-4 w-4 transition-transform duration-300 ease-plan group-hover/v:translate-x-1"
-              strokeWidth={1.5}
-              aria-hidden="true"
-            />
-          </Link>
-          </div>
         </div>
       </div>
     </section>

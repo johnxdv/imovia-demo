@@ -459,6 +459,321 @@
   }
 
   /* ══════════════════════════════════════════════════════════════════════
+     LE VERRE LIQUIDE.
+
+     Une surface translucide posée sur la vidéo : le plan continue derrière,
+     flouté et saturé, et c'est le flou qui fait le verre. Sans lui on n'a
+     qu'un aplat semi-transparent, qui donne l'impression d'un calque mal
+     réglé plutôt que d'une matière.
+
+     ─── POURQUOI LE VERRE EST TEINTÉ SOMBRE ───────────────────────────
+
+     Un verre clair aurait été plus fidèle à l'idée, et illisible : la vidéo
+     passe du feuillage noir à une façade en plein soleil, et une encre
+     ivoire posée sur un verre clair disparaît dès que le plan s'éclaircit.
+     La teinte sombre (12 % de bleu nuit) donne au texte un appui constant
+     quoi qu'il se passe derrière — on garde la translucidité, on perd le
+     risque.
+
+     ─── LES TROIS ARÊTES ───────────────────────────────────────────────
+
+     Une vraie plaque de verre ne se signale pas par son fond mais par ses
+     BORDS : la lumière s'y concentre. D'où les trois `inset` du
+     `box-shadow` — un liseré vif en haut, un plus sourd en bas, et un halo
+     intérieur diffus qui arrondit l'ensemble. C'est ce qui donne l'épaisseur.
+
+     ─── LE REFLET QUI DÉRIVE ───────────────────────────────────────────
+
+     `::before` est une bande de lumière oblique qui traverse la surface en
+     neuf secondes. Très faible — 10 % au plus fort. On ne la voit pas
+     passer, on constate que la surface n'est pas morte. C'est ce qui fait
+     la différence entre « du verre » et « du verre liquide ».
+
+     Elle s'arrête sous `prefers-reduced-motion`, et le verre reste du verre.
+     ══════════════════════════════════════════════════════════════════════ */
+  .verre-liquide {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background-color: rgb(12 20 32 / 0.3);
+    backdrop-filter: blur(18px) saturate(165%);
+    -webkit-backdrop-filter: blur(18px) saturate(165%);
+    box-shadow:
+      inset 0 1px 0 0 rgb(255 255 255 / 0.32),
+      inset 0 -1px 0 0 rgb(255 255 255 / 0.08),
+      inset 0 0 22px 0 rgb(255 255 255 / 0.07),
+      0 12px 34px -14px rgb(0 0 0 / 0.6);
+    border: 1px solid rgb(255 255 255 / 0.18);
+  }
+
+  .verre-liquide::before {
+    content: '';
+    position: absolute;
+    inset: -60% -20%;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      104deg,
+      transparent 32%,
+      rgb(255 255 255 / 0.1) 47%,
+      rgb(255 255 255 / 0.02) 56%,
+      transparent 68%
+    );
+    animation: verre-reflet 9s linear infinite;
+  }
+
+  @keyframes verre-reflet {
+    from {
+      transform: translateX(-38%);
+    }
+    to {
+      transform: translateX(38%);
+    }
+  }
+
+  /* LE VERRE DORÉ — même matière, autre teinte.
+
+     Le verre du module de recherche est neutre : il ne doit rien réclamer.
+     Celui-ci réclame. L'aplat passe de bleu nuit à or dilué, les arêtes
+     s'allument en or, et la lueur de `lueur-appel` se charge du reste.
+
+     Il reste du VERRE : la vidéo passe derrière, floutée. Un bouton d'or
+     plein aurait été plus voyant encore, et aurait cessé d'appartenir au
+     plan — c'est ce qu'il était, et c'est ce qu'on lui reprochait.
+
+     L'encre est ivoire et non brune : sur un verre translucide, l'encre
+     sombre perd son fond dès que la vidéo s'assombrit. */
+  .verre-liquide-or {
+    background-color: rgb(201 166 107 / 0.42);
+    border-color: rgb(250 236 205 / 0.7);
+    box-shadow:
+      inset 0 1px 0 0 rgb(255 250 238 / 0.7),
+      inset 0 -1px 0 0 rgb(201 166 107 / 0.35),
+      inset 0 0 34px 0 rgb(255 243 218 / 0.26),
+      0 14px 40px -12px rgb(0 0 0 / 0.55);
+  }
+
+  .verre-liquide-or:hover {
+    background-color: rgb(216 182 124 / 0.56);
+  }
+
+  /* L'onglet actif est la MÊME matière, plus dense : c'est le contraste de
+     densité qui dit lequel est choisi, pas un changement de nature. Mettre
+     un aplat plein en face d'un verre aurait cassé le groupe en deux. */
+  .verre-liquide-actif {
+    background-color: rgb(249 242 233 / 0.22);
+    box-shadow:
+      inset 0 1px 0 0 rgb(255 255 255 / 0.5),
+      inset 0 -1px 0 0 rgb(255 255 255 / 0.12),
+      inset 0 0 26px 0 rgb(255 255 255 / 0.12),
+      0 12px 34px -14px rgb(0 0 0 / 0.6);
+    border-color: rgb(255 255 255 / 0.4);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .verre-liquide::before {
+      animation: none;
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     LA RÉVÉLATION AU DÉFILEMENT.
+
+     Deux gestes, un seul déclencheur. Le conteneur porte `.revele` ; un
+     observateur lui pose `data-vu="oui"` quand il entre dans l'écran, et
+     tout ce qu'il contient part en même temps, décalé par `--rang`.
+
+     ─── LES MOTS MONTENT DE DERRIÈRE UNE LIGNE ────────────────────────
+
+     `.revele-mot` est une fenêtre qui ne laisse rien dépasser ;
+     `.revele-mot > span` est le mot, posé 110 % plus bas. Quand il remonte,
+     on ne le voit pas arriver par en dessous — il APPARAÎT, comme s'il
+     s'écrivait sur une ligne. C'est le seul moyen d'obtenir ce geste sans
+     masque ni filtre : la fenêtre fait tout le travail.
+
+     Les 110 % ne sont pas 100 % : les jambages (p, g, j) descendent sous la
+     ligne de base, et à 100 % on en verrait le bas dépasser avant le départ.
+
+     ─── LES BLOCS MONTENT ET SE RÉVÈLENT ──────────────────────────────
+
+     `.revele-bloc` est plus simple — dix-huit pixels et une opacité. Il sert
+     à tout ce qui n'est pas du texte : un bandeau d'horaires qui se
+     décomposerait en mots n'aurait aucun sens.
+
+     ─── LE DÉCALAGE EST UN MULTIPLICATEUR, PAS UNE LISTE ──────────────
+
+     `--rang` est posé en style sur chaque élément et multiplie un pas fixe.
+     Écrire les délais un par un aurait obligé à les renuméroter à chaque
+     mot ajouté au titre.
+     ══════════════════════════════════════════════════════════════════════ */
+  .revele-mot {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+  }
+
+  .revele-mot > span {
+    display: inline-block;
+    transform: translateY(110%);
+    transition:
+      transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--rang, 0) * 62ms);
+  }
+
+  .revele[data-vu='oui'] .revele-mot > span {
+    transform: translateY(0);
+  }
+
+  .revele-bloc {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 900ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--rang, 0) * 90ms);
+  }
+
+  .revele[data-vu='oui'] .revele-bloc {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .revele-mot > span,
+    .revele-bloc {
+      transform: none;
+      opacity: 1;
+      transition: none;
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     LE LOGO QUI S'ÉCRIT.
+
+     Chaque lettre est un chemin dont la longueur a été renormalisée à 1 par
+     `pathLength`. Un tiret de longueur 1, décalé de 1, est entièrement hors
+     du chemin : rien ne s'affiche. On ramène le décalage à 0 et le trait
+     apparaît de son début vers sa fin, comme sous une pointe de stylo.
+
+     LA COURBE EST PRESQUE LINÉAIRE — `cubic-bezier(.33,0,.1,1)` — et c'est
+     ce qui fait la main. Une courbe franchement amortie donnerait un trait
+     qui part vite et finit en glissant : un effet de machine. Une main pose
+     la pointe, tire, et relève ; la vitesse est à peu près constante sur la
+     longueur du trait.
+
+     Le trait reste, évidemment : une fois écrit, le logo est un logo.
+
+     Sous « mouvement réduit », tout est tracé d'emblée. Un logo qui refuse
+     de s'afficher parce qu'on a demandé moins d'animation serait le pire
+     des résultats.
+     ══════════════════════════════════════════════════════════════════════ */
+  .logo-dessine path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition-property: stroke-dashoffset;
+    transition-timing-function: cubic-bezier(0.33, 0, 0.1, 1);
+  }
+
+  .logo-dessine[data-vu='oui'] path {
+    stroke-dashoffset: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .logo-dessine path {
+      stroke-dashoffset: 0;
+      transition: none;
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     LA LUEUR D'APPEL.
+
+     Un halo d'or qui respire autour d'un élément — le cadre du numéro de
+     téléphone, le bouton d'estimation posé sur la vidéo. Même principe que
+     `.carte-allumee`, mais la lueur est ici PLUS LARGE et PLUS LENTE :
+     quatre secondes et quarante pixels de diffusion. Un bouton qui
+     clignoterait vite dirait « alerte » ; celui-ci dit « par ici ».
+
+     L'opacité ne descend jamais à zéro. Une lueur qui s'éteint franchement
+     clignote, et un clignotement est une alarme.
+     ══════════════════════════════════════════════════════════════════════ */
+  .lueur-appel {
+    animation: lueur-appel 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  @keyframes lueur-appel {
+    0%,
+    100% {
+      box-shadow:
+        0 0 0 1px rgb(201 166 107 / 0.42),
+        0 0 22px -4px rgb(201 166 107 / 0.3);
+    }
+    50% {
+      box-shadow:
+        0 0 0 1px rgb(201 166 107 / 0.75),
+        0 0 44px -2px rgb(201 166 107 / 0.52);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lueur-appel {
+      animation: none;
+      box-shadow:
+        0 0 0 1px rgb(201 166 107 / 0.55),
+        0 0 30px -6px rgb(201 166 107 / 0.35);
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     LE BALAYAGE D'UNE CELLULE D'HORAIRE.
+
+     Au clic sur un jour, une bande d'or traverse la cellule de gauche à
+     droite en 700 ms. C'est un accusé de réception : on a cliqué sur
+     quelque chose qui n'est pas un lien, rien ne change de page, et sans ce
+     balayage on se demanderait si le clic a été pris.
+
+     Il est rejoué à chaque clic — y compris sur la même cellule — en
+     retirant puis reposant l'attribut après un reflux. Une animation CSS ne
+     se relance pas toute seule si la classe est déjà là.
+     ══════════════════════════════════════════════════════════════════════ */
+  .balayage::after {
+    content: '';
+    @apply pointer-events-none absolute inset-0;
+    background: linear-gradient(
+      100deg,
+      transparent 0%,
+      rgb(201 166 107 / 0.42) 48%,
+      transparent 100%
+    );
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+
+  .balayage[data-balaye='oui']::after {
+    animation: balayage 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes balayage {
+    0% {
+      opacity: 0;
+      transform: translateX(-100%);
+    }
+    18% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .balayage[data-balaye='oui']::after {
+      animation: none;
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
      LE FILET QUI SE DÉROULE.
 
      La bande des avis est séparée des publications par un simple trait d'un

@@ -65,11 +65,28 @@ export default function Home() {
         lienTout={{ to: '/acheter', label: t('accueil.voirVentes') }}
       />
 
-      {/* Le second ruban n'a qu'une étiquette : « En location ». Il se lit
-          dans la foulée du premier, pas comme un nouveau chapitre. */}
+      {/* LE SECOND RUBAN DÉFILE DANS L'AUTRE SENS, et porte sa pastille.
+
+          Les deux rubans avançaient vers la droite, à la même vitesse, l'un
+          sous l'autre : on les lisait comme un seul tapis de cartes, et rien
+          ne disait que les secondes étaient des loyers. Inverser le sens
+          sépare les deux mouvements sans ajouter la moindre cloison — c'est
+          l'œil qui fait le partage, parce qu'il ne peut pas suivre les deux
+          dans la même direction.
+
+          `sens={-1}` fait reculer le ruban ; la liste étant doublée, le
+          repli est symétrique et la boucle reste sans couture (voir
+          `CarrouselBiens`). */}
       <CarrouselBiens
-        titre={t('accueil.enLocation')}
+        badge={t('accueil.badgeLouer')}
+        titre={
+          <>
+            {t('accueil.enLocation')}
+            <em className="font-normal italic">{t('accueil.enLocationEm')}</em>
+          </>
+        }
         serre
+        sens={-1}
         biens={aLouer}
         lienTout={{ to: '/louer', label: t('accueil.voirLocations') }}
       />

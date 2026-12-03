@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ArrowRight } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { EASE } from '../../lib/motion'
 import { useLangue } from '../../lib/langue'
@@ -183,6 +185,43 @@ export function Hero() {
             {t('accueil.sousTitreB')}
           </motion.h1>
         </div>
+
+        {/* ════════════════════════════════════════════════════════════════
+            « ESTIMER MON BIEN », SOUS L'ACCROCHE.
+
+            Il a d'abord été posé au milieu du plan, en absolu, à 42 % de la
+            hauteur. Il était voyant et il flottait : rien ne l'alignait sur
+            quoi que ce soit, et un bouton qui n'appartient à aucun bloc
+            paraît collé sur l'image plutôt que posé dans la page.
+
+            Il est maintenant le second élément du bloc de gauche, aligné sur
+            la marge, juste sous l'accroche. La composition se lit en trois
+            temps : la phrase, l'action, puis la recherche. C'est l'ordre
+            dans lequel on décide.
+
+            ─── VERRE DORÉ ET NON OR PLEIN ───────────────────────────────
+
+            `verre-liquide` + `verre-liquide-or` : la même matière que les
+            onglets et le champ — flou, arêtes vives, reflet qui dérive —
+            mais teintée d'or. Il appartient donc au même module de verre que
+            le reste du hero, au lieu d'être un rectangle plein posé dessus.
+
+            `lueur-appel` lui ajoute le halo qui respire : c'est ce qui le
+            rend plus voyant que les deux surfaces neutres, sans sortir de
+            leur famille. */}
+        <motion.div {...apparait(0.22)} style={{ '--rang': 2 }} className="intro-trace-bas mt-9">
+          <Link
+            to="/estimer"
+            className="verre-liquide verre-liquide-or lueur-appel group/est inline-flex items-center gap-3 rounded-[999px] px-7 py-3.5 text-[1rem] text-[#F9F2E9] transition-colors duration-300 ease-plan"
+          >
+            <span className="font-medium">{t('entete.estimerMonBien')}</span>
+            <ArrowRight
+              className="h-4 w-4 transition-transform duration-300 ease-plan group-hover/est:translate-x-1"
+              strokeWidth={1.8}
+              aria-hidden="true"
+            />
+          </Link>
+        </motion.div>
 
         <motion.div {...apparait(0.3)} className="mt-10 sm:mt-14">
           <RechercheHero />

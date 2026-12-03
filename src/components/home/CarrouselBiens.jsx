@@ -48,7 +48,16 @@ import { useLangue } from '../../lib/langue'
  */
 const VITESSE = 22
 
-export function CarrouselBiens({ intitule, titre, chapeau, biens, lienTout, serre = false }) {
+export function CarrouselBiens({
+  intitule,
+  titre,
+  chapeau,
+  biens,
+  lienTout,
+  serre = false,
+  sens = 1,
+  badge,
+}) {
   const { t } = useLangue()
   const reduire = useReducedMotion()
   const rubanRef = useRef(null)
@@ -148,6 +157,17 @@ export function CarrouselBiens({ intitule, titre, chapeau, biens, lienTout, serr
     // défilement que l'utilisateur a pu faire lui-même entre deux images, pour
     // que la reprise parte d'où son doigt s'est arrêté.
     let position = el.scrollLeft
+    // Un ruban qui recule démarre à zéro, donc au bord gauche : il franchirait
+    // le repli à la première image et sauterait d'une demi-longueur sous les
+    // yeux du visiteur. On le pose d'emblée au milieu de la liste doublée, où
+    // il a de la matière des deux côtés.
+    if (sens < 0 && position === 0) {
+      const moitieInitiale = el.scrollWidth / 2
+      if (moitieInitiale > 0) {
+        position = moitieInitiale
+        el.scrollLeft = position
+      }
+    }
     let dernierEcrit = position
 
     const avancer = (maintenant) => {
@@ -158,9 +178,18 @@ export function CarrouselBiens({ intitule, titre, chapeau, biens, lienTout, serr
       // que quelqu'un l'a déplacé à la main : on repart de là.
       if (Math.abs(el.scrollLeft - dernierEcrit) > 2) position = el.scrollLeft
 
+      // LE SENS. `sens` vaut +1 (vers la droite, le défaut) ou −1.
+      //
+      // Le repli est symétrique : vers la droite on retranche une moitié dès
+      // qu'on l'a dépassée, vers la gauche on en AJOUTE une dès qu'on passe
+      // sous zéro. Dans les deux cas l'image servie est identique au pixel —
+      // la liste est doublée — donc le saut ne se voit pas.
       const moitie = el.scrollWidth / 2
-      position += VITESSE * delta
-      if (moitie > 0 && position >= moitie) position -= moitie
+      position += sens * VITESSE * delta
+      if (moitie > 0) {
+        if (position >= moitie) position -= moitie
+        else if (position < 0) position += moitie
+      }
 
       el.scrollLeft = position
       dernierEcrit = el.scrollLeft
@@ -169,7 +198,7 @@ export function CarrouselBiens({ intitule, titre, chapeau, biens, lienTout, serr
 
     image = requestAnimationFrame(avancer)
     return () => cancelAnimationFrame(image)
-  }, [reduire, enPause, survol])
+  }, [reduire, enPause, survol, sens])
 
   if (!biens?.length) return null
 
@@ -201,19 +230,46 @@ export function CarrouselBiens({ intitule, titre, chapeau, biens, lienTout, serr
           pour la structure du document, mais il se compose comme une
           étiquette.
         */}
-        <header className={serre ? 'mb-5' : 'mb-10 sm:mb-12'}>
-          {serre ? (
-            <h2 className="intitule-section">{titre}</h2>
-          ) : (
-            <>
-              <h2 className="font-display text-display-md font-normal text-ink">{titre}</h2>
-              {chapeau ? (
-                <p className="mt-6 max-w-[34ch] font-display text-[1.6rem] font-normal leading-[1.25] tracking-[-0.02em] text-ink/80">
-                  {chapeau}
-                </p>
-              ) : null}
-            </>
-          )}
+        {/* ────────────────────────────────────────────────────────────
+            « EN LOCATION » SE VOIT MAINTENANT.
+
+            C'était une ligne de 13 px en petites capitales, au même niveau
+            qu'une étiquette de rail. Entre deux rubans de cartes qui se
+            ressemblent, personne ne la lisait — et on faisait défiler des
+            loyers mensuels en croyant regarder des prix de vente.
+
+            Elle est devenue ce qu'elle aurait toujours dû être : un titre de
+            même famille que celui du dessus, précédé d'une PASTILLE DORÉE
+            qui dit le régime en un mot. La pastille porte le travail de
+            signalement, le titre porte le propos ; aucune des deux n'essaie
+            de faire les deux.
+
+            Le second ruban reste `serre` — il n'a presque pas de
+            respiration au-dessus —, mais `serre` ne décide plus de la taille
+            du titre. Un réglage d'espacement n'avait pas à commander une
+            hiérarchie.
+            ──────────────────────────────────────────────────────────── */}
+        <header className={serre ? 'mb-7' : 'mb-10 sm:mb-12'}>
+          {badge ? (
+            <p className="mb-4 inline-flex items-center gap-2 rounded-[999px] border border-brass/45 bg-brass/10 px-4 py-1.5 font-mono text-[0.62rem] uppercase tracking-[0.16em] text-brass">
+              <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 animate-pouls rounded-full bg-brass" />
+              {badge}
+            </p>
+          ) : null}
+
+          <h2
+            className={`font-display font-normal text-ink ${
+              serre ? 'text-display-sm tracking-[-0.04em]' : 'text-display-md'
+            }`}
+          >
+            {titre}
+          </h2>
+
+          {chapeau ? (
+            <p className="mt-6 max-w-[34ch] font-display text-[1.6rem] font-normal leading-[1.25] tracking-[-0.02em] text-ink/80">
+              {chapeau}
+            </p>
+          ) : null}
         </header>
 
         {/* Le rail et le ruban, côte à côte. Sous le gabarit ordinateur le rail

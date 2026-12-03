@@ -88,14 +88,41 @@ export const photosSecteur = {
     licenceHref: 'https://creativecommons.org/licenses/by-sa/3.0/deed.fr',
     source: 'https://commons.wikimedia.org/wiki/File:Saint-Avold_Abbatiale_Saint-Nabor_06.jpg',
   },
-  laGrange: {
-    src: `${BASE}/la-grange.jpg`,
-    alt: 'Le château de La Grange, à Manom en Moselle, vu depuis le jardin des lys',
-    lieu: 'Château de La Grange, Manom (Moselle)',
-    auteur: 'Château de La Grange',
-    licence: 'CC BY-SA 3.0',
-    licenceHref: 'https://creativecommons.org/licenses/by-sa/3.0/deed.fr',
-    source: 'https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_de_La_Grange.jpg',
+  // ── Les trois vues « haut de gamme » ─────────────────────────────────
+  //
+  // Elles ne sont PAS dans le secteur de l'agence, et c'est assumé : elles
+  // ne disent pas « voilà où nous vendons », elles donnent le ton. Le lieu
+  // exact est écrit dans `lieu`, repris sur la page des mentions légales, et
+  // lisible dans le texte alternatif — rien n'est présenté pour autre chose
+  // que ce que c'est.
+  chantilly: {
+    src: `${BASE}/chantilly.jpg`,
+    alt: 'Le château de Chantilly, ses douves et son pont, sous un ciel de traîne',
+    lieu: 'Château de Chantilly, Oise',
+    auteur: 'Basile Morin',
+    licence: 'CC BY-SA 4.0',
+    licenceHref: 'https://creativecommons.org/licenses/by-sa/4.0/deed.fr',
+    source:
+      'https://commons.wikimedia.org/wiki/File:Exterior_view_of_the_Ch%C3%A2teau_de_Chantilly_with_bridge_under_blue_sky_Oise_France.jpg',
+  },
+  villaMajorelle: {
+    src: `${BASE}/villa-majorelle.jpg`,
+    alt: 'La villa Majorelle à Nancy, maison d’architecte Art nouveau d’Henri Sauvage',
+    lieu: 'Villa Majorelle, Nancy (Meurthe-et-Moselle)',
+    auteur: 'Chabe01',
+    licence: 'CC BY-SA 4.0',
+    licenceHref: 'https://creativecommons.org/licenses/by-sa/4.0/deed.fr',
+    source:
+      'https://commons.wikimedia.org/wiki/File:Villa_Majorelle_-_Nancy_(FR54)_-_2022-02-26_-_3.jpg',
+  },
+  lacBlanc: {
+    src: `${BASE}/lac-blanc.jpg`,
+    alt: 'Le lac Blanc, dans les Vosges, au pied de ses falaises',
+    lieu: 'Lac Blanc, Vosges (Haut-Rhin)',
+    auteur: 'Kimon Berlin',
+    licence: 'CC BY-SA 2.0',
+    licenceHref: 'https://creativecommons.org/licenses/by-sa/2.0/deed.fr',
+    source: 'https://commons.wikimedia.org/wiki/File:09-2024_Lac_Blanc_1.jpg',
   },
   metz: {
     src: `${BASE}/ville-metz.jpg`,

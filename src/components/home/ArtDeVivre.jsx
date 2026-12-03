@@ -46,7 +46,7 @@ const ENGAGEMENTS = ['proximite', 'confiance', 'exigence']
 export function ArtDeVivre() {
   const { t } = useLangue()
   const { sectionRef, coucheRef } = useParallaxe()
-  const photo = photosSecteur.laGrange
+  const photo = photosSecteur.chantilly
   const [actif, setActif] = useState(0)
 
   /**
@@ -123,8 +123,8 @@ export function ArtDeVivre() {
           <img
             src={photo.src}
             alt={photo.alt}
-            width={1754}
-            height={1240}
+            width={2600}
+            height={1734}
             loading="lazy"
             decoding="async"
             className="absolute inset-0 h-full w-full object-cover"
@@ -154,16 +154,31 @@ export function ArtDeVivre() {
       {/* Le filet d'ouverture, 1 px d'ivoire à 20 % — leur détail. */}
       <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-[#F9F2E9]/20" />
 
-      <div className="container-large flex min-h-[165vh] flex-col justify-between py-24 sm:py-32">
+      {/* LE PROPOS SE TIENT DANS LE PREMIER TIERS, PAS AU FOND.
+
+          `justify-between` écartelait la colonne sur toute la hauteur : la
+          phrase en haut, les engagements collés au bas d'une section de
+          1 485 px. Il fallait traverser un écran et demi de photographie
+          avant de les atteindre, et c'est exactement ce qu'on reprochait à
+          cette section — on descendait longtemps sans rien trouver.
+
+          Tout est maintenant posé en haut, les engagements à 12 vh sous la
+          phrase. Les deux tiers du bas restent de la photographie pure, et
+          c'est très bien ainsi : le parallaxe a enfin une course où rien ne
+          le dispute. */}
+      <div className="container-large flex min-h-[165vh] flex-col py-24 sm:py-32">
         {/* ---- La phrase, en haut ------------------------------------- */}
         <div className="lg:flex lg:items-start lg:gap-4">
           <p className="intitule-rail mb-8 !text-[#F9F2E9]/70 lg:mb-0 lg:w-[198px] lg:shrink-0">
             {t('accueil.vieMoselle')}
           </p>
 
+          {/* UNE SEULE PHRASE. « Encore faut-il bien y choisir sa maison »
+              suivait « On ne vit pas ici par hasard » : la première pose, la
+              seconde explique — et une phrase qu'on explique n'a plus la
+              force de celle qu'on laisse tomber. */}
           <p className="max-w-[46rem] font-display text-[length:clamp(1.9rem,3.4vw,3.1rem)] font-normal leading-[1.22] tracking-[-0.03em]">
-            {t('accueil.artPhraseA')}{' '}
-            <em className="font-normal italic text-[#F9F2E9]/85">{t('accueil.artPhraseB')}</em>
+            {t('accueil.artPhraseA')}
           </p>
         </div>
 
@@ -180,7 +195,7 @@ export function ArtDeVivre() {
           le finit. Sous `prefers-reduced-motion`, il ne tourne pas du tout —
           le premier engagement s'affiche et les chiffres restent le seul
           moyen d'en changer. */}
-      <div className="mt-24">
+      <div className="mt-[12vh]">
         {/* L'INTITULÉ EST LE LOGO, et non son nom écrit. « À propos
             d'IMMOVIA » en petites capitales disait le mot ; la marque, elle,
             se reconnaît. `logo-adapte` n'est pas appliqué : le logo est
