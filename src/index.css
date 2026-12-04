@@ -605,9 +605,13 @@
 
      Le pourquoi du geste est écrit dans `Ouverture.jsx` ; ici, les nombres.
 
-     0 ────────── 1,15 s : la marque s'inscrit, trait par trait.
+     0 ──────────── ∞ : la marque tictaque, un quart de tour par 0,84 s.
      0 ────────── 2,00 s : la jauge court de 0 à toute la largeur.
      2,00 ─────── 2,80 s : le verre se dégivre, la marque s'évapore.
+
+     La rotation ne s'arrête jamais d'elle-même : elle disparaît avec le
+     rideau. Une boucle qu'on arrêterait net sur un angle quelconque
+     laisserait la marque de travers pendant qu'elle s'efface.
 
      L'interface, elle, dérive déjà derrière le verre depuis 1,9 s : quand
      la plaque devient claire, la barre de navigation est à mi-course. Rien
@@ -714,20 +718,21 @@
   }
 
   /*
-     LA MARQUE. 300 px au lieu des 440 de la version précédente — le
-     monogramme de la référence en fait 96 dans une fenêtre de 1 440, et une
-     marque d'ouverture qui prend le tiers de l'écran n'attend pas, elle
-     s'impose.
+     LA MARQUE. 96 px, comme chez eux — leur monogramme fait 9,6 rem dans
+     une fenêtre de 1 440. Une marque d'ouverture qui prend le tiers de
+     l'écran n'attend pas, elle s'impose.
+
+     L'enveloppe ne fait que deux choses : centrer, et porter la sortie.
+     Le centrage passe par `translate` et non par `transform`, parce que
+     l'animation de sortie écrit `transform` et que mêler les deux
+     obligerait chaque image-clé à répéter la translation.
   */
   .ouverture-marque {
     position: absolute;
     left: 50%;
     top: 50%;
-    width: min(300px, 58vw);
-    /* Le centrage passe par `translate` et non par `transform` :
-       l'animation de sortie écrit `transform`, et mêler les deux dans la
-       même déclaration obligerait chaque image-clé à répéter la
-       translation. */
+    width: 96px;
+    height: 96px;
     translate: -50% -50%;
   }
   html[data-intro] .ouverture-marque {
@@ -740,27 +745,36 @@
     animation-fill-mode: both;
   }
 
-  /* `pathLength="1"` est posé sur chaque chemin : quelle que soit sa
-     longueur réelle, il mesure 1. Un tiret aussi long que le chemin et
-     décalé d'une longueur entière est invisible ; l'amener à 0 le fait
-     apparaître de son début vers sa fin. */
-  .ouverture-trait {
-    stroke-dasharray: 1;
+  /*
+     LE TICTAC. Relevé chez eux au millième : 0,84 s,
+     cubic-bezier(.65,0,.35,1), à l'infini, et un seul palier —
+     `100% { rotate(90deg) }`.
+
+     UN QUART DE TOUR, PAS UNE ROTATION CONTINUE. La marque part de zéro,
+     tourne de 90°, et le cycle recommence. La courbe est lente aux deux
+     bouts et rapide au milieu : chaque quart de tour est un geste net qui
+     s'arrête, et c'est ce tictac qu'on remarque. Une rotation linéaire
+     continue donnerait la roue de chargement de n'importe quel site.
+
+     Le retour de 90° à 0° entre deux cycles ne se voit pas parce que la
+     marque se superpose à elle-même tous les quarts de tour. Voir
+     `Ouverture.jsx` : c'est la condition de tout le geste.
+  */
+  .ouverture-tic {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
-  html[data-intro] .ouverture-trait {
-    animation-name: ouverture-trace;
-    animation-duration: 620ms;
-    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-    animation-fill-mode: both;
-    animation-delay: calc(var(--rang, 0) * 88ms);
+  html[data-intro] .ouverture-tic {
+    animation-name: ouverture-tic;
+    animation-duration: 840ms;
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    animation-iteration-count: infinite;
   }
 
-  @keyframes ouverture-trace {
-    from {
-      stroke-dashoffset: 1;
-    }
+  @keyframes ouverture-tic {
     to {
-      stroke-dashoffset: 0;
+      transform: rotate(90deg);
     }
   }
 
