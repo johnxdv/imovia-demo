@@ -2,66 +2,56 @@ import { SIGNES } from '../ui/LogoDessine'
 
 /**
  * ════════════════════════════════════════════════════════════════════════
- *  LE RIDEAU D'OUVERTURE — on entre par la marque.
+ *  LE RIDEAU D'OUVERTURE — la structure de la référence, en verre.
  * ════════════════════════════════════════════════════════════════════════
  *
- * ─── CE QUE FAIT LA RÉFÉRENCE, ET POURQUOI ON NE LE REFAIT PAS ──────────
+ * ─── CE QUI A ÉTÉ RELEVÉ CHEZ ELLE ──────────────────────────────────────
  *
- * Relevé chez elle : un aplat brun plein écran, et une BARRE DE PROGRESSION
- * ivoire qui se remplit. C'est le rideau de chargement standard, celui de
- * mille sites depuis quinze ans. Il a un défaut de fond : il montre
- * l'attente. Une barre qui avance dit « patientez », et on ne fait pas
- * patienter quelqu'un devant une marque, on la lui montre.
+ * Trois éléments, pas un de plus, mesurés dans une fenêtre de 1 440 × 900 :
  *
- * Ici il n'y a ni barre, ni pourcentage, ni roue qui tourne. Rien ne dit
- * qu'on attend quelque chose. Il se passe quelque chose, c'est tout.
+ *   • un aplat plein écran, brun (#140605) ;
+ *   • au centre exact, un monogramme carré de 96 px, ivoire, posé en
+ *     rotation — la matrice relevée vaut 74,2° ;
+ *   • tout en haut, collée au bord, une barre de 4 px de haut en ivoire
+ *     (#F9F2E9), en `scaleX` depuis son bord gauche : la progression.
  *
- * ─── LES TROIS TEMPS ────────────────────────────────────────────────────
+ * C'est la structure reprise ici. Deux écarts, et ils sont voulus.
  *
- * 1. LA MARQUE S'INSCRIT (0 → 1,16 s). Les sept signes se tracent l'un
- *    après l'autre sur le noir, décalés de 90 ms. Ce sont EXACTEMENT les
- *    chemins du logo du pied de page — `SIGNES` est importé de
- *    `LogoDessine`, pas recopié.
+ * ─── PREMIER ÉCART : LE FOND EST DU VERRE, PAS UN APLAT ─────────────────
  *
- * 2. UN BATTEMENT (1,16 → 1,4 s). La marque entière, immobile. Sans ce
- *    silence, le tracé et la traversée se lisent comme un seul geste
- *    confus ; avec lui, on a le temps de reconnaître le mot avant qu'il
- *    parte.
+ * Un aplat opaque coupe la page du monde pendant trois secondes : il n'y a
+ * rien derrière, et on attend devant une porte fermée. Ici le rideau est
+ * une plaque de verre dépoli posée SUR le plan, qui tourne déjà derrière.
+ * On voit bouger — les masses du château, la lumière du parc, les ombres
+ * qui glissent — sans rien distinguer. On attend devant quelque chose.
  *
- * 3. LA TRAVERSÉE (1,4 → 2,24 s). La marque fonce vers vous — facteur 34,
- *    en ACCÉLÉRANT — et se dissout dans le flou. L'origine de l'échelle
- *    est le centre du « O » : c'est par là qu'on passe.
+ * Et la sortie en découle : le verre ne se lève pas, il se DÉGIVRE. Le flou
+ * tombe à zéro, la teinte se retire, et l'image qu'on devinait depuis le
+ * début se révèle être celle sur laquelle on arrive. Rien n'apparaît, tout
+ * était là.
  *
- *    Puis, au moment où la vitesse est maximale, le rideau TOMBE D'UN COUP,
- *    en 140 ms.
+ * ─── SECOND ÉCART : LA MARQUE NE TOURNE PAS ─────────────────────────────
  *
- * ─── POURQUOI UNE COUPE ET PAS UN IRIS ──────────────────────────────────
+ * Leur monogramme est un CARRÉ : il tourne bien parce qu'il a quatre côtés
+ * égaux et aucun sens de lecture. IMMOVIA est un mot de sept lettres et de
+ * 520 unités de large. Le faire tourner serait illisible pendant toute la
+ * rotation, et un logo illisible ne sert à rien d'autre qu'à faire tourner
+ * quelque chose.
  *
- * L'ouverture en diaphragme — un disque qui s'agrandit depuis le « O » —
- * était le geste évident. Deux raisons de ne pas le faire.
+ * Il s'inscrit donc, trait par trait, ce que fait déjà le logo du pied de
+ * page. Les chemins sont IMPORTÉS de `LogoDessine` et non recopiés : deux
+ * relevés du même dessin auraient divergé à la première retouche, et une
+ * marque qui n'a pas tout à fait la même forme à l'ouverture et au pied de
+ * page est le genre de défaut qu'on ne voit pas et qu'on sent.
  *
- * La première est technique : « tout sauf un disque » n'est pas une forme
- * que `clip-path` sait décrire simplement, et les contournements — masque
- * en dégradé radial animé, chemin en règle paire-impaire — repeignent le
- * plein écran à chaque image au lieu de se composer sur le processeur
- * graphique. Payer ça au chargement, c'est-à-dire au moment où la machine
- * décode déjà une vidéo et monte l'application, c'est acheter une saccade.
+ * ─── CE QUE MESURE LA BARRE ─────────────────────────────────────────────
  *
- * La seconde est de langage : le diaphragme est un procédé des années
- * vingt. La coupe franche, elle, est ce que fait le cinéma moderne — on ne
- * fond pas, on coupe. Et c'est la coupe, pas la transition, qui donne le
- * sentiment d'avoir été projeté quelque part.
+ * Elle court sur un temps fixe, pas sur un pourcentage d'octets reçus — et
+ * elle ne ment pas pour autant, parce qu'elle arrive au bout au moment
+ * précis où le verre se dégivre. Ce qu'elle annonce arrive vraiment.
  *
- * ─── ET ON ATTERRIT EN MOUVEMENT ────────────────────────────────────────
- *
- * Au moment de la coupe, le plan est déjà éclairé et déjà en train de
- * reculer dans son cadre : on ne tombe pas sur une image fixe, on tombe
- * DANS un mouvement commencé. C'est ce qui fait que la coupe se lit comme
- * une arrivée et non comme un clignement.
- *
- * L'interface, elle, dérive déjà derrière le rideau depuis 1,9 s. Quand il
- * tombe, la barre est à mi-course. Rien ne démarre après la coupe — tout
- * était en route, on nous a seulement ouvert les yeux dessus.
+ * Une vraie jauge d'octets aurait été pire : elle saute, elle stagne, elle
+ * finit d'un coup. On la regarde au lieu de regarder la marque.
  *
  * ─── IL N'A AUCUN ÉTAT ──────────────────────────────────────────────────
  *
@@ -69,8 +59,7 @@ import { SIGNES } from '../ui/LogoDessine'
  * piloté par `data-intro` sur <html>, comme le reste de l'arrivée : sans
  * l'attribut, la règle `display: none` s'applique et il n'existe pas. Le
  * crochet `useArrivee` retire l'attribut au bout de la séquence OU au
- * premier geste, et le rideau disparaît avec — y compris en pleine
- * traversée, ce qui est exactement le contrat de sortie voulu.
+ * premier geste, et le rideau disparaît avec.
  *
  * Conséquence directe : les animations réduites et les visites de retour ne
  * le voient jamais, sans qu'une seule ligne de JavaScript ait à le savoir.
@@ -79,29 +68,21 @@ import { SIGNES } from '../ui/LogoDessine'
  *
  * `pointer-events: none` et `aria-hidden`. La page entière est dans le
  * document et lisible par une synthèse vocale pendant tout le rideau : ce
- * n'est pas un écran de chargement qui retient le contenu, c'est une image
- * posée par-dessus. Quelqu'un qui navigue au clavier atteint la barre dès
- * la première tabulation — et ce geste met fin à la séquence.
+ * n'est pas un écran de chargement qui retient le contenu, c'est une plaque
+ * posée par-dessus. Quelqu'un qui navigue au clavier atteint la barre de
+ * navigation dès la première tabulation — et ce geste met fin à la
+ * séquence.
  */
-
-/** Le centre du « O » dans le repère du logo (520 × 84), en pour cent. */
-const OEIL_X = (280 / 520) * 100
-const OEIL_Y = (40.5 / 84) * 100
-
 export function Ouverture() {
   return (
     <div className="ouverture" aria-hidden="true">
-      {/* L'aplat. Il ne bouge pas, il ne s'ouvre pas : il tombe. */}
-      <div className="ouverture-rideau" />
+      {/* La plaque. Le plan tourne derrière, flouté. */}
+      <div className="ouverture-verre" />
 
-      <svg
-        className="ouverture-marque"
-        viewBox="0 0 520 84"
-        // L'échelle part du centre du « O », pas du centre de la marque :
-        // c'est la différence entre un logo qui grossit et un passage.
-        style={{ transformOrigin: `${OEIL_X}% ${OEIL_Y}%` }}
-        focusable="false"
-      >
+      {/* La progression, collée au bord haut — 4 px, comme chez eux. */}
+      <span className="ouverture-jauge" />
+
+      <svg className="ouverture-marque" viewBox="0 0 520 84" focusable="false">
         <defs>
           {/*
             L'identifiant diffère de celui de `LogoDessine` À DESSEIN. Les

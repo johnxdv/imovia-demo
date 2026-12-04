@@ -53,9 +53,9 @@ import { useLocation } from 'react-router-dom'
  * sa place ; trop long, la page reste figée après la fin.
  *
  * Il commande aussi le rideau d'ouverture, qui disparaît avec l'attribut.
- * Le rideau a fini de tomber à 2 240 ms, donc toute valeur supérieure le
- * laisse se jouer en entier — mais une valeur INFÉRIEURE à 2 240 le
- * couperait en pleine traversée.
+ * Le verre a fini de se dégivrer à 2 800 ms, donc toute valeur supérieure
+ * le laisse se jouer en entier — mais une valeur INFÉRIEURE à 2 800 le
+ * ferait disparaître d'un coup, encore dépoli.
  */
 const DUREE = 4600
 

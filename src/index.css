@@ -605,30 +605,27 @@
 
      Le pourquoi du geste est écrit dans `Ouverture.jsx` ; ici, les nombres.
 
-     TROIS TEMPS : la marque s'inscrit (0 → 1,16 s), un battement
-     (→ 1,4 s), la traversée (→ 2,24 s) dont les 140 dernières
-     millisecondes sont la chute du rideau.
+     0 ────────── 1,15 s : la marque s'inscrit, trait par trait.
+     0 ────────── 2,00 s : la jauge court de 0 à toute la largeur.
+     2,00 ─────── 2,80 s : le verre se dégivre, la marque s'évapore.
 
-     LA CHUTE N'EST PAS UN FONDU. 140 ms en linéaire, au moment où la
-     marque va le plus vite : à cette vitesse l'œil ne suit plus, et c'est
-     ce décrochage qui fait qu'on se retrouve ailleurs sans avoir vu la
-     transition. Allongée à 400 ms, la même animation redevient un fondu
-     d'écran de chargement.
+     L'interface, elle, dérive déjà derrière le verre depuis 1,9 s : quand
+     la plaque devient claire, la barre de navigation est à mi-course. Rien
+     ne démarre à la levée du rideau — tout était en route, on nous a
+     seulement rendu la netteté.
      ══════════════════════════════════════════════════════════════════════ */
 
   /*
      AVANT MÊME LE RIDEAU : LE FOND DE PAGE.
 
-     `#root` est vide jusqu'à ce que React se monte. Pendant ce temps,
-     c'est le fond du `body` qui occupe l'écran — et il est ivoire. Sur une
-     machine lente, l'ouverture commençait donc par un flash blanc, suivi
-     du noir du rideau. Un éclair blanc avant un rideau noir, c'est
-     exactement l'inverse de l'effet recherché.
+     `#root` est vide jusqu'à ce que React se monte. Pendant ce temps, c'est
+     le fond du `body` qui occupe l'écran — et il est ivoire en thème jour.
+     Sans cette règle, l'ouverture commençait par un éclair blanc.
 
      Le script d'amorçage pose `data-intro` AVANT le premier affichage :
-     cette règle fait que la toute première image peinte est déjà noire, et
-     le rideau s'y pose sans rupture. Le fond ivoire revient avec le retrait
-     de l'attribut, sous un hero qui couvre déjà tout l'écran.
+     la toute première image peinte est donc déjà sombre, et le verre s'y
+     pose sans rupture. Le fond ivoire revient avec le retrait de
+     l'attribut, sous un hero qui couvre déjà tout l'écran.
   */
   html[data-intro] body {
     background-color: #060a11;
@@ -646,50 +643,100 @@
     inset: 0;
     z-index: 200;
     pointer-events: none;
-    /* La marque atteint 8 000 px de large au bout de sa course. Mesuré :
-       un élément fixe n'alimente pas la zone défilable, donc aucun
-       débordement n'apparaît — mais le garantir ici coûte une ligne et
-       évite d'avoir à refaire la mesure sur chaque moteur. */
-    overflow: hidden;
   }
 
-  .ouverture-rideau {
+  /*
+     LA PLAQUE DE VERRE.
+
+     Même vocabulaire que `.verre-liquide` — flou de fond, saturation
+     relevée, teinte froide, filet de lumière sur l'arête haute — mais à
+     l'échelle de l'écran, et sans bordure : une plaque qui aurait un
+     contour ne serait plus une surface, ce serait une fenêtre.
+
+     LA SATURATION EST RELEVÉE À 150 %, et ce n'est pas une coquetterie :
+     un flou important moyenne les couleurs voisines et délave l'image. Sans
+     compensation, le plan passerait derrière le verre en gris. C'est
+     exactement ce que fait le verre dépoli réel, qui diffuse sans éteindre.
+
+     LA TEINTE EST SOMBRE ET FROIDE (#060a11 à 72 %). Elle sert deux fois :
+     elle donne à la marque ivoire le contraste dont elle a besoin, et elle
+     empêche le plan — un château à l'heure dorée — de transparaître assez
+     pour qu'on le reconnaisse. On doit voir BOUGER, pas voir quoi.
+  */
+  .ouverture-verre {
     position: absolute;
     inset: 0;
-    background: #060a11;
+    background-color: rgb(6 10 17 / 0.72);
+    backdrop-filter: blur(28px) saturate(150%);
+    -webkit-backdrop-filter: blur(28px) saturate(150%);
+    box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.1);
   }
-  html[data-intro] .ouverture-rideau {
-    animation-name: ouverture-coupe;
-    animation-duration: 140ms;
-    animation-delay: 2100ms;
+  html[data-intro] .ouverture-verre {
+    animation-name: ouverture-degivre;
+    animation-duration: 800ms;
+    animation-delay: 2000ms;
+    /* PAS la courbe du reste du site. `cubic-bezier(.32,.72,0,1)` — celle
+       des changements de couleur — est très chargée au départ : à la
+       moitié du temps le flou était déjà retombé à 1 px, et le dégivrage se
+       lisait comme un interrupteur suivi d'une attente. Celle-ci répartit
+       la course : on VOIT la netteté revenir. */
+    animation-timing-function: cubic-bezier(0.42, 0.04, 0.3, 1);
+    animation-fill-mode: both;
+  }
+
+  /*
+     LA JAUGE. Relevé chez la référence : 4 px de haut, collée au bord
+     supérieur, ivoire, en `scaleX` depuis le bord gauche.
+
+     `transform-origin: 0 50%` et non `left center` en toutes lettres : la
+     barre fait toute la largeur de l'écran et son origine doit être son
+     bord, pas son milieu, sinon elle s'ouvre des deux côtés.
+  */
+  .ouverture-jauge {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background-color: #f9f2e9;
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+  }
+  html[data-intro] .ouverture-jauge {
+    animation-name: ouverture-jauge;
+    animation-duration: 2000ms;
+    /* Linéaire ENTRE des paliers, et non une courbe unique : le profil est
+       écrit dans les images-clés. Une courbe d'assouplissement simple
+       atteignait 91 % à 1,3 s et mettait les 700 ms restantes à finir — ce
+       qui ne se lit pas comme un ralentissement mais comme un blocage. */
     animation-timing-function: linear;
     animation-fill-mode: both;
   }
 
-  /* Le centrage passe par la propriété `translate` et non par `transform` :
-     l'animation écrit `transform`, et mêler les deux dans la même
-     déclaration obligerait chaque image-clé à répéter la translation. */
+  /*
+     LA MARQUE. 300 px au lieu des 440 de la version précédente — le
+     monogramme de la référence en fait 96 dans une fenêtre de 1 440, et une
+     marque d'ouverture qui prend le tiers de l'écran n'attend pas, elle
+     s'impose.
+  */
   .ouverture-marque {
     position: absolute;
     left: 50%;
     top: 50%;
-    width: min(440px, 64vw);
+    width: min(300px, 58vw);
+    /* Le centrage passe par `translate` et non par `transform` :
+       l'animation de sortie écrit `transform`, et mêler les deux dans la
+       même déclaration obligerait chaque image-clé à répéter la
+       translation. */
     translate: -50% -50%;
   }
   html[data-intro] .ouverture-marque {
-    /* Promotion explicite : la traversée anime `filter` sur un élément qui
-       couvre bientôt tout l'écran, et elle tombe au pire moment — montage
-       de l'application et décodage de la vidéo. Le repère disparaît avec
-       l'attribut, donc la couche n'est pas conservée après. */
-    will-change: transform, filter;
-    animation-name: ouverture-traverse;
-    animation-duration: 840ms;
-    animation-delay: 1400ms;
-    /* Courbe d'ACCÉLÉRATION. Toutes les autres du site décélèrent : une
-       arrivée se pose, et on la regarde se poser. Celle-ci fait l'inverse
-       — elle part lentement et finit hors de contrôle. C'est la seule
-       chose du site qui donne le sentiment d'être emporté. */
-    animation-timing-function: cubic-bezier(0.62, 0, 1, 0.45);
+    animation-name: ouverture-evapore;
+    animation-duration: 620ms;
+    animation-delay: 2000ms;
+    /* La même courbe que le verre : la marque et la plaque qui la porte
+       doivent se retirer d'un seul mouvement. */
+    animation-timing-function: cubic-bezier(0.42, 0.04, 0.3, 1);
     animation-fill-mode: both;
   }
 
@@ -705,7 +752,7 @@
     animation-duration: 620ms;
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
     animation-fill-mode: both;
-    animation-delay: calc(var(--rang, 0) * 90ms);
+    animation-delay: calc(var(--rang, 0) * 88ms);
   }
 
   @keyframes ouverture-trace {
@@ -717,39 +764,65 @@
     }
   }
 
-  /* L'opacité tient jusqu'à 58 % : la marque doit RESTER LISIBLE pendant
-     qu'elle fonce. Une marque qui s'efface en même temps qu'elle grossit
-     ne traverse rien, elle disparaît. */
-  @keyframes ouverture-traverse {
+  /*
+     LE PROFIL D'UNE JAUGE CRÉDIBLE.
+
+     Elle part vite — les premiers fichiers arrivent toujours vite —, tient
+     un rythme au milieu, et termine sans traîner. Une progression
+     rigoureusement linéaire a l'air d'un minuteur, ce qu'elle est en
+     réalité ; ces trois paliers suffisent à lui retirer cette régularité
+     de métronome.
+  */
+  @keyframes ouverture-jauge {
     0% {
-      transform: scale(1);
-      filter: blur(0px);
-      opacity: 1;
+      transform: scaleX(0);
+    }
+    30% {
+      transform: scaleX(0.42);
     }
     58% {
-      opacity: 1;
+      transform: scaleX(0.66);
     }
     100% {
-      transform: scale(34);
-      filter: blur(30px);
-      opacity: 0;
+      transform: scaleX(1);
     }
   }
 
-  @keyframes ouverture-coupe {
+  /* Le flou tombe et la teinte se retire ENSEMBLE. Décalés, on verrait
+     successivement une vitre claire et teintée, puis l'image — deux
+     étapes là où il n'y a qu'un dégivrage. */
+  @keyframes ouverture-degivre {
+    from {
+      background-color: rgb(6 10 17 / 0.72);
+      backdrop-filter: blur(28px) saturate(150%);
+      -webkit-backdrop-filter: blur(28px) saturate(150%);
+    }
+    to {
+      background-color: rgb(6 10 17 / 0);
+      backdrop-filter: blur(0px) saturate(100%);
+      -webkit-backdrop-filter: blur(0px) saturate(100%);
+    }
+  }
+
+  /* La marque ne disparaît pas sur place : elle s'ouvre de 4 % en même
+     temps qu'elle s'efface, comme si le verre qui la portait la relâchait.
+     Sans ce rien du tout, l'effacement est une extinction. */
+  @keyframes ouverture-evapore {
     from {
       opacity: 1;
+      transform: scale(1);
     }
     to {
       opacity: 0;
+      transform: scale(1.04);
     }
   }
 
   /*
      ANIMATIONS RÉDUITES : LE RIDEAU DOIT DISPARAÎTRE, PAS SE FIGER.
 
-     `animation: none` serait ici le pire réglage possible — l'aplat
-     resterait opaque pour toujours et la page serait un écran noir. Les
+     `animation: none` serait ici le pire réglage possible — la plaque
+     resterait opaque pour toujours et la page serait un écran dépoli. Les
      autres règles de la séquence peuvent se contenter de ne pas jouer ;
      celle-ci doit retirer l'élément.
   */
