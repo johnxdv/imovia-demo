@@ -42,9 +42,50 @@ import { SIGNES } from '../ui/LogoDessine'
  *
  * ELLE EST DOUBLE, ET AUX DEUX BORDS. Une marque au centre est un point
  * d'arrêt : l'œil s'y pose et attend. Deux marques posées contre les
- * marges sont une PARENTHÈSE — elles tiennent l'écran par les côtés et
- * laissent le milieu vide, c'est-à-dire laissent voir le plan qui tourne
- * derrière le dépoli. Ce qui était le sujet devient le cadre.
+ * marges sont une PARENTHÈSE — elles tiennent l'écran par les côtés, et
+ * ce qu'elles encadrent devient le sujet.
+ *
+ * ─── ET AU MILIEU, LE TICTAC ────────────────────────────────────────────
+ *
+ * C'est le seul mouvement du rideau, et c'est leur mécanisme, relevé au
+ * millième :
+ *
+ *     animation: 0.84s cubic-bezier(0.65, 0, 0.35, 1) infinite loaderSpin
+ *     @keyframes loaderSpin { 100% { transform: rotate(90deg) } }
+ *
+ * UN QUART DE TOUR, RÉPÉTÉ. Pas une rotation continue : la marque part de
+ * zéro, tourne de 90°, et le cycle recommence. Avec cette courbe — lente
+ * aux deux bouts, rapide au milieu — chaque quart de tour est un geste net
+ * qui s'arrête, et c'est ce tictac qu'on remarque. Une rotation linéaire
+ * donnerait la roue de chargement de n'importe quel site.
+ *
+ * LA REPRISE À ZÉRO NE SE VOIT PAS, parce que la marque est à symétrie
+ * d'ordre quatre : tournée d'un quart de tour, elle se superpose
+ * exactement à elle-même. On voit pourtant parfaitement la rotation aux
+ * angles intermédiaires — un carré à 45° est un losange. C'est la
+ * condition de tout le geste, et c'est elle qui décide de la marque
+ * employée.
+ *
+ * ─── D'OÙ VIENT CETTE MARQUE CARRÉE ─────────────────────────────────────
+ *
+ * De `public/favicon.svg` : quatre équerres aux angles et une croix de
+ * visée au centre. Symétrie d'ordre quatre, donc la condition est
+ * remplie ; elle appartient à la maison depuis le premier jour ; et elle
+ * dit le métier — on cadre, on vise, on repère. Rien n'a été inventé pour
+ * ce rideau.
+ *
+ * DEUX ÉCARTS avec le fichier d'icône, et ils tiennent à la taille :
+ *
+ *   • la croix y a une branche à 50 % d'opacité, un truc de lisibilité à
+ *     32 px. À 96 px il ne sert plus à rien, et surtout il CASSERAIT la
+ *     symétrie : la branche faible passerait d'horizontale à verticale, et
+ *     le retour à zéro deviendrait un à-coup visible à chaque cycle ;
+ *   • la graisse passe de 1,6 à 1,25 unité. Une icône est dessinée grasse
+ *     pour survivre à 16 px ; agrandie six fois telle quelle, elle devient
+ *     lourde.
+ *
+ * Elle est blanche comme le reste. L'or de la maison ne revient qu'avec la
+ * page, où il a un contexte pour briller.
  *
  * Elles sont collées à la gouttière du site, 20 px au téléphone et 32 px
  * au-delà — la même que la barre de navigation, les carrousels et les
@@ -111,6 +152,23 @@ const COTES = {
 }
 
 /**
+ * LA MARQUE CARRÉE, reprise de `public/favicon.svg`.
+ *
+ * Les quatre équerres se déduisent l'une de l'autre par quart de tour, et
+ * la croix est symétrique : l'ensemble se superpose à lui-même tous les
+ * 90°. TOUTE RETOUCHE DOIT PRÉSERVER CETTE PROPRIÉTÉ, sans quoi le tictac
+ * se met à sauter à chaque cycle.
+ */
+const VISEE = [
+  'M7 11 V7 H11',
+  'M25 11 V7 H21',
+  'M7 21 V25 H11',
+  'M25 21 V25 H21',
+  'M16 10 V22',
+  'M10 16 H22',
+]
+
+/**
  * Un exemplaire de la marque.
  *
  * `rebours` inverse l'ordre de tracé : la marque de droite part de son
@@ -165,6 +223,26 @@ export function Ouverture() {
       <span className="ouverture-jauge" />
 
       <Marque cote="gauche" />
+
+      {/*
+        DEUX ÉLÉMENTS IMBRIQUÉS, ET C'EST OBLIGATOIRE.
+
+        Le tictac écrit `transform: rotate()` en boucle ; la sortie écrit
+        `transform: scale()` une fois. Deux animations ne peuvent pas se
+        partager la même propriété sur le même nœud — la seconde déclarée
+        écrase la première. L'enveloppe porte donc la sortie, et le dessin
+        porte la rotation.
+      */}
+      <div className="ouverture-visee">
+        <svg className="ouverture-tic" viewBox="0 0 32 32" focusable="false">
+          <g fill="none" stroke="#FFFFFF" strokeWidth="1.25" strokeLinecap="square">
+            {VISEE.map((d) => (
+              <path key={d} d={d} />
+            ))}
+          </g>
+        </svg>
+      </div>
+
       <Marque cote="droite" />
     </div>
   )

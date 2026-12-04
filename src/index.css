@@ -605,7 +605,8 @@
 
      Le pourquoi du geste est écrit dans `Ouverture.jsx` ; ici, les nombres.
 
-     0 ────────── 1,15 s : la marque s'inscrit, trait par trait.
+     0 ────────── 1,15 s : les deux marques s'inscrivent l'une vers l'autre.
+     0 ──────────────  ∞ : la visée tictaque, un quart de tour par 0,84 s.
      0 ────────── 2,00 s : la jauge court de 0 à toute la largeur.
      2,00 ─────── 2,80 s : le verre se dégivre, la marque s'évapore.
 
@@ -801,6 +802,69 @@
     }
     to {
       stroke-dashoffset: 0;
+    }
+  }
+
+  /*
+     LA VISÉE QUI TICTAQUE, AU MILIEU DE LA PAIRE.
+
+     96 px au-delà du gabarit `sm` — la taille exacte du monogramme de la
+     référence. En deçà, 15 vw : à 375 px de large il reste 110 px entre
+     les deux marques, et une visée de 96 px y laisserait 7 px de chaque
+     côté. À 56 px elle respire.
+
+     L'enveloppe ne fait que centrer et porter la sortie ; le dessin porte
+     la rotation. Deux animations ne peuvent pas se partager `transform`
+     sur le même nœud.
+  */
+  .ouverture-visee {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(96px, 15vw);
+    aspect-ratio: 1 / 1;
+    translate: -50% -50%;
+  }
+  html[data-intro] .ouverture-visee {
+    animation-name: ouverture-evapore;
+    animation-duration: 620ms;
+    animation-delay: 2000ms;
+    animation-timing-function: cubic-bezier(0.42, 0.04, 0.3, 1);
+    animation-fill-mode: both;
+  }
+
+  /*
+     LE TICTAC. Relevé chez eux au millième : 0,84 s,
+     cubic-bezier(.65,0,.35,1), à l'infini, et un seul palier —
+     `100% { rotate(90deg) }`.
+
+     UN QUART DE TOUR, PAS UNE ROTATION CONTINUE. La courbe est lente aux
+     deux bouts et rapide au milieu : chaque quart de tour est un geste net
+     qui s'arrête. Une rotation linéaire donnerait la roue de chargement de
+     n'importe quel site.
+
+     Le retour de 90° à 0° ne se voit pas parce que la visée se superpose à
+     elle-même tous les quarts de tour. Voir `Ouverture.jsx`.
+
+     Elle ne s'arrête jamais d'elle-même : elle disparaît avec le rideau.
+     Une boucle qu'on arrêterait net laisserait la visée de travers pendant
+     qu'elle s'efface.
+  */
+  .ouverture-tic {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  html[data-intro] .ouverture-tic {
+    animation-name: ouverture-tic;
+    animation-duration: 840ms;
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    animation-iteration-count: infinite;
+  }
+
+  @keyframes ouverture-tic {
+    to {
+      transform: rotate(90deg);
     }
   }
 
