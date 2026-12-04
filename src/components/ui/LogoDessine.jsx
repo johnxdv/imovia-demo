@@ -79,8 +79,15 @@ import { useRevele } from '../../lib/useRevele'
  * côté —, passer `decoratif` le sort de l'arbre d'accessibilité.
  */
 
-/** Les sept chemins, dans l'ordre d'écriture. `or` dit qui passe à l'or. */
-const SIGNES = [
+/**
+ * Les sept chemins, dans l'ordre d'écriture. `or` dit qui passe à l'or.
+ *
+ * EXPORTÉ parce que le rideau d'ouverture trace la même marque. Deux
+ * relevés du même PNG auraient divergé à la première retouche, et une
+ * marque qui n'a pas tout à fait la même forme à l'ouverture et au pied
+ * de page est le genre de défaut qu'on ne voit pas et qu'on sent.
+ */
+export const SIGNES = [
   { d: 'M12.5 4V77', or: false },
   { d: 'M47 77V4L81 68L115 4V77', or: false },
   { d: 'M149 77V4L183.5 68L218 4V77', or: false },

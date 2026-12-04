@@ -384,7 +384,7 @@
   }
 
   /* ══════════════════════════════════════════════════════════════════════
-     L'ARRIVÉE — LE JOUR SE LÈVE SUR LE PLAN, ET LE SITE Y DÉRIVE.
+     L'ARRIVÉE — LE SITE DÉRIVE DERRIÈRE LE RIDEAU, PUIS ON COUPE.
 
      ─── LES DEUX ÉTATS PRÉCÉDENTS ────────────────────────────────────
 
@@ -423,24 +423,6 @@
         ce désaccord qui fait flotter l'ensemble. À durée égale, six
         entrées décalées dans le temps restent un défilé.
 
-     ─── ET LE JOUR SE LÈVE ───────────────────────────────────────────
-
-     Le plan est un château à l'heure dorée. Il ne commence pas là : il
-     commence BLEU, désaturé, presque sans lumière — un clair de lune — et
-     la couleur revient pendant que l'interface dérive. C'est un lever de
-     soleil en deux secondes et demie.
-
-     Techniquement, ce n'est pas une teinte posée par-dessus. Un voile en
-     `mix-blend-mode: color` prend SA teinte et SA saturation, et garde LA
-     LUMINANCE de l'image dessous : les hautes lumières restent des hautes
-     lumières, les ombres restent des ombres, et seule la couleur change.
-     Un aplat bleu en opacité aurait simplement sali l'image d'un film
-     gris-bleu uniforme.
-
-     C'est aussi pour cela que la section porte `isolate` : sans
-     isolation, le voile irait chercher le fond de page comme arrière-plan
-     de fusion et déborderait du hero.
-
      ─── LA LECTURE N'ATTEND PAS LA FIN ───────────────────────────────
 
      L'opacité est pleine à 42 % de la course, bien avant la netteté. Il
@@ -448,9 +430,8 @@
      dérive, on voit un fondu — et un fondu, c'est le réglage par défaut
      de toutes les bibliothèques d'animation.
 
-     4,6 s en tout. C'est plus long que les 3,3 s de la version précédente
-     et plus court que les 5,8 s de la première. Le moindre geste y met
-     fin, et c'est cette porte de sortie qui permet de se le permettre.
+     4,6 s en tout, rideau compris. Le moindre geste y met fin, et c'est
+     cette porte de sortie qui permet de se le permettre.
 
      ─── TOUT TIENT À UN SEUL ATTRIBUT ────────────────────────────────
 
@@ -486,29 +467,17 @@
      se pose — on voit d'abord, on s'installe ensuite. */
   html[data-intro] .intro-plan {
     animation-name: intro-expose, intro-pose;
-    animation-duration: 1500ms, 2600ms;
+    animation-duration: 900ms, 1450ms;
     animation-timing-function: linear, var(--derive-courbe);
+    animation-delay: 1700ms, 2150ms;
     animation-fill-mode: both, both;
   }
 
-  /* LE CLAIR DE LUNE. Invisible hors séquence : seule l'animation le
-     montre, et elle n'existe que sous `data-intro`. */
-  .intro-lune {
-    opacity: 0;
-    mix-blend-mode: color;
-  }
-  html[data-intro] .intro-lune {
-    /* Courbe lente au départ : la nuit TIENT pendant la première
-       seconde, puis se retire d'un coup. Avec une décélération
-       ordinaire elle était déjà à 9 % au bout de 1,6 s — on ne voyait
-       plus un clair de lune, on voyait un reflet bleu qui passe. */
-    animation: intro-aube 2800ms cubic-bezier(0.62, 0.02, 0.3, 1) both;
-  }
 
   /* Les voiles arrivent entre le plan et le texte : ils assombrissent
      l'image POUR le texte, donc ils n'ont pas de raison d'être avant. */
   html[data-intro] .intro-voile {
-    animation: intro-apparait 1000ms linear 1000ms both;
+    animation: intro-apparait 800ms linear 2300ms both;
   }
 
   /* ---- 2. L'INTERFACE ---------------------------------------------- */
@@ -525,8 +494,8 @@
     animation-name: intro-derive;
     animation-timing-function: var(--derive-courbe);
     animation-fill-mode: both;
-    animation-duration: calc(1700ms + var(--rang, 0) * 70ms);
-    animation-delay: calc(900ms + var(--rang, 0) * 160ms);
+    animation-duration: calc(1200ms + var(--rang, 0) * 50ms);
+    animation-delay: calc(1900ms + var(--rang, 0) * 120ms);
   }
 
   /* LE BAS — l'accroche, l'appel à l'action, la recherche. Plus gros
@@ -541,8 +510,8 @@
     animation-name: intro-derive;
     animation-timing-function: var(--derive-courbe);
     animation-fill-mode: both;
-    animation-duration: calc(1900ms + var(--rang, 0) * 70ms);
-    animation-delay: calc(1650ms + var(--rang, 0) * 195ms);
+    animation-duration: calc(1400ms + var(--rang, 0) * 50ms);
+    animation-delay: calc(2250ms + var(--rang, 0) * 140ms);
   }
 
   /* Le contenu du champ ne s'inscrit qu'une fois le champ posé. Il reste
@@ -550,7 +519,7 @@
      de verre floutée ne donne pas deux fois l'effet, ça donne une
      bouillie. */
   html[data-intro] .intro-contenu-champ {
-    animation: intro-apparait 700ms linear 3300ms both;
+    animation: intro-apparait 600ms linear 3700ms both;
   }
 
   /* ---- 3. LES MOUVEMENTS ------------------------------------------- */
@@ -566,24 +535,13 @@
 
   @keyframes intro-pose {
     from {
-      transform: scale(1.09);
+      transform: scale(1.12);
     }
     to {
       transform: scale(1);
     }
   }
 
-  /* Le bleu de lune se retire. 0,74 et non 1 : à pleine opacité en fusion
-     « color », l'image devient un monochrome franc et on perd la lecture
-     du paysage. On veut une nuit, pas une photographie virée. */
-  @keyframes intro-aube {
-    0% {
-      opacity: 0.74;
-    }
-    100% {
-      opacity: 0;
-    }
-  }
 
   /*
      LA DÉRIVE.
@@ -634,12 +592,170 @@
   */
   @media (prefers-reduced-motion: reduce) {
     html[data-intro] .intro-plan,
-    html[data-intro] .intro-lune,
     html[data-intro] .intro-voile,
     html[data-intro] .intro-trace-haut,
     html[data-intro] .intro-trace-bas,
     html[data-intro] .intro-contenu-champ {
       animation: none;
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     LE RIDEAU D'OUVERTURE.
+
+     Le pourquoi du geste est écrit dans `Ouverture.jsx` ; ici, les nombres.
+
+     TROIS TEMPS : la marque s'inscrit (0 → 1,16 s), un battement
+     (→ 1,4 s), la traversée (→ 2,24 s) dont les 140 dernières
+     millisecondes sont la chute du rideau.
+
+     LA CHUTE N'EST PAS UN FONDU. 140 ms en linéaire, au moment où la
+     marque va le plus vite : à cette vitesse l'œil ne suit plus, et c'est
+     ce décrochage qui fait qu'on se retrouve ailleurs sans avoir vu la
+     transition. Allongée à 400 ms, la même animation redevient un fondu
+     d'écran de chargement.
+     ══════════════════════════════════════════════════════════════════════ */
+
+  /*
+     AVANT MÊME LE RIDEAU : LE FOND DE PAGE.
+
+     `#root` est vide jusqu'à ce que React se monte. Pendant ce temps,
+     c'est le fond du `body` qui occupe l'écran — et il est ivoire. Sur une
+     machine lente, l'ouverture commençait donc par un flash blanc, suivi
+     du noir du rideau. Un éclair blanc avant un rideau noir, c'est
+     exactement l'inverse de l'effet recherché.
+
+     Le script d'amorçage pose `data-intro` AVANT le premier affichage :
+     cette règle fait que la toute première image peinte est déjà noire, et
+     le rideau s'y pose sans rupture. Le fond ivoire revient avec le retrait
+     de l'attribut, sous un hero qui couvre déjà tout l'écran.
+  */
+  html[data-intro] body {
+    background-color: #060a11;
+  }
+
+  /* Sans `data-intro`, le rideau n'existe pas. C'est ce qui le rend
+     invisible aux visites de retour et aux animations réduites sans
+     qu'une ligne de JavaScript ait à le savoir. */
+  .ouverture {
+    display: none;
+  }
+  html[data-intro] .ouverture {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    pointer-events: none;
+    /* La marque atteint 8 000 px de large au bout de sa course. Mesuré :
+       un élément fixe n'alimente pas la zone défilable, donc aucun
+       débordement n'apparaît — mais le garantir ici coûte une ligne et
+       évite d'avoir à refaire la mesure sur chaque moteur. */
+    overflow: hidden;
+  }
+
+  .ouverture-rideau {
+    position: absolute;
+    inset: 0;
+    background: #060a11;
+  }
+  html[data-intro] .ouverture-rideau {
+    animation-name: ouverture-coupe;
+    animation-duration: 140ms;
+    animation-delay: 2100ms;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+  }
+
+  /* Le centrage passe par la propriété `translate` et non par `transform` :
+     l'animation écrit `transform`, et mêler les deux dans la même
+     déclaration obligerait chaque image-clé à répéter la translation. */
+  .ouverture-marque {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(440px, 64vw);
+    translate: -50% -50%;
+  }
+  html[data-intro] .ouverture-marque {
+    /* Promotion explicite : la traversée anime `filter` sur un élément qui
+       couvre bientôt tout l'écran, et elle tombe au pire moment — montage
+       de l'application et décodage de la vidéo. Le repère disparaît avec
+       l'attribut, donc la couche n'est pas conservée après. */
+    will-change: transform, filter;
+    animation-name: ouverture-traverse;
+    animation-duration: 840ms;
+    animation-delay: 1400ms;
+    /* Courbe d'ACCÉLÉRATION. Toutes les autres du site décélèrent : une
+       arrivée se pose, et on la regarde se poser. Celle-ci fait l'inverse
+       — elle part lentement et finit hors de contrôle. C'est la seule
+       chose du site qui donne le sentiment d'être emporté. */
+    animation-timing-function: cubic-bezier(0.62, 0, 1, 0.45);
+    animation-fill-mode: both;
+  }
+
+  /* `pathLength="1"` est posé sur chaque chemin : quelle que soit sa
+     longueur réelle, il mesure 1. Un tiret aussi long que le chemin et
+     décalé d'une longueur entière est invisible ; l'amener à 0 le fait
+     apparaître de son début vers sa fin. */
+  .ouverture-trait {
+    stroke-dasharray: 1;
+  }
+  html[data-intro] .ouverture-trait {
+    animation-name: ouverture-trace;
+    animation-duration: 620ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-fill-mode: both;
+    animation-delay: calc(var(--rang, 0) * 90ms);
+  }
+
+  @keyframes ouverture-trace {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* L'opacité tient jusqu'à 58 % : la marque doit RESTER LISIBLE pendant
+     qu'elle fonce. Une marque qui s'efface en même temps qu'elle grossit
+     ne traverse rien, elle disparaît. */
+  @keyframes ouverture-traverse {
+    0% {
+      transform: scale(1);
+      filter: blur(0px);
+      opacity: 1;
+    }
+    58% {
+      opacity: 1;
+    }
+    100% {
+      transform: scale(34);
+      filter: blur(30px);
+      opacity: 0;
+    }
+  }
+
+  @keyframes ouverture-coupe {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  /*
+     ANIMATIONS RÉDUITES : LE RIDEAU DOIT DISPARAÎTRE, PAS SE FIGER.
+
+     `animation: none` serait ici le pire réglage possible — l'aplat
+     resterait opaque pour toujours et la page serait un écran noir. Les
+     autres règles de la séquence peuvent se contenter de ne pas jouer ;
+     celle-ci doit retirer l'élément.
+  */
+  @media (prefers-reduced-motion: reduce) {
+    html[data-intro] .ouverture {
+      display: none;
     }
   }
 

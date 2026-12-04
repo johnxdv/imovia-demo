@@ -45,14 +45,19 @@ import { useLocation } from 'react-router-dom'
 
 /**
  * Le dernier mouvement de la séquence est le cinquième `.intro-trace-bas`
- * (le lien « recherche détaillée ») : 1 650 + 4 × 195 ms de départ, puis
- * 1 900 + 4 × 70 ms de course, soit 4 610 ms. Plus une marge de 190 ms.
+ * (le lien « recherche détaillée ») : 2 250 + 4 × 140 ms de départ, puis
+ * 1 400 + 4 × 50 ms de course, soit 4 410 ms. Plus une marge de 190 ms.
  *
  * Ce nombre DOIT suivre les retards écrits dans `index.css`. Trop court,
  * l'attribut tombe pendant qu'un élément dérive encore et celui-ci saute à
  * sa place ; trop long, la page reste figée après la fin.
+ *
+ * Il commande aussi le rideau d'ouverture, qui disparaît avec l'attribut.
+ * Le rideau a fini de tomber à 2 240 ms, donc toute valeur supérieure le
+ * laisse se jouer en entier — mais une valeur INFÉRIEURE à 2 240 le
+ * couperait en pleine traversée.
  */
-const DUREE = 4800
+const DUREE = 4600
 
 export function useArrivee() {
   const { pathname, key } = useLocation()

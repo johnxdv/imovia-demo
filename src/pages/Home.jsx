@@ -1,3 +1,4 @@
+import { Ouverture } from '../components/layout/Ouverture'
 import { Hero } from '../components/home/Hero'
 import { CarrouselBiens } from '../components/home/CarrouselBiens'
 import { GrilleVilles } from '../components/home/GrilleVilles'
@@ -51,6 +52,12 @@ export default function Home() {
 
   return (
     <>
+      {/* Le rideau d'ouverture. Rendu sans condition : il n'a aucun état,
+          et c'est `data-intro` sur <html> qui décide s'il existe. Posé ici
+          plutôt que dans `App` parce qu'il n'appartient qu'à l'accueil —
+          comme l'attribut lui-même. */}
+      <Ouverture />
+
       <Hero />
 
       <CarrouselBiens

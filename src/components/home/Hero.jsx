@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
@@ -91,6 +91,63 @@ export function Hero() {
   const reduce = useReducedMotion()
   const { t } = useLangue()
   const [source] = useState(sourceAdaptee)
+  const videoRef = useRef(null)
+
+  /*
+     ════════════════════════════════════════════════════════════════════
+     ON DEMANDE LA LECTURE, ON NE SE CONTENTE PAS DE `autoPlay`.
+
+     ─── CE QUE LE RIDEAU A CHANGÉ ───────────────────────────────────
+
+     Tant que la vidéo n'était qu'un décor, un départ en retard ne coûtait
+     rien : l'affiche tenait l'écran et la lecture prenait le relais quand
+     elle pouvait. Le rideau supprime cette tolérance. Il COUPE sur la
+     vidéo à 2,24 s, et couper sur une image figée qui se met en marche
+     deux secondes plus tard, c'est perdre tout le bénéfice de la coupe.
+
+     ─── CE QUI PEUT RETARDER LE DÉPART ──────────────────────────────
+
+     Un navigateur met en pause une vidéo muette lue automatiquement dès
+     que la PAGE n'est pas visible — onglet d'arrière-plan, fenêtre
+     réduite, application masquée. C'est une économie d'énergie légitime,
+     et elle ne se discute pas : on ne la contourne pas en relançant la
+     lecture en boucle, ce qui dépenserait la batterie exactement là où le
+     navigateur cherchait à l'économiser.
+
+     Ce qu'on fait, c'est redemander la lecture AU BON MOMENT :
+
+       — au montage, puis à chaque étape du chargement, parce que le
+         premier appel peut tomber avant la moindre image disponible ;
+       — au retour de la visibilité, pour que quelqu'un qui ouvre le site
+         dans un onglet d'arrière-plan et y revient ensuite ne trouve pas
+         un arrêt sur image.
+
+     Un refus de lecture automatique n'est PAS une erreur à faire remonter :
+     l'affiche reste à l'écran, ce qui est le bon repli. Sans ce `catch`, la
+     promesse rejetée remonterait en erreur non interceptée dans la console.
+     ════════════════════════════════════════════════════════════════════
+  */
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video) return undefined
+
+    const lancer = () => {
+      const lecture = video.play?.()
+      if (lecture?.catch) lecture.catch(() => {})
+    }
+    const auRetour = () => {
+      if (document.visibilityState === 'visible') lancer()
+    }
+
+    lancer()
+    const etapes = ['loadeddata', 'canplay']
+    etapes.forEach((e) => video.addEventListener(e, lancer))
+    document.addEventListener('visibilitychange', auRetour)
+    return () => {
+      etapes.forEach((e) => video.removeEventListener(e, lancer))
+      document.removeEventListener('visibilitychange', auRetour)
+    }
+  }, [])
 
   const apparait = (delai = 0) => ({
     initial: reduce ? false : { opacity: 0, y: 20 },
@@ -116,44 +173,28 @@ export function Hero() {
         muted
         loop
         playsInline
-        // `none` plutôt que `auto` : l'affiche tient l'écran, et rien dans la
-        // première seconde ne dépend de la vidéo. La laisser se précipiter sur
-        // le réseau l'aurait mise en concurrence avec la police et le CSS, qui
-        // eux décident de ce que le visiteur voit.
-        preload="none"
+        ref={videoRef}
+        // `auto`, ET C'EST UN CHANGEMENT. Tant qu'il n'y avait pas de rideau,
+        // l'affiche tenait l'écran et rien de la première seconde ne dépendait
+        // de la vidéo : la laisser se précipiter sur le réseau l'aurait mise
+        // en concurrence avec la police et le CSS, qui décident de ce que le
+        // visiteur voit.
+        //
+        // Le rideau renverse ce calcul. Il tient l'écran pendant 2,24 s, et à
+        // la fin il COUPE sur la vidéo. Celle-ci n'est donc plus un décor qui
+        // peut arriver en retard : c'est le plan sur lequel on atterrit, et il
+        // doit être chargé et en mouvement à l'instant précis de la coupe.
+        // Pendant ces 2,24 s il n'y a rien d'autre à afficher, donc rien à qui
+        // disputer la bande passante.
+        preload="auto"
         aria-hidden="true"
         // `intro-plan` : l'image monte en exposition et recule dans son cadre
-        // pendant que l'interface se pose dedans. Voir `index.css`.
+        // DERRIÈRE le rideau d'ouverture. Elle est donc déjà éclairée et déjà
+        // en mouvement quand celui-ci tombe — on n'atterrit pas sur une image
+        // fixe. Voir `Ouverture.jsx` et `index.css`.
         className="intro-plan absolute inset-0 -z-10 h-full w-full object-cover"
       />
 
-      {/* ════════════════════════════════════════════════════════════════
-          LE CLAIR DE LUNE, QUI SE RETIRE.
-
-          Le plan est un château à l'heure dorée. Il ne commence pas là :
-          ce voile le tient en bleu de nuit pendant les deux premières
-          secondes et demie, et la couleur revient pendant que l'interface
-          dérive. C'est un lever de soleil, et c'est le seul moment du site
-          où l'image ment — le temps de la faire arriver.
-
-          `mix-blend-mode: color` et pas une opacité : la fusion prend la
-          TEINTE du voile et garde la LUMINANCE de l'image dessous, donc
-          les hautes lumières restent hautes et les ombres restent des
-          ombres. Un aplat bleu en transparence aurait simplement posé un
-          film gris uniforme sur la photographie.
-
-          Il est placé ICI, entre la vidéo et les voiles sombres : à
-          `-z-10` comme eux, l'ordre de peinture est l'ordre du document.
-          Plus bas, il passerait sous l'image ; plus haut, il virerait
-          aussi les voiles.
-
-          La section porte `isolate` — sans quoi la fusion irait chercher
-          le fond de page comme arrière-plan et déborderait du hero.
-          ════════════════════════════════════════════════════════════════ */}
-      <div
-        aria-hidden="true"
-        className="intro-lune pointer-events-none absolute inset-0 -z-10 bg-[#4C6FA8]"
-      />
 
       {/* Les deux voiles. Celui du haut dégage la barre de navigation, celui du
           bas tient l'accroche et le module de recherche. Ils sont écrits en
