@@ -34,24 +34,6 @@
 const BASE = '/images/secteur'
 
 export const photosSecteur = {
-  bliesVallee: {
-    src: `${BASE}/blies-vallee.jpg`,
-    alt: 'La vallée de la Blies, le long du chemin frontalier, entre la Moselle et la Sarre',
-    lieu: 'Vallée de la Blies',
-    auteur: 'Flocci Nivis',
-    licence: 'CC BY-SA 4.0',
-    licenceHref: 'https://creativecommons.org/licenses/by-sa/4.0/deed.fr',
-    source: 'https://commons.wikimedia.org/wiki/File:20180623Blies-Grenz-Weg_09.jpg',
-  },
-  bliesAutomne: {
-    src: `${BASE}/blies-automne.jpg`,
-    alt: 'Le chemin frontalier de la Blies en automne',
-    lieu: 'La Blies',
-    auteur: 'Flocci Nivis',
-    licence: 'CC BY-SA 4.0',
-    licenceHref: 'https://creativecommons.org/licenses/by-sa/4.0/deed.fr',
-    source: 'https://commons.wikimedia.org/wiki/File:20191109Blies-Grenz-Weg_29.jpg',
-  },
   sarregueminesPont: {
     src: `${BASE}/sarreguemines-pont.jpg`,
     alt: 'Le pont sur la Sarre à Sarreguemines',
@@ -60,15 +42,6 @@ export const photosSecteur = {
     licence: 'CC BY 4.0',
     licenceHref: 'https://creativecommons.org/licenses/by/4.0/deed.fr',
     source: 'https://commons.wikimedia.org/wiki/File:Sarreguemines-56-Bruecke-2013-gje.jpg',
-  },
-  sarregueminesEglise: {
-    src: `${BASE}/sarreguemines-eglise.jpg`,
-    alt: 'L’église Saint-Nicolas de Sarreguemines',
-    lieu: 'Sarreguemines',
-    auteur: 'Cmcmcm1',
-    licence: 'CC BY-SA 4.0',
-    licenceHref: 'https://creativecommons.org/licenses/by-sa/4.0/deed.fr',
-    source: 'https://commons.wikimedia.org/wiki/File:Sarreguemines,_Saint-Nicolas_(1).jpg',
   },
   forbach: {
     src: `${BASE}/forbach.jpg`,
@@ -87,41 +60,6 @@ export const photosSecteur = {
     licence: 'CC BY-SA 3.0',
     licenceHref: 'https://creativecommons.org/licenses/by-sa/3.0/deed.fr',
     source: 'https://commons.wikimedia.org/wiki/File:Saint-Avold_Abbatiale_Saint-Nabor_06.jpg',
-  },
-  // ── Les trois vues « haut de gamme » ─────────────────────────────────
-  //
-  // Elles ne sont PAS dans le secteur de l'agence, et c'est assumé : elles
-  // ne disent pas « voilà où nous vendons », elles donnent le ton. Le lieu
-  // exact est écrit dans `lieu`, repris sur la page des mentions légales, et
-  // lisible dans le texte alternatif — rien n'est présenté pour autre chose
-  // que ce que c'est.
-  vauxLeVicomte: {
-    src: `${BASE}/vaux-le-vicomte.jpg`,
-    alt: 'Le château de Vaux-le-Vicomte et ses parterres dessinés par Le Nôtre',
-    lieu: 'Château de Vaux-le-Vicomte, Maincy (Seine-et-Marne)',
-    auteur: 'Jean-Pol Grandmont',
-    licence: 'CC BY 4.0',
-    licenceHref: 'https://creativecommons.org/licenses/by/4.0/deed.fr',
-    source:
-      'https://commons.wikimedia.org/wiki/File:0_Jardins_et_ch%C3%A2teau_de_Vaux-le-Vicomte_(6).JPG',
-  },
-  stanislasLanterne: {
-    src: `${BASE}/stanislas-lanterne.jpg`,
-    alt: 'Les ferronneries dorées de Jean Lamour, place Stanislas à Nancy',
-    lieu: 'Place Stanislas, Nancy (Meurthe-et-Moselle)',
-    auteur: 'PierreSelim',
-    licence: 'CC BY-SA 3.0',
-    licenceHref: 'https://creativecommons.org/licenses/by-sa/3.0/deed.fr',
-    source: 'https://commons.wikimedia.org/wiki/File:Place_Stanislas_-_Lumi%C3%A8re.jpg',
-  },
-  stanislasPorte: {
-    src: `${BASE}/stanislas-porte.jpg`,
-    alt: 'La couronne dorée d’une porte de la place Stanislas, à Nancy',
-    lieu: 'Place Stanislas, Nancy (Meurthe-et-Moselle)',
-    auteur: 'PierreSelim',
-    licence: 'CC BY-SA 3.0',
-    licenceHref: 'https://creativecommons.org/licenses/by-sa/3.0/deed.fr',
-    source: 'https://commons.wikimedia.org/wiki/File:Place_Stanislas_-_Porte.jpg',
   },
   metz: {
     src: `${BASE}/ville-metz.jpg`,
@@ -194,6 +132,71 @@ export const photosSecteur = {
     licence: 'CC BY-SA 4.0',
     licenceHref: 'https://creativecommons.org/licenses/by-sa/4.0/deed.fr',
     source: 'https://commons.wikimedia.org/wiki/File:Diebling_Église_Saint-Wendelin.jpg',
+  },
+}
+
+/**
+ * ════════════════════════════════════════════════════════════════════════
+ *  LES PHOTOGRAPHIES FOURNIES PAR L'AGENCE.
+ * ════════════════════════════════════════════════════════════════════════
+ *
+ * ─── POURQUOI ELLES NE SONT PAS DANS `photosSecteur` ────────────────────
+ *
+ * `photosSecteur` n'est pas une collection d'images : c'est un registre de
+ * licences. Chaque entrée y porte un auteur, une licence et un lien, et la
+ * page des mentions légales rend ce registre en entier — c'est ce qui rend
+ * la réutilisation des photos de Wikimedia Commons conforme.
+ *
+ * Celles-ci viennent de l'agence. Elles n'ont ni auteur tiers à nommer ni
+ * licence à citer. Les ranger dans le même objet aurait eu l'une de deux
+ * conséquences, toutes deux mauvaises : soit elles apparaissaient sur la
+ * page des crédits avec des champs vides, soit il aurait fallu filtrer le
+ * registre — et un registre qu'on filtre cesse d'être une garantie.
+ *
+ * Deux objets, deux natures. `creditsPhotos` continue de rendre tout
+ * `photosSecteur`, donc une photo de Commons ajoutée sans crédit reste
+ * impossible à publier par mégarde.
+ *
+ * ─── CE QUE LE TEXTE ALTERNATIF DIT, ET NE DIT PAS ──────────────────────
+ *
+ * Il DÉCRIT la vue, il ne la SITUE pas. Aucune de ces légendes n'affirme
+ * « à Sarreguemines » ou « dans le secteur » : le site d'une agence dont
+ * tout l'argument est d'être d'ici ne peut pas se permettre de nommer une
+ * commune au-dessus d'une image qui n'en vient pas. Elles donnent le ton,
+ * et c'est tout ce qu'on leur demande.
+ */
+const AGENCE = '/images/agence'
+
+export const photosAgence = {
+  /** La maison d'architecte à la tombée du jour — le chapitre « on ne vit pas ici par hasard ». */
+  maisonNuit: {
+    src: `${AGENCE}/maison-nuit.jpg`,
+    alt: 'Une maison d’architecte en bois sombre et pierre claire, ses baies éclairées à la tombée du jour, en lisière de forêt',
+  },
+  /** La demeure et son parc, vue du ciel. */
+  demeure: {
+    src: `${AGENCE}/demeure.jpg`,
+    alt: 'Une demeure de caractère en pierre dorée, sa tourelle et ses parterres de buis, vue du ciel au soleil levant',
+  },
+  villaPiscine: {
+    src: `${AGENCE}/villa-piscine.jpg`,
+    alt: 'Une villa contemporaine en pierre et verre, sa piscine et son parc, au crépuscule',
+  },
+  etangAube: {
+    src: `${AGENCE}/etang-aube.jpg`,
+    alt: 'Un ponton de bois sur un étang au petit matin, la brume sur l’eau et la forêt en face',
+  },
+  villageCanal: {
+    src: `${AGENCE}/village-canal.jpg`,
+    alt: 'Un village de maisons à colombages le long d’un canal, dominé par les ruines d’un château',
+  },
+  rocherChapelle: {
+    src: `${AGENCE}/rocher-chapelle.jpg`,
+    alt: 'Une chapelle au sommet d’un rocher de grès rose, au-dessus des forêts et de la brume, vue de drone',
+  },
+  sommetNuages: {
+    src: `${AGENCE}/sommet-nuages.jpg`,
+    alt: 'Un petit temple de pierre sur un sommet rocheux, au-dessus d’une mer de nuages',
   },
 }
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLangue } from '../../lib/langue'
 import { useParallaxe } from '../../lib/useParallaxe'
-import { photosSecteur } from '../../data/photos'
+import { photosAgence } from '../../data/photos'
 import logoUrl from '../../assets/logo.png'
 import logoWebp from '../../assets/logo.webp'
 
@@ -46,7 +46,7 @@ const ENGAGEMENTS = ['proximite', 'confiance', 'exigence']
 export function ArtDeVivre() {
   const { t } = useLangue()
   const { sectionRef, coucheRef } = useParallaxe()
-  const photo = photosSecteur.vauxLeVicomte
+  const photo = photosAgence.maisonNuit
   const [actif, setActif] = useState(0)
 
   /**
@@ -122,8 +122,8 @@ export function ArtDeVivre() {
       elle se lit comme une fuite.
 
       Le même `encart-page` que les autres, le même rayon, la même largeur. On
-      voit l'ivoire de la page passer de chaque côté, la photographie perd
-      160 px de large, et la pile tient enfin debout.
+      voit l'ivoire de la page passer de chaque côté, et la pile tient enfin
+      debout.
 
       ATTENTION À CE QUI PORTE QUOI : `sectionRef` et la hauteur de 165 vh
       sont sur la CARTE, pas sur l'enveloppe. Le parallaxe mesure la hauteur
@@ -143,8 +143,8 @@ export function ArtDeVivre() {
           <img
             src={photo.src}
             alt={photo.alt}
-            width={2600}
-            height={1734}
+            width={1493}
+            height={2000}
             loading="lazy"
             decoding="async"
             className="absolute inset-0 h-full w-full object-cover"

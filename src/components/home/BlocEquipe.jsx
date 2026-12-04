@@ -3,7 +3,7 @@ import { Clock, Phone } from 'lucide-react'
 import { useLangue } from '../../lib/langue'
 import { team } from '../../data/team'
 import { agency } from '../../data/agency'
-import { photosSecteur } from '../../data/photos'
+import { photosAgence } from '../../data/photos'
 import { enMots, useRevele } from '../../lib/useRevele'
 import { BlocEventail } from './BlocEventail'
 
@@ -262,8 +262,12 @@ function Horaires() {
  */
 function Contact() {
   const { t } = useLangue()
-  const gauche = photosSecteur.stanislasLanterne
-  const droite = photosSecteur.stanislasPorte
+  // À GAUCHE LE GRAND AIR, À DROITE LA PIERRE. Les deux vues encadrent le
+  // numéro, et elles disent les deux moitiés du métier : le territoire
+  // qu'on survole, et la maison qu'on vient y chercher. Toutes deux en
+  // 3/4 sur grand écran, pour que le cadre reste symétrique.
+  const gauche = photosAgence.rocherChapelle
+  const droite = photosAgence.demeure
 
   /**
    * CE MOMENT A SA PROPRE ARRIVÉE.

@@ -302,25 +302,37 @@
   /* ══════════════════════════════════════════════════════════════════════
      LA MARGE DES CARTES ENCASTRÉES.
 
-     Quatre blocs de la page d'accueil sont des CARTES posées sur l'ivoire :
-     les communes, les réseaux et les avis, l'équipe, le pied de page — et
-     désormais le chapitre photographique. Ils doivent avoir exactement la
-     même largeur, sans quoi l'empilement se met à tanguer.
+     Cinq blocs de la page d'accueil sont des CARTES posées sur l'ivoire : les
+     communes, les réseaux et les avis, le chapitre photographique, l'équipe,
+     le pied de page. Ils doivent avoir exactement la même largeur, sans quoi
+     l'empilement se met à tanguer.
 
-     La marge était de 32 px, reprise du relevé. À 1 440 px de fenêtre, les
-     cartes faisaient donc 1 376 : une bande de part et d'autre si fine qu'on
-     ne la lisait plus comme une marge, et les cartes redevenaient des bandes.
+     ─── LA MARGE EST CELLE DU SITE, ET PAS UNE AUTRE ─────────────────────
 
-     Elle passe à 80 px au-delà du gabarit `lg`. La carte tombe à 1 280, on
-     voit franchement le fond de page la porter, et c'est ce qui donne la
-     profondeur. En dessous de `lg`, la marge reste à 20/32 px : sur un
-     téléphone, 80 px de chaque côté prendraient 43 % de l'écran.
+     Elle a valu 80 px au-delà du gabarit `lg` : les cartes tombaient à
+     1 280 px dans une fenêtre de 1 440, et c'était trop étroit. Le défaut
+     n'était pas la largeur prise isolément — c'est qu'elle ne correspondait à
+     RIEN d'autre sur la page. La barre de navigation, l'accroche du hero, les
+     carrousels et les grilles vivent tous dans `container-large`, c'est-à-dire
+     à 32 px du bord. Les cartes, elles, commençaient 48 px plus à l'intérieur :
+     deux colonnes de texte décalées l'une de l'autre sans raison lisible.
+
+     Elles reprennent donc la marge commune. Le bord d'une carte bleue tombe
+     exactement sous le « A » d'Acheter et sous la première lettre de
+     l'accroche. Il n'y a plus qu'une seule verticale sur toute la page, et
+     c'est elle qui tient l'empilement debout — pas une bande d'ivoire.
+
+     La valeur est donc la même que celle de `container-large` ci-dessous, et
+     c'est volontairement une répétition plutôt qu'un alias : ces deux classes
+     décrivent deux choses différentes — un conteneur et une marge de carte —
+     qui se trouvent aujourd'hui coïncider. Si l'une bouge un jour, on veut
+     pouvoir la bouger seule.
 
      Une seule classe pour les cinq : écrire la valeur cinq fois, c'est
      s'assurer qu'une seule bougera un jour.
      ══════════════════════════════════════════════════════════════════════ */
   .encart-page {
-    @apply px-5 sm:px-8 lg:px-20;
+    @apply px-5 sm:px-8;
   }
 
   .container-large {

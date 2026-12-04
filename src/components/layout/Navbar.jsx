@@ -23,7 +23,7 @@ import {
   villesHorsSecteur,
 } from '../../lib/secteurGroupes'
 import { COMMUNE_QUARTIERS, quartiersSarreguemines } from '../../data/quartiers'
-import { photosSecteur } from '../../data/photos'
+import { photosAgence } from '../../data/photos'
 import { agency } from '../../data/agency'
 import { ThemeToggle } from '../ui/ThemeToggle'
 import { SelecteurLangue } from '../ui/SelecteurLangue'
@@ -44,6 +44,22 @@ import logoWebp from '../../assets/logo.webp'
  * les biens à vendre » clique sur « Acheter » et y arrive ; le panneau est un
  * raccourci pour celui qui sait déjà ce qu'il cherche, pas un péage.
  */
+/**
+ * ─── LES PHOTOGRAPHIES DES PANNEAUX ─────────────────────────────────────
+ *
+ * Elles viennent de `photosAgence` — les vues fournies par l'agence — et non
+ * de `photosSecteur`, qui sert les communes et la page des crédits.
+ *
+ * UNE MÊME DESTINATION PORTE LA MÊME VUE. « Estimer mon bien » apparaît dans
+ * deux panneaux, et montre la demeure dans les deux. C'est la seule règle qui
+ * rende ces vignettes utiles : on finit par reconnaître la destination à son
+ * image avant d'avoir lu l'intitulé, ce qu'une distribution au hasard
+ * empêche définitivement.
+ *
+ * AUCUNE VUE N'EST RÉPÉTÉE À L'INTÉRIEUR D'UN MÊME PANNEAU — trois vignettes
+ * côte à côte dont deux sont identiques se lisent comme une erreur de
+ * chargement.
+ */
 const sousMenu = (t) => ({
   '/acheter': {
     intitule: t('menu.parCommune'),
@@ -54,13 +70,13 @@ const sousMenu = (t) => ({
     sortie: { label: t('menu.voirTout'), href: '/acheter' },
     cartes: [
       {
-        photo: photosSecteur.sarregueminesPont,
+        photo: photosAgence.villageCanal,
         label: `${COMMUNE_QUARTIERS} — ${quartiersSarreguemines.length} ${t('menu.quartiersCourt')}`,
         href: '/quartiers-sarreguemines',
         grand: true,
       },
-      { photo: photosSecteur.forbach, label: t('menu.toutLeSecteur'), href: '/acheter' },
-      { photo: photosSecteur.diebling, label: t('entete.estimerMonBien'), href: '/estimer' },
+      { photo: photosAgence.sommetNuages, label: t('menu.toutLeSecteur'), href: '/acheter' },
+      { photo: photosAgence.demeure, label: t('entete.estimerMonBien'), href: '/estimer' },
     ],
   },
   '/louer': {
@@ -70,9 +86,9 @@ const sousMenu = (t) => ({
     ],
     sortie: { label: t('menu.voirTout'), href: '/louer' },
     cartes: [
-      { photo: photosSecteur.sarregueminesEglise, label: t('menu.toutesLocations'), href: '/louer', grand: true },
-      { photo: photosSecteur.saintAvold, label: t('nav.favoris'), href: '/favoris' },
-      { photo: photosSecteur.bliesAutomne, label: t('menu.contacter'), href: '/contact' },
+      { photo: photosAgence.villaPiscine, label: t('menu.toutesLocations'), href: '/louer', grand: true },
+      { photo: photosAgence.maisonNuit, label: t('nav.favoris'), href: '/favoris' },
+      { photo: photosAgence.etangAube, label: t('menu.contacter'), href: '/contact' },
     ],
   },
   '/vendre': {
@@ -87,9 +103,9 @@ const sousMenu = (t) => ({
       },
     ],
     cartes: [
-      { photo: photosSecteur.diebling, label: t('entete.estimerMonBien'), href: '/estimer', grand: true },
-      { photo: photosSecteur.sarregueminesPont, label: t('menu.accompagnement'), href: '/vendre' },
-      { photo: photosSecteur.forbach, label: t('nav.espaceVendeur'), href: '/espace-vendeur' },
+      { photo: photosAgence.demeure, label: t('entete.estimerMonBien'), href: '/estimer', grand: true },
+      { photo: photosAgence.rocherChapelle, label: t('menu.accompagnement'), href: '/vendre' },
+      { photo: photosAgence.villaPiscine, label: t('nav.espaceVendeur'), href: '/espace-vendeur' },
     ],
   },
   '/equipe': {
@@ -105,9 +121,9 @@ const sousMenu = (t) => ({
       },
     ],
     cartes: [
-      { photo: photosSecteur.bliesVallee, label: t('nav.equipe'), href: '/equipe', grand: true },
-      { photo: photosSecteur.sarregueminesEglise, label: t('nav.journal'), href: '/blog' },
-      { photo: photosSecteur.saintAvold, label: t('menu.rejoindre'), href: '/recrutement' },
+      { photo: photosAgence.etangAube, label: t('nav.equipe'), href: '/equipe', grand: true },
+      { photo: photosAgence.villageCanal, label: t('nav.journal'), href: '/blog' },
+      { photo: photosAgence.sommetNuages, label: t('menu.rejoindre'), href: '/recrutement' },
     ],
   },
 })
