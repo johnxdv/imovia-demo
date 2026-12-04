@@ -430,7 +430,7 @@
      dérive, on voit un fondu — et un fondu, c'est le réglage par défaut
      de toutes les bibliothèques d'animation.
 
-     4,6 s en tout, rideau compris. Le moindre geste y met fin, et c'est
+     3,6 s en tout, rideau compris. Le moindre geste y met fin, et c'est
      cette porte de sortie qui permet de se le permettre.
 
      ─── TOUT TIENT À UN SEUL ATTRIBUT ────────────────────────────────
@@ -469,7 +469,7 @@
     animation-name: intro-expose, intro-pose;
     animation-duration: 900ms, 1450ms;
     animation-timing-function: linear, var(--derive-courbe);
-    animation-delay: 1700ms, 2150ms;
+    animation-delay: 700ms, 1150ms;
     animation-fill-mode: both, both;
   }
 
@@ -477,7 +477,7 @@
   /* Les voiles arrivent entre le plan et le texte : ils assombrissent
      l'image POUR le texte, donc ils n'ont pas de raison d'être avant. */
   html[data-intro] .intro-voile {
-    animation: intro-apparait 800ms linear 2300ms both;
+    animation: intro-apparait 800ms linear 1300ms both;
   }
 
   /* ---- 2. L'INTERFACE ---------------------------------------------- */
@@ -495,7 +495,7 @@
     animation-timing-function: var(--derive-courbe);
     animation-fill-mode: both;
     animation-duration: calc(1200ms + var(--rang, 0) * 50ms);
-    animation-delay: calc(1900ms + var(--rang, 0) * 120ms);
+    animation-delay: calc(900ms + var(--rang, 0) * 120ms);
   }
 
   /* LE BAS — l'accroche, l'appel à l'action, la recherche. Plus gros
@@ -511,7 +511,7 @@
     animation-timing-function: var(--derive-courbe);
     animation-fill-mode: both;
     animation-duration: calc(1400ms + var(--rang, 0) * 50ms);
-    animation-delay: calc(2250ms + var(--rang, 0) * 140ms);
+    animation-delay: calc(1250ms + var(--rang, 0) * 140ms);
   }
 
   /* Le contenu du champ ne s'inscrit qu'une fois le champ posé. Il reste
@@ -519,7 +519,7 @@
      de verre floutée ne donne pas deux fois l'effet, ça donne une
      bouillie. */
   html[data-intro] .intro-contenu-champ {
-    animation: intro-apparait 600ms linear 3700ms both;
+    animation: intro-apparait 600ms linear 2700ms both;
   }
 
   /* ---- 3. LES MOUVEMENTS ------------------------------------------- */
@@ -605,12 +605,19 @@
 
      Le pourquoi du geste est écrit dans `Ouverture.jsx` ; ici, les nombres.
 
-     0 ────────── 1,15 s : les deux marques s'inscrivent l'une vers l'autre.
+     0 ────────── 0,85 s : les deux marques s'inscrivent l'une vers l'autre.
      0 ──────────────  ∞ : la visée tictaque, un quart de tour par 0,84 s.
-     0 ────────── 2,00 s : la jauge court de 0 à toute la largeur.
-     2,00 ─────── 2,80 s : le verre se dégivre, la marque s'évapore.
+     0 ────────── 1,00 s : la jauge court de 0 à toute la largeur.
+     1,00 ─────── 1,80 s : le verre se dégivre, la marque s'évapore.
 
-     L'interface, elle, dérive déjà derrière le verre depuis 1,9 s : quand
+     TOUTE LA SÉQUENCE A ÉTÉ AVANCÉE D'UNE SECONDE, rideau ET page, d'un
+     seul bloc. Ne raccourcir que le rideau aurait laissé un temps mort :
+     le verre serait devenu clair sur une page qui n'aurait pas encore
+     commencé à dériver. Les écarts entre les deux comptent plus que les
+     dates absolues — la barre part toujours 100 ms avant le dégivrage, le
+     hero 250 ms après son début.
+
+     L'interface, elle, dérive déjà derrière le verre depuis 0,9 s : quand
      la plaque devient claire, la barre de navigation est à mi-course. Rien
      ne démarre à la levée du rideau — tout était en route, on nous a
      seulement rendu la netteté.
@@ -676,7 +683,7 @@
   html[data-intro] .ouverture-verre {
     animation-name: ouverture-degivre;
     animation-duration: 800ms;
-    animation-delay: 2000ms;
+    animation-delay: 1000ms;
     /* PAS la courbe du reste du site. `cubic-bezier(.32,.72,0,1)` — celle
        des changements de couleur — est très chargée au départ : à la
        moitié du temps le flou était déjà retombé à 1 px, et le dégivrage se
@@ -706,7 +713,7 @@
   }
   html[data-intro] .ouverture-jauge {
     animation-name: ouverture-jauge;
-    animation-duration: 2000ms;
+    animation-duration: 1000ms;
     /* Linéaire ENTRE des paliers, et non une courbe unique : le profil est
        écrit dans les images-clés. Une courbe d'assouplissement simple
        atteignait 91 % à 1,3 s et mettait les 700 ms restantes à finir — ce
@@ -770,7 +777,7 @@
   html[data-intro] .ouverture-marque {
     animation-name: ouverture-evapore;
     animation-duration: 620ms;
-    animation-delay: 2000ms;
+    animation-delay: 1000ms;
     /* La même courbe que le verre : la marque et la plaque qui la porte
        doivent se retirer d'un seul mouvement. */
     animation-timing-function: cubic-bezier(0.42, 0.04, 0.3, 1);
@@ -786,14 +793,19 @@
   }
   html[data-intro] .ouverture-trait {
     animation-name: ouverture-trace;
-    animation-duration: 620ms;
+    /* 480 ms par signe et 62 ms de décalage, contre 620 et 88 : le mot
+       s'écrit en 852 ms au lieu de 1 148. C'est la part de la seconde
+       gagnée qui revient au tracé — il devait finir AVANT que la jauge
+       arrive au bout, sinon le verre commencerait à se dégivrer sur une
+       marque encore en train de s'écrire. */
+    animation-duration: 480ms;
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
     animation-fill-mode: both;
     /* `--rang` est posé par le composant, et il est INVERSÉ sur la marque
        de droite : les deux tracés convergent vers le milieu au lieu de
        courir dans le même sens. C'est la seule chose qui fasse lire deux
        exemplaires du même mot comme une paire et non comme un doublon. */
-    animation-delay: calc(var(--rang, 0) * 88ms);
+    animation-delay: calc(var(--rang, 0) * 62ms);
   }
 
   @keyframes ouverture-trace {
@@ -828,7 +840,7 @@
   html[data-intro] .ouverture-visee {
     animation-name: ouverture-evapore;
     animation-duration: 620ms;
-    animation-delay: 2000ms;
+    animation-delay: 1000ms;
     animation-timing-function: cubic-bezier(0.42, 0.04, 0.3, 1);
     animation-fill-mode: both;
   }
