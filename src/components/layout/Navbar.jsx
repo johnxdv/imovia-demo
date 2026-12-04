@@ -449,9 +449,6 @@ export function Navbar() {
           Aller au contenu
         </a>
 
-        {/* Le filet sur lequel la barre vient se poser à l'arrivée. */}
-        <span aria-hidden="true" className="intro-filet" />
-
         <div className="container-large">
           <div className="relative z-10 grid h-[72px] grid-cols-[auto_1fr_auto] items-center gap-4 lg:h-[94px] lg:grid-cols-[1fr_auto_1fr]">
             {/* ---- Gauche : les transactions ---------------------------

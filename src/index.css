@@ -383,105 +383,179 @@
     @apply inline-flex items-center gap-2.5 rounded-full border border-ink/20 px-6 py-3 text-[0.88rem] text-ink/80 transition-colors duration-300 ease-plan hover:border-brass hover:text-brass;
   }
 
-  /* Le ruban d'un carrousel : défilement horizontal au doigt, sans barre. */
   /* ══════════════════════════════════════════════════════════════════════
-     L'ARRIVÉE — les cinq premières secondes.
+     L'ARRIVÉE — LE SITE SE POSE DANS LE PLAN.
 
-     ┌─ 0 ────────── 1,1 s ─────────────────────────────────────────────┐
-     │  RIEN. Le château, et rien d'autre. Pas un trait, pas un mot.    │
-     ├─ 1,1 s ─────────────────────────────────────────────────────────┤
-     │  Le filet se trace, de gauche à droite, sur toute la largeur.    │
-     ├─ 1,8 s ─────────────────────────────────────────────────────────┤
-     │  La barre s'écrit dessus, entrée par entrée, dans l'ordre de     │
-     │  lecture. Puis le logo. Puis les réglages.                       │
-     ├─ 3,5 s ─── le haut est fini ────────────────────────────────────┤
-     │  Alors seulement le bas commence : l'accroche, la ligne de       │
-     │  situation, les onglets, le champ.                              │
-     └─ 5,2 s ─────────────────────────────────────────────────────────┘
+     ─── CE QU'IL Y AVAIT AVANT, ET POURQUOI ÇA CHANGE ─────────────────
 
-     ─── POURQUOI UN TRACÉ ET NON UNE ARRIVÉE ──────────────────────────
+     La page s'écrivait : un filet se traçait en haut, puis chaque élément
+     était découvert par un volet qui balayait de gauche à droite. C'était
+     juste, et c'était une métaphore d'ÉCRITURE — une main qui pose des
+     traits sur une feuille.
 
-     Rien ne se déplace. Aucun élément ne tombe, ne monte, ne glisse :
-     chacun est DÉCOUVERT par un volet qui balaie de gauche à droite, dans
-     le sens de la lecture, à l'opacité pleine. L'effet n'est pas celui
-     d'un objet qui arrive mais d'un trait qu'on pose — et le bord net du
-     volet est précisément ce qui le fait lire comme une écriture plutôt
-     que comme une apparition.
+     Le problème n'était pas le geste, c'est qu'il ignorait la vidéo. Un
+     survol en drone tourne derrière, et l'interface se posait dessus comme
+     une étiquette sur une vitrine : deux mondes côte à côte, aucun rapport
+     entre eux. Le plan était un fond, pas un espace.
 
-     C'est aussi pour cela qu'il n'y a ni halo, ni flou, ni rebond, ni
-     fondu vers le haut. Ces quatre-là sont les réglages par défaut de
-     toutes les bibliothèques d'animation : ils rendent n'importe quelle
-     séquence anonyme, et c'est à eux qu'on reconnaît une animation posée
-     sans y penser.
+     ─── LA MÉTAPHORE EST MAINTENANT OPTIQUE ──────────────────────────
 
-     ─── LE FILET EST UN GUIDE, ET IL S'EFFACE ─────────────────────────
+     Tout ce qui arrive arrive COMME UN SUJET QUI ENTRE DANS LE CHAMP :
+     trop grand parce que trop près de l'objectif, flou parce qu'en avant
+     du plan de netteté, et qui recule jusqu'à sa place en se précisant.
 
-     Il se trace le premier, la barre s'écrit le long de lui, puis il
-     disparaît une fois le haut terminé. Il n'était pas une décoration :
-     c'était la ligne sur laquelle on écrit, et elle n'a plus de raison
-     d'être une fois le texte posé.
+     C'est le geste d'une bascule de mise au point — un objet passe du
+     premier plan hors foyer au foyer. Tout le monde l'a vu mille fois au
+     cinéma et presque jamais sur une page web, parce que les
+     bibliothèques d'animation ne proposent que quatre réglages : fondu,
+     glissement, rebond, halo. C'est précisément à ces quatre-là qu'on
+     reconnaît une animation posée sans y penser.
 
-     ─── TOUT TIENT À UN SEUL ATTRIBUT ─────────────────────────────────
+     Ici la grammaire est celle de la caméra qui a filmé le plan. Le site
+     n'arrive pas DEVANT la vidéo, il arrive DEDANS : il partage sa
+     profondeur, son objectif et son mouvement.
+
+     ─── LE DÉTAIL QUI FAIT QUE ÇA RESSEMBLE À UN OBJECTIF ────────────
+
+     Le flou et l'échelle ne se résolvent PAS au même rythme. La netteté
+     est acquise aux deux tiers de la course, l'élément continue de
+     reculer jusqu'au bout. Un vrai objectif fait exactement ça : il
+     trouve le foyer avant que le sujet ait fini de se placer.
+
+     Synchrones, les deux donnent un « zoom avant » de logiciel de
+     montage, reconnaissable entre mille. Décalés de trente pour cent, ils
+     donnent une optique. C'est tout l'écart entre les deux, et il tient
+     dans une image-clé.
+
+     ─── LE PLAN SE POSE AUSSI ────────────────────────────────────────
+
+     Avant l'interface, l'image elle-même arrive : elle monte en
+     exposition depuis presque rien, et recule de 7 % jusqu'à son cadre.
+     Les deux mouvements se chevauchent et partagent la même courbe, si
+     bien que l'interface a l'air portée par le même mouvement de caméra
+     que le paysage. C'est ce chevauchement qui fait l'unité ; les jouer
+     l'un après l'autre aurait donné deux animations, pas une arrivée.
+
+     Les voiles sombres ne sont pas là au départ. Ils s'installent entre
+     les deux, et c'est motivé : ils assombrissent l'image pour le texte
+     qui va s'y poser, donc ils n'ont aucune raison d'exister avant que le
+     texte arrive.
+
+     ─── ELLE EST PLUS COURTE QU'AVANT ────────────────────────────────
+
+     3,3 s au lieu de 5,8. La séquence précédente écrivait les éléments un
+     par un, et chaque trait demandait son temps de lecture. Une mise au
+     point se lit d'un coup : les départs peuvent être plus serrés sans
+     que rien ne se perde.
+
+     ─── TOUT TIENT À UN SEUL ATTRIBUT ────────────────────────────────
 
      `data-intro`, posé sur <html> par le script d'amorçage AVANT le
      premier affichage — comme le thème. Sans lui, aucune de ces règles ne
      s'applique : un visiteur qui revient, ou qui demande à réduire les
-     animations, trouve la page déjà écrite et n'attend pas.
+     animations, trouve la page déjà là et n'attend pas.
+
+     ─── CE QUI N'EST PAS EN CONFLIT, ET POURQUOI ─────────────────────
+
+     Le hero anime aussi ses blocs avec framer-motion, qui écrit
+     `opacity` et `transform` en style en ligne. Les animations CSS
+     l'emportent sur le style en ligne tant qu'elles tournent, et les deux
+     finissent sur le même état — opacité pleine, aucun décalage. Si
+     l'arrivée est coupée en cours de route, framer reprend la main sur
+     ses propres valeurs et termine son mouvement. Rien à désactiver.
      ══════════════════════════════════════════════════════════════════════ */
 
-  /* La ligne sur laquelle la barre vient s'écrire. */
-  .intro-filet {
-    @apply pointer-events-none absolute inset-x-0 top-0 z-10 h-px origin-left bg-[#F2EBDF]/25;
-    opacity: 0;
-  }
-  html[data-intro] .intro-filet {
+  /* ---- 1. LE PLAN -------------------------------------------------- */
+
+  /* L'image monte en exposition et recule dans son cadre. Deux animations
+     sur le même élément, mais sur deux propriétés distinctes : elles ne se
+     marchent pas dessus. */
+  html[data-intro] .intro-plan {
     animation:
-      intro-trait 1000ms cubic-bezier(0.22, 1, 0.36, 1) 1100ms both,
-      intro-efface 700ms linear 3500ms both;
+      intro-expose 700ms linear both,
+      intro-pose 1600ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  /* LE HAUT — la barre, écrite entrée par entrée. */
+  /* Les voiles arrivent entre le plan et le texte. */
+  html[data-intro] .intro-voile {
+    animation: intro-apparait 740ms linear 760ms both;
+  }
+
+  /* ---- 2. L'INTERFACE ---------------------------------------------- */
+
+  /* LE HAUT — la barre. Elle vient de moins loin que le hero : six entrées
+     qui avanceraient de 16 % se chevaucheraient les unes les autres, et un
+     empilement de libellés flous se lit comme un défaut d'affichage. */
   html[data-intro] .intro-trace-haut {
-    animation: intro-trace 820ms cubic-bezier(0.22, 1, 0.36, 1) both;
-    animation-delay: calc(1800ms + var(--rang, 0) * 190ms);
+    --flou: 10px;
+    --avance: 1.1;
+    animation: intro-point 1000ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(820ms + var(--rang, 0) * 130ms);
   }
 
-  /* LE BAS — il ne commence qu'une fois le haut terminé. */
+  /* LE BAS — l'accroche, l'appel à l'action, la recherche. Plus gros
+     éléments, donc plus de course : une accroche de 64 px qui n'avancerait
+     que de 10 % ne bougerait pas assez pour qu'on lise le geste. */
   html[data-intro] .intro-trace-bas {
-    animation: intro-trace 940ms cubic-bezier(0.22, 1, 0.36, 1) both;
-    animation-delay: calc(3560ms + var(--rang, 0) * 230ms);
+    --flou: 18px;
+    --avance: 1.14;
+    animation: intro-point 1150ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(1500ms + var(--rang, 0) * 170ms);
   }
 
-  /* Le contenu du champ ne s'inscrit qu'une fois le champ ouvert. */
+  /* Le contenu du champ ne s'inscrit qu'une fois le champ posé. Il reste en
+     simple opacité : flouter un texte déjà à l'intérieur d'une surface de
+     verre floutée ne donne pas deux fois l'effet, ça donne une bouillie. */
   html[data-intro] .intro-contenu-champ {
-    animation: intro-apparait 520ms linear 5080ms both;
+    animation: intro-apparait 480ms linear 2650ms both;
   }
 
-  @keyframes intro-trait {
+  /* ---- 3. LES MOUVEMENTS ------------------------------------------- */
+
+  @keyframes intro-expose {
     from {
-      opacity: 1;
-      transform: scaleX(0);
+      filter: brightness(0.22) contrast(1.08) saturate(0.72);
     }
     to {
-      opacity: 1;
-      transform: scaleX(1);
+      filter: brightness(1) contrast(1) saturate(1);
     }
   }
 
-  @keyframes intro-efface {
+  @keyframes intro-pose {
+    from {
+      transform: scale(1.07);
+    }
     to {
+      transform: scale(1);
+    }
+  }
+
+  /*
+     LA BASCULE DE MISE AU POINT.
+
+     L'opacité est pleine à 52 % de la course : l'élément doit être VISIBLE
+     pendant qu'il se précise, sinon on ne voit pas la mise au point, on voit
+     un fondu. C'est l'erreur qui transforme ce geste en effet banal.
+
+     La netteté est acquise à 68 %, l'échelle continue jusqu'à 100 %. Voir
+     plus haut : c'est ce décalage qui fait l'optique.
+  */
+  @keyframes intro-point {
+    0% {
       opacity: 0;
+      filter: blur(var(--flou, 12px));
+      transform: scale(var(--avance, 1.12));
     }
-  }
-
-  /* Le volet qui balaie de gauche à droite. Rien ne bouge : seul le bord
-     du volet se déplace, et c'est lui qu'on voit écrire. */
-  @keyframes intro-trace {
-    from {
-      clip-path: inset(0 100% 0 0);
+    52% {
+      opacity: 1;
     }
-    to {
-      clip-path: inset(0 0 0 0);
+    68% {
+      filter: blur(0);
+    }
+    100% {
+      opacity: 1;
+      filter: blur(0);
+      transform: scale(1);
     }
   }
 
@@ -491,6 +565,26 @@
     }
     to {
       opacity: 1;
+    }
+  }
+
+  /*
+     LA CEINTURE ET LES BRETELLES.
+
+     Le script d'amorçage ne pose déjà pas `data-intro` quand le système
+     demande moins d'animations, et le crochet `useArrivee` s'arrête à la
+     même condition. Cette règle est la troisième barrière : si l'attribut
+     arrivait là par un chemin qu'on n'a pas prévu, il ne déclencherait
+     toujours rien. Une préférence d'accessibilité ne doit pas dépendre
+     d'un seul interrupteur.
+  */
+  @media (prefers-reduced-motion: reduce) {
+    html[data-intro] .intro-plan,
+    html[data-intro] .intro-voile,
+    html[data-intro] .intro-trace-haut,
+    html[data-intro] .intro-trace-bas,
+    html[data-intro] .intro-contenu-champ {
+      animation: none;
     }
   }
 
@@ -1048,6 +1142,7 @@
     }
   }
 
+  /* Le ruban d'un carrousel : défilement horizontal au doigt, sans barre. */
   .ruban {
     @apply flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth;
     scrollbar-width: none;

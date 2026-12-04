@@ -122,7 +122,9 @@ export function Hero() {
         // eux décident de ce que le visiteur voit.
         preload="none"
         aria-hidden="true"
-        className="absolute inset-0 -z-10 h-full w-full object-cover"
+        // `intro-plan` : l'image monte en exposition et recule dans son cadre
+        // pendant que l'interface se pose dedans. Voir `index.css`.
+        className="intro-plan absolute inset-0 -z-10 h-full w-full object-cover"
       />
 
       {/* Les deux voiles. Celui du haut dégage la barre de navigation, celui du
@@ -132,7 +134,7 @@ export function Hero() {
           passé en mode jour. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-44 bg-gradient-to-b from-black/55 to-transparent"
+        className="intro-voile pointer-events-none absolute inset-x-0 top-0 -z-10 h-44 bg-gradient-to-b from-black/55 to-transparent"
       />
       {/* Le voile du bas est dense, et c'est mesuré : la photographie est
           claire dans sa moitié basse — façade blanche, ciel, eau — et l'accroche
@@ -140,7 +142,7 @@ export function Hero() {
           vient le texte, et laisse le haut de l'image intact. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[72%] bg-gradient-to-t from-black/90 via-black/65 to-transparent"
+        className="intro-voile pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[72%] bg-gradient-to-t from-black/90 via-black/65 to-transparent"
       />
 
       {/*
