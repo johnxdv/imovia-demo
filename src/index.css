@@ -715,21 +715,56 @@
   }
 
   /*
-     LA MARQUE. Le mot, et non un carré : le monogramme de la référence
-     tourne parce qu'il est carré, un mot de 520 unités de large ne le peut
-     pas. 300 px, contre 96 pour le leur — une ligne de sept lettres a
-     besoin de largeur là où un carré n'a besoin que de présence.
+     LA MARQUE, EN DEUX EXEMPLAIRES AUX DEUX BORDS.
 
-     Le centrage passe par `translate` et non par `transform`, parce que
-     l'animation de sortie écrit `transform` et que mêler les deux
-     obligerait chaque image-clé à répéter la translation.
+     Le mot, et non un carré : le monogramme de la référence tourne parce
+     qu'il est carré, un mot de 520 unités de large ne le peut pas.
+
+     ─── LA LARGEUR EST CONTRAINTE PAR LA PAIRE ────────────────────────
+
+     260 px, contre 300 pour l'exemplaire unique précédent. À deux, la
+     somme compte : 2 × 260 plus les deux gouttières laissent 856 px de
+     vide au milieu dans une fenêtre de 1 440, ce qui est encore une
+     respiration. À 300 chacune il n'en resterait que 776, et la paire
+     commencerait à se lire comme une ligne coupée en son milieu.
+
+     Au téléphone, c'est 30 vw et non 36. Mesuré à 375 px de large : à
+     36 vw, les deux marques faisaient 140 px et il ne restait que 60 px
+     entre elles — l'écran ne montrait plus une paire qui tient les bords,
+     il montrait « IMMOVIA IMMOVIA », une seule ligne lue d'un trait. À
+     30 vw elles tombent à 112 px et le vide passe à 110, soit autant que
+     chacune d'elles : la parenthèse se lit de nouveau.
+
+     ─── LA GOUTTIÈRE EST CELLE DU SITE ────────────────────────────────
+
+     20 px, 32 au-delà du gabarit `sm` — la même que `container-large`, les
+     carrousels et les cartes encastrées. Le rideau partage donc sa
+     verticale avec tout ce qui apparaîtra derrière lui, et la marque de
+     gauche tombe exactement là où tombera le « A » d'Acheter.
+
+     Le calage vertical passe par `translate` et non par `transform`,
+     parce que l'animation de sortie écrit `transform` et que mêler les
+     deux obligerait chaque image-clé à répéter la translation.
   */
   .ouverture-marque {
     position: absolute;
-    left: 50%;
     top: 50%;
-    width: min(300px, 58vw);
-    translate: -50% -50%;
+    width: min(260px, 30vw);
+    translate: 0 -50%;
+  }
+  .ouverture-marque--gauche {
+    left: 1.25rem;
+  }
+  .ouverture-marque--droite {
+    right: 1.25rem;
+  }
+  @media (min-width: 640px) {
+    .ouverture-marque--gauche {
+      left: 2rem;
+    }
+    .ouverture-marque--droite {
+      right: 2rem;
+    }
   }
   html[data-intro] .ouverture-marque {
     animation-name: ouverture-evapore;
@@ -753,6 +788,10 @@
     animation-duration: 620ms;
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
     animation-fill-mode: both;
+    /* `--rang` est posé par le composant, et il est INVERSÉ sur la marque
+       de droite : les deux tracés convergent vers le milieu au lieu de
+       courir dans le même sens. C'est la seule chose qui fasse lire deux
+       exemplaires du même mot comme une paire et non comme un doublon. */
     animation-delay: calc(var(--rang, 0) * 88ms);
   }
 

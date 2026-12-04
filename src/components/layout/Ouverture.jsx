@@ -40,6 +40,24 @@ import { SIGNES } from '../ui/LogoDessine'
  * de sept lettres et de 520 unités de large : illisible à tout angle qui
  * n'est pas zéro. Il s'inscrit donc, trait par trait.
  *
+ * ELLE EST DOUBLE, ET AUX DEUX BORDS. Une marque au centre est un point
+ * d'arrêt : l'œil s'y pose et attend. Deux marques posées contre les
+ * marges sont une PARENTHÈSE — elles tiennent l'écran par les côtés et
+ * laissent le milieu vide, c'est-à-dire laissent voir le plan qui tourne
+ * derrière le dépoli. Ce qui était le sujet devient le cadre.
+ *
+ * Elles sont collées à la gouttière du site, 20 px au téléphone et 32 px
+ * au-delà — la même que la barre de navigation, les carrousels et les
+ * cartes encastrées. Le rideau partage donc sa verticale avec tout ce qui
+ * apparaîtra derrière lui.
+ *
+ * ET ELLES SE TRACENT L'UNE VERS L'AUTRE. Celle de gauche s'inscrit dans
+ * le sens de la lecture, du « I » vers le « A » ; celle de droite part de
+ * son « A » et remonte vers son « I ». Les deux tracés convergent vers le
+ * milieu au lieu de courir dans le même sens, ce qui est la seule façon
+ * de faire lire deux exemplaires du même mot comme une paire et non comme
+ * une répétition.
+ *
  * ELLE EST ENTIÈREMENT BLANCHE. Le logo du site passe le « VIA » à l'or,
  * et c'est juste là-bas : il est posé sur de l'ivoire ou sur une
  * photographie, où l'or a de quoi briller. Ici il est seul au milieu d'un
@@ -72,6 +90,71 @@ import { SIGNES } from '../ui/LogoDessine'
  * n'est pas un écran de chargement qui retient le contenu, c'est une
  * plaque posée par-dessus.
  */
+/**
+ * ÉCRIT EN TOUTES LETTRES, ET C'EST OBLIGATOIRE.
+ *
+ * Tailwind retire d'une feuille les règles de `@layer components` dont il
+ * ne trouve le sélecteur nulle part dans les sources. Son analyseur lit du
+ * TEXTE : il ne sait pas qu'un gabarit `ouverture-marque--${cote}` produira
+ * `ouverture-marque--gauche`. Les deux règles de calage étaient donc
+ * supprimées à la construction, et les deux marques se superposaient au
+ * bord gauche — en développement comme en production, sans la moindre
+ * erreur.
+ *
+ * Cette table existe pour que les deux noms apparaissent littéralement
+ * dans un fichier source. C'est la règle à retenir pour tout le projet :
+ * une classe maison ne se compose jamais par concaténation.
+ */
+const COTES = {
+  gauche: 'ouverture-marque--gauche',
+  droite: 'ouverture-marque--droite',
+}
+
+/**
+ * Un exemplaire de la marque.
+ *
+ * `rebours` inverse l'ordre de tracé : la marque de droite part de son
+ * dernier signe. C'est tout ce qui sépare une paire d'une répétition.
+ *
+ * Aucun dégradé n'est déclaré, donc rien à dupliquer : deux
+ * `<linearGradient>` de même identifiant dans un document, c'est un rendu
+ * qui dépend du navigateur. C'est aussi, accessoirement, ce que le blanc
+ * intégral permet.
+ */
+function Marque({ cote }) {
+  const rebours = cote === 'droite'
+
+  return (
+    <svg
+      className={`ouverture-marque ${COTES[cote]}`}
+      viewBox="0 0 520 84"
+      focusable="false"
+    >
+      <g
+        fill="none"
+        stroke="#FFFFFF"
+        strokeWidth="8"
+        strokeLinecap="butt"
+        strokeLinejoin="miter"
+        strokeMiterlimit="10"
+      >
+        {SIGNES.map((signe, i) => (
+          <path
+            key={signe.d}
+            className="ouverture-trait"
+            d={signe.d}
+            // `pathLength` renormalise le chemin à 1, quelle que soit sa
+            // longueur réelle : un seul jeu de valeurs suffit pour les
+            // sept, et rien n'est à recalculer si un tracé est retouché.
+            pathLength="1"
+            style={{ '--rang': rebours ? SIGNES.length - 1 - i : i }}
+          />
+        ))}
+      </g>
+    </svg>
+  )
+}
+
 export function Ouverture() {
   return (
     <div className="ouverture" aria-hidden="true">
@@ -81,29 +164,8 @@ export function Ouverture() {
       {/* La progression, collée au bord haut — 4 px, comme chez eux. */}
       <span className="ouverture-jauge" />
 
-      <svg className="ouverture-marque" viewBox="0 0 520 84" focusable="false">
-        <g
-          fill="none"
-          stroke="#FFFFFF"
-          strokeWidth="8"
-          strokeLinecap="butt"
-          strokeLinejoin="miter"
-          strokeMiterlimit="10"
-        >
-          {SIGNES.map((signe, i) => (
-            <path
-              key={signe.d}
-              className="ouverture-trait"
-              d={signe.d}
-              // `pathLength` renormalise le chemin à 1, quelle que soit sa
-              // longueur réelle : un seul jeu de valeurs suffit pour les
-              // sept, et rien n'est à recalculer si un tracé est retouché.
-              pathLength="1"
-              style={{ '--rang': i }}
-            />
-          ))}
-        </g>
-      </svg>
+      <Marque cote="gauche" />
+      <Marque cote="droite" />
     </div>
   )
 }
