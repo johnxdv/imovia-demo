@@ -1,79 +1,53 @@
+import { SIGNES } from '../ui/LogoDessine'
+
 /**
  * ════════════════════════════════════════════════════════════════════════
- *  LE RIDEAU D'OUVERTURE — le mécanisme de la référence, en verre.
+ *  LE RIDEAU D'OUVERTURE.
  * ════════════════════════════════════════════════════════════════════════
  *
- * ─── CE QUI A ÉTÉ RELEVÉ CHEZ ELLE, RÈGLE PAR RÈGLE ─────────────────────
+ * ─── CE QUI A ÉTÉ RELEVÉ CHEZ LA RÉFÉRENCE ──────────────────────────────
  *
- * Trois éléments, pas un de plus :
+ * Son rideau de chargement ne contient que trois choses, vérifiées règle
+ * par règle en rouvrant la couche après coup :
  *
  *   • un aplat plein écran en `position: fixed; inset: 0`, brun ;
- *   • au centre exact, une marque CARRÉE de 9,6 rem, en aplat ivoire
- *     DÉCOUPÉ PAR UN MASQUE à la forme de leur logo ;
+ *   • au centre EXACT (672 ; 402 dans une fenêtre de 1 440 × 900), une
+ *     marque carrée de 96 px — un aplat ivoire découpé par un masque à la
+ *     forme de leur logo ;
  *   • collée au bord haut, une barre de 4 px, ivoire, en
  *     `transform-origin: 0 center` et `scaleX(0)` : la progression.
  *
- * Et le mouvement, qui est tout le sujet :
+ * Rien d'autre. Pas de texte, rien sur les côtés.
  *
- *     animation: 0.84s cubic-bezier(0.65, 0, 0.35, 1) infinite loaderSpin
- *     @keyframes loaderSpin { 100% { transform: rotate(90deg) } }
+ * ─── CE QUI EST REPRIS ICI ──────────────────────────────────────────────
  *
- * UN QUART DE TOUR, RÉPÉTÉ. Pas une rotation continue : la marque part de
- * zéro, tourne de 90°, et le cycle recommence. Avec cette courbe — lente
- * aux deux bouts, rapide au milieu — chaque quart de tour est un geste
- * net qui s'arrête, et c'est ce tictac qu'on remarque.
+ * La structure : plein écran, marque au centre, barre de 4 px en haut.
  *
- * ─── POURQUOI LA REPRISE À ZÉRO NE SE VOIT PAS ──────────────────────────
+ * ─── ET CE QUI EN DIFFÈRE, VOLONTAIREMENT ───────────────────────────────
  *
- * Parce que la marque est à SYMÉTRIE D'ORDRE QUATRE : tournée d'un quart
- * de tour, elle se superpose exactement à elle-même. Le retour de 90° à 0°
- * entre deux cycles est donc invisible, alors même qu'on voit parfaitement
- * la rotation aux angles intermédiaires — un carré à 45° est un losange.
- *
- * C'EST LA CONDITION DE TOUT LE GESTE, et c'est elle qui décide de la
- * marque employée ici.
- *
- * ─── CE QUE J'AI ESSAYÉ AVANT, ET POURQUOI C'ÉTAIT FAUX ─────────────────
- *
- * J'avais mis le mot IMMOVIA qui s'inscrit trait par trait. C'était un
- * autre geste : une signature qu'on pose, pas un mécanisme qui tourne. La
- * différence n'est pas une nuance de goût — un tracé a un début et une
- * fin, donc il DIT quelque chose et se termine ; une rotation ne dit rien
- * et ne finit pas, elle occupe le temps. C'est exactement ce qu'on attend
- * d'un rideau de chargement, et c'est pour ça que le leur fonctionne.
- *
- * Et le mot ne pouvait pas tourner : sept lettres de 520 unités de large
- * sont illisibles à tout angle qui n'est pas zéro.
- *
- * ─── LA MARQUE CARRÉE D'IMMOVIA EXISTE DÉJÀ ─────────────────────────────
- *
- * C'est `public/favicon.svg` : quatre équerres aux angles et une croix de
- * visée au centre. Elle est à symétrie d'ordre quatre — la condition est
- * remplie —, elle appartient à la maison depuis le premier jour, et elle
- * dit le métier : on cadre, on vise, on repère. Rien n'a été inventé pour
- * ce rideau.
- *
- * DEUX ÉCARTS avec le fichier d'icône, et ils tiennent à la taille :
- *
- *   • la croix y est dessinée avec une branche à 50 % d'opacité, un truc
- *     de lisibilité à 32 px. À 96 px il ne sert plus à rien, et surtout il
- *     CASSERAIT la symétrie d'ordre quatre : la branche faible passerait
- *     d'horizontale à verticale, et le retour à zéro deviendrait un
- *     à-coup visible à chaque cycle. Les deux branches sont donc égales ;
- *   • la graisse passe de 1,6 à 1,25 unité. Une icône est dessinée grasse
- *     pour survivre à 16 px ; agrandie trois fois telle quelle, elle
- *     devient lourde.
- *
- * ─── LE FOND EST DU VERRE, ET C'EST LE SEUL VRAI ÉCART ──────────────────
- *
- * Un aplat opaque coupe la page du monde : il n'y a rien derrière, on
- * attend devant une porte fermée. Ici le rideau est une plaque dépolie
- * posée SUR le plan, qui tourne déjà. On voit bouger les masses du château
- * et la lumière du parc sans rien distinguer.
+ * LE FOND EST LE BLEU NUIT DE LA MAISON (#0c1420), en plaque de verre et
+ * non en aplat. Un aplat opaque coupe la page du monde : il n'y a rien
+ * derrière, et on attend devant une porte fermée. Ici le plan tourne déjà
+ * derrière le dépoli — on voit bouger les masses du château et la lumière
+ * du parc sans rien distinguer. On attend devant quelque chose.
  *
  * La sortie en découle : le verre ne se lève pas, il se DÉGIVRE. L'image
  * qu'on devinait depuis le début se révèle être celle sur laquelle on
  * arrive. Rien n'apparaît, tout était là.
+ *
+ * LA MARQUE EST LE MOT, PAS UN CARRÉ. Leur monogramme est carré, donc il
+ * tourne d'un quart de tour sans qu'on voie la reprise. IMMOVIA est un mot
+ * de sept lettres et de 520 unités de large : illisible à tout angle qui
+ * n'est pas zéro. Il s'inscrit donc, trait par trait.
+ *
+ * ELLE EST ENTIÈREMENT BLANCHE. Le logo du site passe le « VIA » à l'or,
+ * et c'est juste là-bas : il est posé sur de l'ivoire ou sur une
+ * photographie, où l'or a de quoi briller. Ici il est seul au milieu d'un
+ * écran bleu nuit, et une seule couleur suffit à faire un signal. L'or
+ * revient avec la page, où il a un contexte.
+ *
+ * Les chemins sont IMPORTÉS de `LogoDessine` et non recopiés : deux
+ * relevés du même dessin auraient divergé à la première retouche.
  *
  * ─── CE QUE MESURE LA BARRE ─────────────────────────────────────────────
  *
@@ -98,50 +72,38 @@
  * n'est pas un écran de chargement qui retient le contenu, c'est une
  * plaque posée par-dessus.
  */
-
-/**
- * LA MARQUE CARRÉE, reprise de `public/favicon.svg`.
- *
- * Les quatre équerres se déduisent l'une de l'autre par quart de tour,
- * et la croix est symétrique : l'ensemble se superpose à lui-même tous
- * les 90°. Toute retouche doit préserver cette propriété, sans quoi le
- * tictac se met à sauter à chaque cycle.
- */
-const EQUERRES = ['M7 11 V7 H11', 'M25 11 V7 H21', 'M7 21 V25 H11', 'M25 21 V25 H21']
-const CROIX = ['M16 10 V22', 'M10 16 H22']
-
 export function Ouverture() {
   return (
     <div className="ouverture" aria-hidden="true">
-      {/* La plaque. Le plan tourne derrière, flouté. */}
+      {/* La plaque, teintée au bleu nuit du site. Le plan tourne derrière. */}
       <div className="ouverture-verre" />
 
       {/* La progression, collée au bord haut — 4 px, comme chez eux. */}
       <span className="ouverture-jauge" />
 
-      {/*
-        DEUX ÉLÉMENTS IMBRIQUÉS, ET C'EST OBLIGATOIRE.
-
-        Le tictac écrit `transform: rotate()` en boucle ; la sortie écrit
-        `transform: scale()` une fois. Deux animations ne peuvent pas se
-        partager la même propriété sur le même élément — la seconde
-        déclarée écrase la première. L'enveloppe porte donc la sortie, et
-        le dessin porte la rotation.
-      */}
-      <div className="ouverture-marque">
-        <svg className="ouverture-tic" viewBox="0 0 32 32" focusable="false">
-          <g fill="none" strokeWidth="1.25" strokeLinecap="square">
-            {EQUERRES.map((d) => (
-              <path key={d} d={d} stroke="#F9F2E9" />
-            ))}
-            {/* La croix de visée en or : c'est la seule couleur de
-                l'ouverture, et elle annonce celle de la marque. */}
-            {CROIX.map((d) => (
-              <path key={d} d={d} stroke="#C9A66B" />
-            ))}
-          </g>
-        </svg>
-      </div>
+      <svg className="ouverture-marque" viewBox="0 0 520 84" focusable="false">
+        <g
+          fill="none"
+          stroke="#FFFFFF"
+          strokeWidth="8"
+          strokeLinecap="butt"
+          strokeLinejoin="miter"
+          strokeMiterlimit="10"
+        >
+          {SIGNES.map((signe, i) => (
+            <path
+              key={signe.d}
+              className="ouverture-trait"
+              d={signe.d}
+              // `pathLength` renormalise le chemin à 1, quelle que soit sa
+              // longueur réelle : un seul jeu de valeurs suffit pour les
+              // sept, et rien n'est à recalculer si un tracé est retouché.
+              pathLength="1"
+              style={{ '--rang': i }}
+            />
+          ))}
+        </g>
+      </svg>
     </div>
   )
 }
