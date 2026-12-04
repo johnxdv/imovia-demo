@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLangue } from '../../lib/langue'
 import { useParallaxe } from '../../lib/useParallaxe'
+import { enMots, useRevele } from '../../lib/useRevele'
 import { photosAgence } from '../../data/photos'
 import logoUrl from '../../assets/logo.png'
 import logoWebp from '../../assets/logo.webp'
@@ -43,6 +44,17 @@ import logoWebp from '../../assets/logo.webp'
 /** Ce qu'IMMOVIA met en avant — les engagements que le site porte déjà. */
 const ENGAGEMENTS = ['proximite', 'confiance', 'exigence']
 
+/**
+ * Le rang où reprend la montée après la phrase.
+ *
+ * La phrase occupe les rangs 1 à n, un par mot. Compter ses mots à
+ * l'exécution serait plus exact, mais la valeur dépendrait de la langue et
+ * changerait la cadence du bas selon qu'on lit le français ou l'allemand.
+ * Un rang fixe, pris au-delà de la plus longue des deux versions, donne la
+ * même respiration partout.
+ */
+const RANG_MARQUE = 14
+
 export function ArtDeVivre() {
   const { t } = useLangue()
   const { sectionRef, coucheRef } = useParallaxe()
@@ -81,6 +93,27 @@ export function ArtDeVivre() {
    */
   const zoneRef = useRef(null)
 
+  /**
+   * ════════════════════════════════════════════════════════════════════
+   * LA SECTION ARRIVE COMME LES AUTRES.
+   *
+   * Elle ne le faisait pas. « Une équipe engagée à vos côtés » et
+   * « Parlons de votre projet » écrivent leur titre mot à mot et révèlent
+   * leurs blocs sur un décalage ; ce chapitre-ci était simplement LÀ,
+   * posé, et seuls les engagements bougeaient — au défilement, dans une
+   * grammaire qui n'était celle de personne.
+   *
+   * Même crochet, même vocabulaire, mêmes rangs qui s'enchaînent : le
+   * filet, puis les mots de la phrase, puis la marque, puis les
+   * engagements. Une seule montée pour toute la colonne.
+   *
+   * La marge est à −15 % et non au défaut : le texte vit dans le premier
+   * tiers d'une carte de 165 vh, et un déclenchement plus tardif le ferait
+   * arriver alors qu'on le lit déjà.
+   * ════════════════════════════════════════════════════════════════════
+   */
+  const reveleRef = useRevele('0px 0px -15% 0px')
+
   useEffect(() => {
     const zone = zoneRef.current
     if (!zone) return undefined
@@ -93,6 +126,22 @@ export function ArtDeVivre() {
       const debut = fenetre * 0.95
       const fin = fenetre * 0.05
       const p = Math.min(0.9999, Math.max(0, (debut - rect.top) / (debut - fin)))
+
+      /*
+       * L'AVANCÉE CONTINUE EST ÉCRITE DANS LE DOM, PAS DANS UN ÉTAT.
+       *
+       * Le rail doré se remplit en continu pendant qu'on descend, alors que
+       * l'engagement actif ne change que trois fois. Passer `p` par un état
+       * React provoquerait un rendu complet de la section à chaque pixel de
+       * défilement, pour déplacer un dégradé que le processeur graphique
+       * compose tout seul. C'est exactement l'arbitrage déjà fait dans
+       * `useParallaxe`.
+       *
+       * `setActif` reste un état parce que lui commande des classes — et
+       * React abandonne le rendu quand la valeur est identique, donc il ne
+       * coûte rien entre deux changements.
+       */
+      zone.style.setProperty('--avancee', p.toFixed(4))
       setActif(Math.floor(p * ENGAGEMENTS.length))
     }
 
@@ -186,10 +235,16 @@ export function ArtDeVivre() {
           phrase. Les deux tiers du bas restent de la photographie pure, et
           c'est très bien ainsi : le parallaxe a enfin une course où rien ne
           le dispute. */}
-      <div className="mx-auto flex min-h-[165vh] w-full max-w-large flex-col px-6 py-24 sm:px-10 sm:py-32">
+      <div
+        ref={reveleRef}
+        className="revele mx-auto flex min-h-[165vh] w-full max-w-large flex-col px-6 py-24 sm:px-10 sm:py-32"
+      >
         {/* ---- La phrase, en haut ------------------------------------- */}
         <div className="lg:flex lg:items-start lg:gap-4">
-          <p className="intitule-rail mb-8 !text-[#F9F2E9]/70 lg:mb-0 lg:w-[198px] lg:shrink-0">
+          <p
+            className="intitule-rail revele-bloc mb-8 !text-[#F9F2E9]/70 lg:mb-0 lg:w-[198px] lg:shrink-0"
+            style={{ '--rang': 0 }}
+          >
             {t('accueil.vieMoselle')}
           </p>
 
@@ -197,8 +252,10 @@ export function ArtDeVivre() {
               suivait « On ne vit pas ici par hasard » : la première pose, la
               seconde explique — et une phrase qu'on explique n'a plus la
               force de celle qu'on laisse tomber. */}
+          {/* ELLE S'ÉCRIT, comme les deux autres titres de l'accueil. Les
+              rangs partent à 1 : le filet est passé avant. */}
           <p className="max-w-[46rem] font-display text-[length:clamp(1.9rem,3.4vw,3.1rem)] font-normal leading-[1.22] tracking-[-0.03em]">
-            {t('accueil.artPhraseA')}
+            {enMots(t('accueil.artPhraseA'), 1)}
           </p>
         </div>
 
@@ -221,7 +278,7 @@ export function ArtDeVivre() {
             se reconnaît. `logo-adapte` n'est pas appliqué : le logo est
             dessiné pour les fonds sombres, et il est ici sur une
             photographie assombrie. */}
-        <p className="flex items-center gap-3">
+        <p className="revele-bloc flex items-center gap-3" style={{ '--rang': RANG_MARQUE }}>
           <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C9A66B]" />
           <picture>
             <source type="image/webp" srcSet={logoWebp} />
@@ -229,23 +286,41 @@ export function ArtDeVivre() {
           </picture>
         </p>
 
-        <div ref={zoneRef} className="mt-10 grid gap-x-16 gap-y-8 lg:grid-cols-[auto_1fr] lg:items-start">
+        <div
+          ref={zoneRef}
+          className="revele-bloc mt-10 grid gap-x-16 gap-y-8 lg:grid-cols-[auto_1fr] lg:items-start"
+          style={{ '--rang': RANG_MARQUE + 1 }}
+        >
           {/* Les chiffres, en colonne : ils servent d'index et de commande. */}
           {/* Les chiffres INDIQUENT, ils ne commandent plus : c'est le
               défilement qui mène, et un bouton qui prétendrait faire la même
               chose entrerait en conflit avec lui dès le geste suivant. */}
-          <ul aria-hidden="true" className="flex gap-5 lg:flex-col lg:gap-4">
-            {ENGAGEMENTS.map((cle, i) => (
-              <li
-                key={cle}
-                className={`font-mono text-[0.85rem] tracking-[0.06em] transition-colors duration-500 ease-plan ${
-                  i === actif ? 'text-[#C9A66B]' : 'text-[#F9F2E9]/25'
-                }`}
-              >
-                {String(i + 1).padStart(2, '0')}
-              </li>
-            ))}
-          </ul>
+          {/* LE RAIL REND VISIBLE CE QUI COMMANDE.
+
+              Les chiffres s'allumaient l'un après l'autre sans qu'on
+              comprenne POURQUOI : trois sauts secs, et rien entre eux.
+              Le rail se remplit en continu pendant qu'on descend, donc il
+              montre la mécanique — c'est le défilement qui mène, et les
+              chiffres ne sont que ses paliers.
+
+              Il ne vit qu'à partir de `lg` : en dessous, les chiffres sont
+              en ligne et un rail horizontal sous trois nombres ressemble à
+              une barre de chargement, ce qu'il n'est pas. */}
+          <div className="relative lg:pl-5">
+            <span aria-hidden="true" className="rail-engagement" />
+            <ul aria-hidden="true" className="flex gap-5 lg:flex-col lg:gap-4">
+              {ENGAGEMENTS.map((cle, i) => (
+                <li
+                  key={cle}
+                  className={`font-mono text-[0.85rem] tracking-[0.06em] transition-colors duration-[620ms] ease-plan ${
+                    i === actif ? 'text-[#C9A66B]' : 'text-[#F9F2E9]/25'
+                  }`}
+                >
+                  {String(i + 1).padStart(2, '0')}
+                </li>
+              ))}
+            </ul>
+          </div>
 
           {/* LA ZONE DE TEXTE GARDE SA HAUTEUR.
               Les quatre engagements n'ont pas la même longueur ; sans
@@ -257,10 +332,16 @@ export function ArtDeVivre() {
               <div
                 key={cle}
                 aria-hidden={i !== actif}
-                className={`col-start-1 row-start-1 transition-all duration-700 ease-plan ${
+                /* MÊME GÉOMÉTRIE QUE `.revele-bloc` : dix-huit pixels et
+                   la courbe de la maison. C'était douze pixels sur 700 ms
+                   quand les chiffres changeaient sur 500 — trois valeurs
+                   pour un seul geste. Les deux partagent maintenant 620 ms,
+                   assez court pour que la permutation se termine avant la
+                   suivante quand on descend d'un trait. */
+                className={`col-start-1 row-start-1 transition-all duration-[620ms] ease-plan ${
                   i === actif
                     ? 'translate-y-0 opacity-100'
-                    : 'pointer-events-none translate-y-3 opacity-0'
+                    : 'pointer-events-none translate-y-[18px] opacity-0'
                 }`}
               >
                 <h3 className="font-display text-[length:clamp(1.8rem,3vw,2.6rem)] font-normal tracking-[-0.03em]">

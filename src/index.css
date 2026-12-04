@@ -928,6 +928,53 @@
   }
 
   /* ══════════════════════════════════════════════════════════════════════
+     LE RAIL DES ENGAGEMENTS.
+
+     Les trois chiffres de « On ne vit pas ici par hasard » s'allumaient
+     l'un après l'autre, et rien ne disait POURQUOI : trois sauts secs,
+     sans rien entre eux. Ce rail se remplit en continu pendant la
+     descente, donc il rend visible ce qui commande — le défilement mène,
+     les chiffres n'en sont que les paliers.
+
+     `--avancee` est écrit directement sur le nœud par `ArtDeVivre`, sans
+     passer par un état React : il change à chaque pixel de défilement, et
+     un rendu complet de la section pour déplacer un dégradé serait le
+     même gâchis que celui qu'évite déjà `useParallaxe`.
+
+     AUCUNE TRANSITION sur le remplissage. Il suit le doigt, comme le
+     parallaxe : en amortir la valeur le ferait flotter et décrocher du
+     geste. C'est aussi ce qui le rend inoffensif pour quelqu'un qui
+     demande moins d'animations — rien ne bouge tout seul.
+
+     Il ne vit qu'à partir de `lg` : en dessous les chiffres sont en ligne,
+     et un rail horizontal sous trois nombres ressemble à une barre de
+     chargement, ce qu'il n'est pas.
+     ══════════════════════════════════════════════════════════════════════ */
+  .rail-engagement {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .rail-engagement {
+      position: absolute;
+      left: 0;
+      top: 0.35rem;
+      bottom: 0.35rem;
+      display: block;
+      width: 1px;
+      background-color: rgb(249 242 233 / 0.18);
+    }
+    .rail-engagement::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-color: #c9a66b;
+      transform: scaleY(var(--avancee, 0));
+      transform-origin: top;
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
      LE VERRE LIQUIDE.
 
      Une surface translucide posée sur la vidéo : le plan continue derrière,
