@@ -14,8 +14,8 @@ import { useLocation } from 'react-router-dom'
  * délibérément — rafraîchir la page relance la séquence, et le clic sur le
  * logo aussi.
  *
- * Le coût est réel : trois secondes et demie avant que la page soit
- * entièrement posée, à chaque retour sur l'accueil. C'est précisément ce
+ * Le coût est réel : quatre secondes et demie avant que la page ait fini
+ * de dériver, à chaque retour sur l'accueil. C'est précisément ce
  * qui rend le raccourci essentiel plutôt que confortable — le moindre geste
  * termine la séquence, et c'est cette porte de sortie qui permet de se
  * permettre de la rejouer.
@@ -45,14 +45,14 @@ import { useLocation } from 'react-router-dom'
 
 /**
  * Le dernier mouvement de la séquence est le cinquième `.intro-trace-bas`
- * (le lien « recherche détaillée ») : 1 500 + 4 × 170 ms de départ, puis
- * 1 150 ms de course, soit 3 330 ms. Plus une marge de 170 ms.
+ * (le lien « recherche détaillée ») : 1 650 + 4 × 195 ms de départ, puis
+ * 1 900 + 4 × 70 ms de course, soit 4 610 ms. Plus une marge de 190 ms.
  *
  * Ce nombre DOIT suivre les retards écrits dans `index.css`. Trop court,
- * l'attribut tombe pendant qu'un élément se précise encore et celui-ci
- * saute à sa place ; trop long, la page reste figée après la fin.
+ * l'attribut tombe pendant qu'un élément dérive encore et celui-ci saute à
+ * sa place ; trop long, la page reste figée après la fin.
  */
-const DUREE = 3500
+const DUREE = 4800
 
 export function useArrivee() {
   const { pathname, key } = useLocation()

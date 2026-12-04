@@ -384,69 +384,73 @@
   }
 
   /* ══════════════════════════════════════════════════════════════════════
-     L'ARRIVÉE — LE SITE SE POSE DANS LE PLAN.
+     L'ARRIVÉE — LE JOUR SE LÈVE SUR LE PLAN, ET LE SITE Y DÉRIVE.
 
-     ─── CE QU'IL Y AVAIT AVANT, ET POURQUOI ÇA CHANGE ─────────────────
+     ─── LES DEUX ÉTATS PRÉCÉDENTS ────────────────────────────────────
 
-     La page s'écrivait : un filet se traçait en haut, puis chaque élément
-     était découvert par un volet qui balayait de gauche à droite. C'était
-     juste, et c'était une métaphore d'ÉCRITURE — une main qui pose des
-     traits sur une feuille.
+     D'abord la page S'ÉCRIVAIT : un filet en haut, puis un volet qui
+     découvrait chaque élément de gauche à droite. Geste juste, mais qui
+     ignorait la vidéo — l'interface se posait dessus comme une étiquette
+     sur une vitrine.
 
-     Le problème n'était pas le geste, c'est qu'il ignorait la vidéo. Un
-     survol en drone tourne derrière, et l'interface se posait dessus comme
-     une étiquette sur une vitrine : deux mondes côte à côte, aucun rapport
-     entre eux. Le plan était un fond, pas un espace.
+     Puis elle est arrivée PAR LA MISE AU POINT : chaque élément entrait
+     dans le champ trop près de l'objectif, flou, et reculait jusqu'à sa
+     place en se précisant. L'idée tenait — le site arrivait enfin DANS le
+     plan et non devant — mais le geste restait net, posé, terrien. Un
+     objectif qui trouve son foyer, c'est un geste de technicien.
 
-     ─── LA MÉTAPHORE EST MAINTENANT OPTIQUE ──────────────────────────
+     ─── CE QUE « LUNAIRE » VEUT DIRE EN MOUVEMENT ────────────────────
 
-     Tout ce qui arrive arrive COMME UN SUJET QUI ENTRE DANS LE CHAMP :
-     trop grand parce que trop près de l'objectif, flou parce qu'en avant
-     du plan de netteté, et qui recule jusqu'à sa place en se précisant.
+     Trois choses, et aucune n'est une question de vitesse seule.
 
-     C'est le geste d'une bascule de mise au point — un objet passe du
-     premier plan hors foyer au foyer. Tout le monde l'a vu mille fois au
-     cinéma et presque jamais sur une page web, parce que les
-     bibliothèques d'animation ne proposent que quatre réglages : fondu,
-     glissement, rebond, halo. C'est précisément à ces quatre-là qu'on
-     reconnaît une animation posée sans y penser.
+     1. RIEN NE SE POSE. Les courbes d'assouplissement ordinaires
+        décélèrent vite puis s'arrêtent : l'élément ATTERRIT, et on sent
+        le sol. Celle d'ici démarre lentement — aucune impulsion, rien
+        n'a poussé l'élément — et sa queue est si longue que les
+        derniers pour cent de la course prennent près de la moitié du
+        temps. On ne voit jamais l'arrêt.
 
-     Ici la grammaire est celle de la caméra qui a filmé le plan. Le site
-     n'arrive pas DEVANT la vidéo, il arrive DEDANS : il partage sa
-     profondeur, son objectif et son mouvement.
+     2. RIEN N'EST D'ÉQUERRE. Chaque élément arrive incliné de moins d'un
+        degré et redressé à l'arrivée. C'est sous le seuil de ce qu'on
+        identifie — personne ne dira « c'était penché » — et c'est
+        exactement ce qui retire au mouvement son caractère mécanique.
+        Une translation parfaitement orthogonale est le propre d'une
+        machine ; rien ne dérive droit.
 
-     ─── LE DÉTAIL QUI FAIT QUE ÇA RESSEMBLE À UN OBJECTIF ────────────
+     3. RIEN N'EST SYNCHRONE. La durée de chaque élément s'allonge de
+        70 ms sur celle du précédent. Des objets qui dérivent sans
+        contact ne peuvent pas se mettre d'accord sur un tempo, et c'est
+        ce désaccord qui fait flotter l'ensemble. À durée égale, six
+        entrées décalées dans le temps restent un défilé.
 
-     Le flou et l'échelle ne se résolvent PAS au même rythme. La netteté
-     est acquise aux deux tiers de la course, l'élément continue de
-     reculer jusqu'au bout. Un vrai objectif fait exactement ça : il
-     trouve le foyer avant que le sujet ait fini de se placer.
+     ─── ET LE JOUR SE LÈVE ───────────────────────────────────────────
 
-     Synchrones, les deux donnent un « zoom avant » de logiciel de
-     montage, reconnaissable entre mille. Décalés de trente pour cent, ils
-     donnent une optique. C'est tout l'écart entre les deux, et il tient
-     dans une image-clé.
+     Le plan est un château à l'heure dorée. Il ne commence pas là : il
+     commence BLEU, désaturé, presque sans lumière — un clair de lune — et
+     la couleur revient pendant que l'interface dérive. C'est un lever de
+     soleil en deux secondes et demie.
 
-     ─── LE PLAN SE POSE AUSSI ────────────────────────────────────────
+     Techniquement, ce n'est pas une teinte posée par-dessus. Un voile en
+     `mix-blend-mode: color` prend SA teinte et SA saturation, et garde LA
+     LUMINANCE de l'image dessous : les hautes lumières restent des hautes
+     lumières, les ombres restent des ombres, et seule la couleur change.
+     Un aplat bleu en opacité aurait simplement sali l'image d'un film
+     gris-bleu uniforme.
 
-     Avant l'interface, l'image elle-même arrive : elle monte en
-     exposition depuis presque rien, et recule de 7 % jusqu'à son cadre.
-     Les deux mouvements se chevauchent et partagent la même courbe, si
-     bien que l'interface a l'air portée par le même mouvement de caméra
-     que le paysage. C'est ce chevauchement qui fait l'unité ; les jouer
-     l'un après l'autre aurait donné deux animations, pas une arrivée.
+     C'est aussi pour cela que la section porte `isolate` : sans
+     isolation, le voile irait chercher le fond de page comme arrière-plan
+     de fusion et déborderait du hero.
 
-     Les voiles sombres ne sont pas là au départ. Ils s'installent entre
-     les deux, et c'est motivé : ils assombrissent l'image pour le texte
-     qui va s'y poser, donc ils n'ont aucune raison d'exister avant que le
-     texte arrive.
+     ─── LA LECTURE N'ATTEND PAS LA FIN ───────────────────────────────
 
-     ─── ELLE EST PLUS COURTE QU'AVANT ────────────────────────────────
+     L'opacité est pleine à 42 % de la course, bien avant la netteté. Il
+     FAUT voir l'élément pendant qu'il dérive, sinon on ne voit pas une
+     dérive, on voit un fondu — et un fondu, c'est le réglage par défaut
+     de toutes les bibliothèques d'animation.
 
-     3,3 s au lieu de 5,8. La séquence précédente écrivait les éléments un
-     par un, et chaque trait demandait son temps de lecture. Une mise au
-     point se lit d'un coup : les départs peuvent être plus serrés sans
-     que rien ne se perde.
+     4,6 s en tout. C'est plus long que les 3,3 s de la version précédente
+     et plus court que les 5,8 s de la première. Le moindre geste y met
+     fin, et c'est cette porte de sortie qui permet de se le permettre.
 
      ─── TOUT TIENT À UN SEUL ATTRIBUT ────────────────────────────────
 
@@ -457,64 +461,103 @@
 
      ─── CE QUI N'EST PAS EN CONFLIT, ET POURQUOI ─────────────────────
 
-     Le hero anime aussi ses blocs avec framer-motion, qui écrit
-     `opacity` et `transform` en style en ligne. Les animations CSS
-     l'emportent sur le style en ligne tant qu'elles tournent, et les deux
-     finissent sur le même état — opacité pleine, aucun décalage. Si
-     l'arrivée est coupée en cours de route, framer reprend la main sur
-     ses propres valeurs et termine son mouvement. Rien à désactiver.
+     Le hero anime aussi ses blocs avec framer-motion, qui écrit `opacity`
+     et `transform` en style en ligne. Les animations CSS l'emportent sur
+     le style en ligne tant qu'elles tournent, et les deux finissent sur
+     le même état. Si l'arrivée est coupée en route, framer reprend la
+     main sur ses propres valeurs et termine son mouvement.
      ══════════════════════════════════════════════════════════════════════ */
+
+  /* LA COURBE DE LA DÉRIVE.
+
+     Départ mou (0,34 sans accélération notable), queue interminable
+     (0,08 → 1). Comparée à la courbe du reste du site —
+     cubic-bezier(.22,1,.36,1), qui démarre sec —, celle-ci fait
+     exactement l'inverse au départ, et c'est tout le sujet : rien ne
+     pousse ces éléments, ils sont déjà en mouvement quand on les voit. */
+  :root {
+    --derive-courbe: cubic-bezier(0.34, 0.02, 0.08, 1);
+  }
 
   /* ---- 1. LE PLAN -------------------------------------------------- */
 
-  /* L'image monte en exposition et recule dans son cadre. Deux animations
-     sur le même élément, mais sur deux propriétés distinctes : elles ne se
-     marchent pas dessus. */
+  /* Deux animations sur l'image, sur deux propriétés distinctes : elles ne
+     se marchent pas dessus. L'exposition monte plus vite que le cadre ne
+     se pose — on voit d'abord, on s'installe ensuite. */
   html[data-intro] .intro-plan {
-    animation:
-      intro-expose 700ms linear both,
-      intro-pose 1600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-name: intro-expose, intro-pose;
+    animation-duration: 1500ms, 2600ms;
+    animation-timing-function: linear, var(--derive-courbe);
+    animation-fill-mode: both, both;
   }
 
-  /* Les voiles arrivent entre le plan et le texte. */
+  /* LE CLAIR DE LUNE. Invisible hors séquence : seule l'animation le
+     montre, et elle n'existe que sous `data-intro`. */
+  .intro-lune {
+    opacity: 0;
+    mix-blend-mode: color;
+  }
+  html[data-intro] .intro-lune {
+    /* Courbe lente au départ : la nuit TIENT pendant la première
+       seconde, puis se retire d'un coup. Avec une décélération
+       ordinaire elle était déjà à 9 % au bout de 1,6 s — on ne voyait
+       plus un clair de lune, on voyait un reflet bleu qui passe. */
+    animation: intro-aube 2800ms cubic-bezier(0.62, 0.02, 0.3, 1) both;
+  }
+
+  /* Les voiles arrivent entre le plan et le texte : ils assombrissent
+     l'image POUR le texte, donc ils n'ont pas de raison d'être avant. */
   html[data-intro] .intro-voile {
-    animation: intro-apparait 740ms linear 760ms both;
+    animation: intro-apparait 1000ms linear 1000ms both;
   }
 
   /* ---- 2. L'INTERFACE ---------------------------------------------- */
 
-  /* LE HAUT — la barre. Elle vient de moins loin que le hero : six entrées
-     qui avanceraient de 16 % se chevaucheraient les unes les autres, et un
-     empilement de libellés flous se lit comme un défaut d'affichage. */
+  /* LE HAUT — la barre. Elle dérive de moins loin que le hero : six
+     entrées qui avanceraient autant se chevaucheraient les unes les
+     autres, et un empilement de libellés flous se lit comme un défaut
+     d'affichage, pas comme une arrivée. */
   html[data-intro] .intro-trace-haut {
-    --flou: 10px;
-    --avance: 1.1;
-    animation: intro-point 1000ms cubic-bezier(0.22, 1, 0.36, 1) both;
-    animation-delay: calc(820ms + var(--rang, 0) * 130ms);
+    --flou: 11px;
+    --avance: 1.09;
+    --derive: 14px;
+    --bascule: -0.35deg;
+    animation-name: intro-derive;
+    animation-timing-function: var(--derive-courbe);
+    animation-fill-mode: both;
+    animation-duration: calc(1700ms + var(--rang, 0) * 70ms);
+    animation-delay: calc(900ms + var(--rang, 0) * 160ms);
   }
 
   /* LE BAS — l'accroche, l'appel à l'action, la recherche. Plus gros
-     éléments, donc plus de course : une accroche de 64 px qui n'avancerait
-     que de 10 % ne bougerait pas assez pour qu'on lise le geste. */
+     éléments, donc plus de course : une accroche de 64 px qui ne
+     dériverait que de 14 px ne bougerait pas assez pour qu'on lise le
+     geste. */
   html[data-intro] .intro-trace-bas {
-    --flou: 18px;
-    --avance: 1.14;
-    animation: intro-point 1150ms cubic-bezier(0.22, 1, 0.36, 1) both;
-    animation-delay: calc(1500ms + var(--rang, 0) * 170ms);
+    --flou: 20px;
+    --avance: 1.13;
+    --derive: 30px;
+    --bascule: -0.6deg;
+    animation-name: intro-derive;
+    animation-timing-function: var(--derive-courbe);
+    animation-fill-mode: both;
+    animation-duration: calc(1900ms + var(--rang, 0) * 70ms);
+    animation-delay: calc(1650ms + var(--rang, 0) * 195ms);
   }
 
-  /* Le contenu du champ ne s'inscrit qu'une fois le champ posé. Il reste en
-     simple opacité : flouter un texte déjà à l'intérieur d'une surface de
-     verre floutée ne donne pas deux fois l'effet, ça donne une bouillie. */
+  /* Le contenu du champ ne s'inscrit qu'une fois le champ posé. Il reste
+     en simple opacité : flouter un texte déjà à l'intérieur d'une surface
+     de verre floutée ne donne pas deux fois l'effet, ça donne une
+     bouillie. */
   html[data-intro] .intro-contenu-champ {
-    animation: intro-apparait 480ms linear 2650ms both;
+    animation: intro-apparait 700ms linear 3300ms both;
   }
 
   /* ---- 3. LES MOUVEMENTS ------------------------------------------- */
 
   @keyframes intro-expose {
     from {
-      filter: brightness(0.22) contrast(1.08) saturate(0.72);
+      filter: brightness(0.18) contrast(0.88) saturate(0.55);
     }
     to {
       filter: brightness(1) contrast(1) saturate(1);
@@ -523,39 +566,50 @@
 
   @keyframes intro-pose {
     from {
-      transform: scale(1.07);
+      transform: scale(1.09);
     }
     to {
       transform: scale(1);
     }
   }
 
+  /* Le bleu de lune se retire. 0,74 et non 1 : à pleine opacité en fusion
+     « color », l'image devient un monochrome franc et on perd la lecture
+     du paysage. On veut une nuit, pas une photographie virée. */
+  @keyframes intro-aube {
+    0% {
+      opacity: 0.74;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
   /*
-     LA BASCULE DE MISE AU POINT.
+     LA DÉRIVE.
 
-     L'opacité est pleine à 52 % de la course : l'élément doit être VISIBLE
-     pendant qu'il se précise, sinon on ne voit pas la mise au point, on voit
-     un fondu. C'est l'erreur qui transforme ce geste en effet banal.
-
-     La netteté est acquise à 68 %, l'échelle continue jusqu'à 100 %. Voir
-     plus haut : c'est ce décalage qui fait l'optique.
+     L'élément est déjà en mouvement quand il devient visible : opacité
+     pleine à 42 %, netteté à 74 %, position et inclinaison jusqu'au bout.
+     Les trois se résolvent à trois moments différents — c'est ce
+     décalage, et pas la lenteur, qui fait que rien ne « se pose ».
   */
-  @keyframes intro-point {
+  @keyframes intro-derive {
     0% {
       opacity: 0;
-      filter: blur(var(--flou, 12px));
-      transform: scale(var(--avance, 1.12));
+      filter: blur(var(--flou, 14px));
+      transform: scale(var(--avance, 1.12)) translateY(var(--derive, 22px))
+        rotate(var(--bascule, -0.5deg));
     }
-    52% {
+    42% {
       opacity: 1;
     }
-    68% {
+    74% {
       filter: blur(0);
     }
     100% {
       opacity: 1;
       filter: blur(0);
-      transform: scale(1);
+      transform: scale(1) translateY(0) rotate(0deg);
     }
   }
 
@@ -580,6 +634,7 @@
   */
   @media (prefers-reduced-motion: reduce) {
     html[data-intro] .intro-plan,
+    html[data-intro] .intro-lune,
     html[data-intro] .intro-voile,
     html[data-intro] .intro-trace-haut,
     html[data-intro] .intro-trace-bas,

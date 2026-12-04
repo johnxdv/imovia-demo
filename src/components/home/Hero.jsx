@@ -127,6 +127,34 @@ export function Hero() {
         className="intro-plan absolute inset-0 -z-10 h-full w-full object-cover"
       />
 
+      {/* ════════════════════════════════════════════════════════════════
+          LE CLAIR DE LUNE, QUI SE RETIRE.
+
+          Le plan est un château à l'heure dorée. Il ne commence pas là :
+          ce voile le tient en bleu de nuit pendant les deux premières
+          secondes et demie, et la couleur revient pendant que l'interface
+          dérive. C'est un lever de soleil, et c'est le seul moment du site
+          où l'image ment — le temps de la faire arriver.
+
+          `mix-blend-mode: color` et pas une opacité : la fusion prend la
+          TEINTE du voile et garde la LUMINANCE de l'image dessous, donc
+          les hautes lumières restent hautes et les ombres restent des
+          ombres. Un aplat bleu en transparence aurait simplement posé un
+          film gris uniforme sur la photographie.
+
+          Il est placé ICI, entre la vidéo et les voiles sombres : à
+          `-z-10` comme eux, l'ordre de peinture est l'ordre du document.
+          Plus bas, il passerait sous l'image ; plus haut, il virerait
+          aussi les voiles.
+
+          La section porte `isolate` — sans quoi la fusion irait chercher
+          le fond de page comme arrière-plan et déborderait du hero.
+          ════════════════════════════════════════════════════════════════ */}
+      <div
+        aria-hidden="true"
+        className="intro-lune pointer-events-none absolute inset-0 -z-10 bg-[#4C6FA8]"
+      />
+
       {/* Les deux voiles. Celui du haut dégage la barre de navigation, celui du
           bas tient l'accroche et le module de recherche. Ils sont écrits en
           valeurs fixes, et non en jetons de thème : ils assombrissent une
