@@ -1,6 +1,27 @@
 {
   "entrees": [
     {
+      "date": "2026-12-06",
+      "slug": "acheter-a-saint-avold-quel-secteur-choisir-selon-votre-budget-et-vos-t",
+      "titre": "Acheter à Saint-Avold : quel secteur choisir selon votre budget et vos trajets",
+      "sujet": "Acheter à Saint-Avold : quel secteur choisir selon votre budget et vos trajets",
+      "commune": "Saint-Avold",
+      "codeInsee": "57606",
+      "motCle": "acheter maison Saint-Avold",
+      "angle": "Guider l'acheteur entre le centre ancien, les lotissements périphériques et les villages voisins (Valmont, Lachambre, Macheren) selon le lieu de travail — plateforme de Carling, zone industrielle, A4 vers Metz.",
+      "genre": "conseil d'achat",
+      "seoCheck": {
+        "ok": true,
+        "manquants": [],
+        "occurrences": {
+          "agence": 2,
+          "vente": 0,
+          "estimation": 1
+        },
+        "corrections": 0
+      }
+    },
+    {
       "date": "2026-12-02",
       "slug": "stiring-wendel-la-commune-qu-on-achete-pour-travailler-a-sarrebruck",
       "titre": "Stiring-Wendel, la commune qu'on achète pour travailler à Sarrebruck",
