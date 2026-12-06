@@ -1,47 +1,90 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
+  // LE THÈME CLAIR/SOMBRE PASSE PAR DES VARIABLES, PAS PAR `dark:`.
+  //
+  // Le site compte environ sept cents occurrences de `bg-ink`, `text-stone`,
+  // `text-ink`… Doubler chacune d'une variante `dark:` aurait été sept cents
+  // occasions d'en oublier une, et autant de contrastes à vérifier un par un.
+  //
+  // À la place, les JETONS CHANGENT DE VALEUR et les classes ne bougent pas :
+  // `bg-ink` veut dire « le fond de la page », `text-ink` « l'encre du texte »,
+  // et les deux basculent ensemble quand `data-theme` change (voir les
+  // variables dans `src/index.css`). Une seule règle à tenir, et le mode nuit
+  // couvre tout le site du premier coup — y compris les pages qu'on n'a pas
+  // rouvertes.
+  //
+  // Les variables portent des CANAUX (« 248 243 234 ») et non des
+  // hexadécimaux : c'est ce qui permet à Tailwind d'y injecter son alpha, et
+  // donc à `bg-ink/95` ou `text-ink/70` de continuer à fonctionner.
+  darkMode: ['class', '[data-theme="nuit"]'],
   theme: {
     extend: {
       colors: {
-        // Palette stricte — ne pas improviser d'autres teintes.
-        ink: '#10141C', // Ink Navy — fond principal sombre
-        stone: '#EDEAE3', // Warm Stone — fond clair, sections alternées
-        // Brass — accent unique (CTA, liens, éléments actifs).
+        /* ---- Jetons sémantiques, pilotés par le thème ------------------ */
+        fond: 'rgb(var(--c-fond) / <alpha-value>)',
+        'fond-2': 'rgb(var(--c-fond-2) / <alpha-value>)',
+        surface: 'rgb(var(--c-surface) / <alpha-value>)',
+        encre: 'rgb(var(--c-encre) / <alpha-value>)',
+        or: 'rgb(var(--c-or) / <alpha-value>)',
+        'or-fond': 'rgb(var(--c-or-fond) / <alpha-value>)',
+        // Encre posée SUR un aplat d'or. Presque noire dans les deux modes :
+        // l'or est clair de jour comme de nuit, et une encre qui basculerait
+        // avec le thème deviendrait illisible la nuit (ivoire sur or).
+        'sur-or': 'rgb(var(--c-sur-or) / <alpha-value>)',
+        ligne: 'rgb(var(--c-ligne) / <alpha-value>)',
+
+        /* ---- Palette littérale, conservée ------------------------------ */
         //
-        // DEUX VALEURS, ET LE CHOIX SE FAIT SUR LE FOND, PAS SUR LE GOÛT.
-        //
-        // `brass` sur Ink donne 5,97:1 — confortable. Le MÊME laiton sur blanc
-        // tombe à 3,09:1, sous le seuil de 4,5:1 que demande un texte courant.
-        // Ce n'est pas une nuance d'appréciation : à cette valeur, l'ancre d'un
-        // lien dans un paragraphe cesse d'être lisible pour une partie des
-        // lecteurs, et le blog se lit sur fond blanc.
-        //
-        // `brass.sombre` est le même ton — teinte 36°, saturation 36 % — assombri
-        // jusqu'à 5,21:1 sur blanc. L'accent reste reconnaissable ; c'est un
-        // réglage de luminosité, pas une seconde couleur.
-        //
-        // La règle : `brass` sur fond sombre, `brass-sombre` sur fond clair.
-        //
-        // Deux jetons frères plutôt qu'un objet `{ DEFAULT, sombre }` : six
-        // appels `theme('colors.brass')` dans `src/index.css` — curseur de
-        // l'estimation, anneau de focus, dégradés — attendent une chaîne et
-        // échouent à la construction sur un objet. Les frères ne demandent rien
-        // à ce CSS-là.
+        // Elle ne pilote plus le fond ni le texte — les surcharges par
+        // propriété, plus bas, s'en chargent — mais elle reste la source des
+        // DÉGRADÉS (`from-ink`), des anneaux et des remplissages SVG, où une
+        // valeur fixe est ce qu'on veut : le voile posé sur une photo doit
+        // être sombre de jour comme de nuit.
+        ink: '#10141C',
+        stone: '#EDEAE3',
         brass: '#B08D57',
         'brass-sombre': '#84683E',
-        bottle: '#1F3B2E', // Bottle Green — accent secondaire très rare
-        // Laiton du parcours d'estimation. Seule teinte ajoutée à la palette,
-        // et volontairement cantonnée à un écran : c'est l'accent du panneau de
-        // verre du tunnel « Estimer mon bien » (curseur, champ actif, option
-        // retenue), repris tel quel de la maquette de référence. Le Brass du
-        // reste du site reste la seule couleur d'accent partout ailleurs.
+        bottle: '#1F3B2E',
+        // Laiton du parcours d'estimation — voir `.panneau-verre`.
         laiton: '#C9A16B',
-        // Même laiton, assombri, pour le texte posé sur le blanc du panneau :
-        // #C9A16B se lit mal en corps de texte, la maquette de référence écrit
-        // donc ses valeurs retenues (m², étage) dans cette teinte.
         'laiton-texte': '#8A6224',
       },
+
+      /* ---- Les classes existantes, réinterprétées -------------------- */
+      //
+      // Même nom, deux sens selon la propriété : `bg-ink` est le FOND de la
+      // page, `text-ink` son ENCRE. C'est déjà ainsi que le site les employait
+      // — `bg-ink text-stone` sur les sections sombres, `bg-white text-ink`
+      // sur les panneaux clairs — et c'est ce qui rend la bascule possible
+      // sans toucher au balisage.
+      backgroundColor: {
+        ink: 'rgb(var(--c-fond) / <alpha-value>)',
+        stone: 'rgb(var(--c-fond-2) / <alpha-value>)',
+        white: 'rgb(var(--c-surface) / <alpha-value>)',
+        brass: 'rgb(var(--c-or-fond) / <alpha-value>)',
+        'brass-sombre': 'rgb(var(--c-or) / <alpha-value>)',
+      },
+      textColor: {
+        ink: 'rgb(var(--c-encre) / <alpha-value>)',
+        stone: 'rgb(var(--c-encre) / <alpha-value>)',
+        brass: 'rgb(var(--c-or) / <alpha-value>)',
+        'brass-sombre': 'rgb(var(--c-or) / <alpha-value>)',
+      },
+      borderColor: {
+        ink: 'rgb(var(--c-encre) / <alpha-value>)',
+        stone: 'rgb(var(--c-ligne) / <alpha-value>)',
+        white: 'rgb(var(--c-ligne) / <alpha-value>)',
+        brass: 'rgb(var(--c-or) / <alpha-value>)',
+      },
+      divideColor: {
+        ink: 'rgb(var(--c-ligne) / <alpha-value>)',
+        white: 'rgb(var(--c-ligne) / <alpha-value>)',
+      },
+      ringColor: {
+        brass: 'rgb(var(--c-or) / <alpha-value>)',
+      },
+
       fontFamily: {
         // Deux familles principales + une utilitaire monospace.
         display: ['Fraunces', 'Georgia', 'serif'],
@@ -53,14 +96,31 @@ export default {
       },
       fontSize: {
         // Échelle éditoriale généreuse.
-        'display-xl': ['clamp(2.75rem, 7vw, 6rem)', { lineHeight: '0.98', letterSpacing: '-0.02em' }],
-        'display-lg': ['clamp(2.25rem, 5vw, 4rem)', { lineHeight: '1.02', letterSpacing: '-0.015em' }],
-        'display-md': ['clamp(1.75rem, 3.5vw, 2.75rem)', { lineHeight: '1.05', letterSpacing: '-0.01em' }],
+        // L'ÉCHELLE EST RELEVÉE SUR MESURE.
+        //
+        // Les titres de section de la référence font 64 px, interligne 73,6 px
+        // (1,15) et interlettrage −3,2 px — soit −0,05 em —, et ses grands
+        // titres montent à 96 px. L'échelle d'ici plafonnait à 44 px : à cette
+        // taille, une serif ne porte pas une page, elle la légende.
+        //
+        // Les trois crans suivent donc les mesures relevées, et l'interlettrage
+        // négatif de −0,05 em est repris tel quel : c'est lui qui fait tenir
+        // une serif de grande taille au lieu de la laisser s'étaler.
+        'display-xl': ['clamp(3rem, 7.4vw, 6rem)', { lineHeight: '1.08', letterSpacing: '-0.05em' }],
+        'display-lg': ['clamp(2.5rem, 5.4vw, 4.5rem)', { lineHeight: '1.12', letterSpacing: '-0.05em' }],
+        'display-md': ['clamp(2.1rem, 4.2vw, 4rem)', { lineHeight: '1.15', letterSpacing: '-0.05em' }],
+        'display-sm': ['clamp(1.6rem, 2.6vw, 2.25rem)', { lineHeight: '1.18', letterSpacing: '-0.04em' }],
       },
       letterSpacing: {
         micro: '0.18em',
       },
       maxWidth: {
+        // Largeur des sections « pleine page » — carrousels, grille des villes,
+        // bandes photographiques. La référence n'a pas de largeur maximale :
+        // elle laisse 3,2 rem de marge de chaque côté et prend tout le reste.
+        // On en garde l'esprit, avec un plafond pour les très grands écrans,
+        // où une bande de deux mètres de large cesse d'être lisible.
+        large: '1800px',
         // Largeur de tout le site sur grand écran.
         //
         // Valeur d'origine, retrouvée après deux allers-retours : élargie à
@@ -120,6 +180,29 @@ export default {
           '60%': { opacity: '1', transform: 'scale(1.02)' },
           '100%': { opacity: '1', transform: 'scale(1)' },
         },
+        // Halo d'appel de la bascule jour/nuit : trois respirations, et
+        // c'est le composant qui retire l'élément au bout de 4,8 s — l'arrêt
+        // n'est pas écrit ici, parce qu'une animation « 3 fois » laissée en
+        // place continue de se composer après son dernier tour.
+        appel: {
+          '0%, 100%': { opacity: '0', transform: 'scale(0.9)' },
+          '50%': { opacity: '1', transform: 'scale(1.08)' },
+        },
+        // Pastille « ouvert maintenant » : une respiration lente, pas un
+        // clignotement. Un point qui s'éteint franchement attire l'œil comme
+        // une alarme ; celui-ci signale une présence.
+        pouls: {
+          '0%, 100%': { opacity: '1', transform: 'scale(1)' },
+          '50%': { opacity: '0.45', transform: 'scale(0.82)' },
+        },
+        // Curseur de saisie du champ de recherche d'accueil. `step-end` dans
+        // l'animation, et non une courbe : un curseur de terminal ne s'estompe
+        // pas, il est allumé ou éteint. La durée de 1,1 s est celle relevée sur
+        // la référence.
+        caret: {
+          '0%, 100%': { opacity: '1' },
+          '50%': { opacity: '0' },
+        },
         // Clignotement du bâtiment armé sur la carte, en attente du second
         // geste de confirmation — opacité seule, appliquée au `<path>` SVG.
         'building-blink': {
@@ -142,6 +225,9 @@ export default {
         // jamais en phase, le motif ne se laisse pas mémoriser.
         'figure-forming': 'figure-forming 2.3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
         'spark-twinkle': 'spark-twinkle 3.1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+        caret: 'caret 1.1s step-end infinite',
+        pouls: 'pouls 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+        appel: 'appel 1.6s cubic-bezier(0.4, 0, 0.6, 1) 3',
         'building-blink': 'building-blink 0.9s ease-in-out infinite',
       },
     },

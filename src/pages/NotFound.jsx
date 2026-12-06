@@ -1,5 +1,4 @@
 import { Button } from '../components/ui/Button'
-import { PlanDivider } from '../components/ui/PlanDivider'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 
 export default function NotFound() {
@@ -13,7 +12,6 @@ export default function NotFound() {
           Le lien est peut-être erroné, ou la page a été déplacée.
         </p>
         <div className="mt-10 max-w-xs">
-          <PlanDivider />
         </div>
         <div className="mt-10">
           <Button to="/" variant="primary" size="lg">

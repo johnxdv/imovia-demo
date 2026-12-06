@@ -4,6 +4,7 @@ import { Navbar } from './components/layout/Navbar'
 import { Footer } from './components/layout/Footer'
 import { ScrollToTop } from './components/layout/ScrollToTop'
 import { MetaRoute } from './components/layout/MetaRoute'
+import { useArrivee } from './lib/useArrivee'
 
 /**
  * Une page par morceau JavaScript, chargée à la demande.
@@ -32,6 +33,8 @@ const PropertyDetail = lazy(() => import('./pages/PropertyDetail'))
 const Blog = lazy(() => import('./pages/Blog'))
 const Article = lazy(() => import('./pages/Article'))
 const AgenceCommune = lazy(() => import('./pages/AgenceCommune'))
+const Quartiers = lazy(() => import('./pages/Quartiers'))
+const Quartier = lazy(() => import('./pages/Quartier'))
 const Equipe = lazy(() => import('./pages/Equipe'))
 const Contact = lazy(() => import('./pages/Contact'))
 const Recrutement = lazy(() => import('./pages/Recrutement'))
@@ -45,6 +48,9 @@ const Seo = lazy(() => import('./pages/Seo'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
 export default function App() {
+  // Retire `data-intro` à la fin de la séquence, et la coupe au premier geste.
+  useArrivee()
+
   return (
     <div className="flex min-h-screen flex-col bg-ink">
       <ScrollToTop />
@@ -75,6 +81,13 @@ export default function App() {
               « agence immobilière {ville} » posées en conclusion d'article
               (voir `src/data/secteur.js`). Un slug hors secteur rend un 404. */}
           <Route path="/agence-immobiliere/:commune" element={<AgenceCommune />} />
+
+          {/* LES QUARTIERS DE SARREGUEMINES.
+              Deux routes ajoutées, aucune modifiée : la structure d'URL
+              existante est intacte, et ces adresses n'entrent en collision
+              avec aucune des vingt-deux précédentes. Rien à rediriger. */}
+          <Route path="/quartiers-sarreguemines" element={<Quartiers />} />
+          <Route path="/quartiers-sarreguemines/:slug" element={<Quartier />} />
           {/* Administration éditoriale — aucun lien n’y mène, nulle part.
               Voir l’avertissement en tête de `src/pages/Seo.jsx`. */}
           <Route path="/seo" element={<Seo />} />

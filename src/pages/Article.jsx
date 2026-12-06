@@ -1,7 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 
 import { Section } from '../components/ui/Section'
-import { PlanDivider } from '../components/ui/PlanDivider'
 import { ArrowLink } from '../components/ui/ArrowLink'
 import { Button } from '../components/ui/Button'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
@@ -197,7 +196,6 @@ export default function Article() {
             doit pas apparaître sans question en dessous. */}
         {article.faq?.length > 0 ? (
           <section className="mt-16">
-            <PlanDivider className="mb-10" label="FAQ" />
             <h2 className="font-display text-2xl text-ink">Questions fréquentes</h2>
 
             {article.faq.map((question) => (

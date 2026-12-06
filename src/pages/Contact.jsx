@@ -3,9 +3,9 @@ import { useSearchParams } from 'react-router-dom'
 import { Phone, Mail, MapPin, Clock, Check } from 'lucide-react'
 import { PageHeader } from '../components/ui/PageHeader'
 import { Section } from '../components/ui/Section'
-import { PlanFrame } from '../components/ui/PlanFrame'
 import { ConsentNotice } from '../components/ui/ConsentNotice'
 import { agency } from '../data/agency'
+import { CarteAgence } from '../components/ui/CarteAgence'
 
 const labelClass = 'mb-2 block font-mono text-[0.62rem] uppercase tracking-micro text-stone/50'
 const controlClass =
@@ -40,7 +40,6 @@ export default function Contact() {
           <div className="lg:col-span-7">
             {sent ? (
               <div className="relative border border-brass/30 p-8 sm:p-12">
-                <PlanFrame />
                 <Check className="h-8 w-8 text-brass" strokeWidth={1.5} aria-hidden="true" />
                 <h2 className="mt-6 text-display-md text-stone">Message bien reçu.</h2>
                 <p className="mt-4 max-w-md text-stone/75">
@@ -108,7 +107,7 @@ export default function Contact() {
                 <div className="mt-6 flex items-center gap-6">
                   <button
                     type="submit"
-                    className="inline-flex items-center justify-center gap-2.5 bg-brass px-8 py-4 font-mono text-[0.72rem] uppercase tracking-micro text-ink transition-colors duration-300 ease-plan hover:bg-brass/90"
+                    className="inline-flex items-center justify-center gap-2.5 bg-brass px-8 py-4 font-mono text-[0.72rem] uppercase tracking-micro text-sur-or transition-colors duration-300 ease-plan hover:bg-brass/90"
                   >
                     Envoyer
                   </button>
@@ -122,17 +121,38 @@ export default function Contact() {
 
           {/* Coordonnées + carte */}
           <div className="lg:col-span-5">
+            {/* ════════════════════════════════════════════════════════
+                LE NUMÉRO N'EST PLUS UNE LIGNE DE LISTE.
+
+                Il figurait en quatrième position d'une colonne de
+                coordonnées, en 14 px, entre un courriel et une adresse —
+                trois informations de même poids, dont celle qui compte
+                était la moins visible. Sur une page qui s'appelle
+                « Contact », le téléphone est l'action, pas une donnée.
+
+                Il est donc sorti de la liste et posé au-dessus, dans le
+                même cadre allumé que sur l'accueil : aplat d'or dilué,
+                liseré, et le halo de `lueur-appel` qui respire en quatre
+                secondes. Deux endroits du site proposent d'appeler, et
+                ils le proposent de la même façon — c'est ce qui fait
+                qu'on le reconnaît.
+                ════════════════════════════════════════════════════════ */}
+            <a
+              href={agency.phoneHref}
+              className="lueur-appel group/t mb-10 flex flex-col items-start gap-1.5 rounded-[10px] border border-brass/35 bg-brass/[0.07] px-7 py-5 transition-colors duration-500 ease-plan hover:bg-brass/[0.14]"
+            >
+              <span className="flex items-center gap-2 font-mono text-[0.6rem] uppercase tracking-[0.18em] text-brass">
+                <Phone className="h-3 w-3" strokeWidth={1.8} aria-hidden="true" />
+                Appelez-nous
+              </span>
+              <span className="font-display text-[length:clamp(1.7rem,3vw,2.4rem)] font-normal leading-none tracking-[-0.04em] text-stone transition-colors duration-300 group-hover/t:text-brass">
+                {agency.phone}
+              </span>
+            </a>
+
             <ul className="space-y-6">
               <li className="flex items-start gap-4">
-                <Phone className="mt-1 h-5 w-5 shrink-0 text-brass" strokeWidth={1.5} aria-hidden="true" />
-                <div>
-                  <p className={labelClass}>Téléphone</p>
-                  <a href={agency.phoneHref} className="font-mono text-stone transition-colors hover:text-brass">
-                    {agency.phone}
-                  </a>
-                </div>
-              </li>
-              <li className="flex items-start gap-4">
+                <Mail className="mt-1 h-5 w-5 shrink-0 text-brass" strokeWidth={1.5} aria-hidden="true" />
                 <Mail className="mt-1 h-5 w-5 shrink-0 text-brass" strokeWidth={1.5} aria-hidden="true" />
                 <div>
                   <p className={labelClass}>Email</p>
@@ -172,26 +192,7 @@ export default function Contact() {
               </li>
             </ul>
 
-            <div
-              className="group relative mt-10 aspect-[4/3] overflow-hidden border border-brass/25"
-              style={{
-                backgroundImage:
-                  'linear-gradient(rgba(176,141,87,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(176,141,87,0.12) 1px, transparent 1px)',
-                backgroundSize: '40px 40px',
-              }}
-            >
-              <span className="pointer-events-none absolute bottom-3 left-3 z-10 font-mono text-[0.62rem] uppercase tracking-micro text-stone/60">
-                {agency.address.line1}
-              </span>
-              <iframe
-                title={`Localisation de l'agence ${agency.name} à Diebling`}
-                src={`https://www.openstreetmap.org/export/embed.html?bbox=${agency.mapBbox}&layer=mapnik&marker=${agency.mapMarker}`}
-                className="relative h-full w-full grayscale-[0.35] contrast-95"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-              />
-              <PlanFrame />
-            </div>
+            <CarteAgence className="mt-10 aspect-[4/3] border border-brass/25" />
           </div>
         </div>
       </Section>

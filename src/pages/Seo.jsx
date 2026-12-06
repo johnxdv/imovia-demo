@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 
 import { Section } from '../components/ui/Section'
 import { Button } from '../components/ui/Button'
-import { PlanDivider } from '../components/ui/PlanDivider'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { useNoIndex } from '../lib/useNoIndex'
 import { articles, dateLisible } from '../lib/articles'
@@ -145,7 +144,6 @@ export default function Seo() {
             Consultation seule. Le système publie de toute façon : ce bloc ne
             bloque rien, il montre ce qui part sur le site. Le plan se regarnit
             tout seul à trois sujets restants. */}
-        <PlanDivider className="mt-14" label="Plan éditorial" />
 
         <p className="mt-6 max-w-2xl font-mono text-xs leading-relaxed text-stone/45">
           {enFile.length} sujet{enFile.length > 1 ? 's' : ''} en file, généré
@@ -181,7 +179,6 @@ export default function Seo() {
             reproposer un couple (commune, mot-clé) déjà traité. Il se
             reconstruit tout seul à partir des articles publiés s'il venait à
             être perdu — voir `scripts/_lib/plan.mjs`. */}
-        <PlanDivider className="mt-14" label="Journal" />
 
         <p className="mt-6 max-w-2xl font-mono text-xs leading-relaxed text-stone/45">
           {(journal.entrees ?? []).length} publication
@@ -206,7 +203,6 @@ export default function Seo() {
         </ul>
 
         {/* ── Articles publiés ──────────────────────────────────────────── */}
-        <PlanDivider className="mt-14" label={`${articles.length} publié${articles.length > 1 ? 's' : ''}`} />
 
         {articles.length === 0 ? (
           <p className="mt-8 text-base text-stone/55">
@@ -289,7 +285,6 @@ export default function Seo() {
         )}
 
         {/* ── Ajout manuel ─────────────────────────────────────────────── */}
-        <PlanDivider className="mt-16" label="Ajout manuel" />
 
         <p className="mt-8 max-w-2xl text-base leading-relaxed text-stone/70">
           Dépannage : un titre, un texte brut. Les paragraphes sont séparés par une ligne vide ;
@@ -333,7 +328,6 @@ export default function Seo() {
         </form>
 
         {/* ── Jeton, si le serveur en réclame un ───────────────────────── */}
-        <PlanDivider className="mt-16" label="Jeton" />
         <div className="mt-8 max-w-2xl">
           <label htmlFor="jeton" className="eyebrow mb-3 block">
             Jeton d’administration
@@ -354,7 +348,6 @@ export default function Seo() {
         </div>
 
         {/* ── Performances ─────────────────────────────────────────────── */}
-        <PlanDivider className="mt-16" label="Performances" />
         <p className="mt-8 max-w-2xl text-base leading-relaxed text-stone/70">
           Aucune donnée de fréquentation n’est disponible : le site n’embarque aucun outil de
           mesure — ni Google Analytics, ni alternative. Rien n’est affiché ici plutôt que d’y

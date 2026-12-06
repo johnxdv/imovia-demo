@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#10141C" />
+    <meta name="theme-color" content="#F8F3EA" />
     <meta
       name="description"
       content="IMMOVIA — agence immobilière à Diebling (Moselle). Vente, location et estimation de biens d'exception."
@@ -30,6 +30,67 @@
     />
 
     <title>IMMOVIA — Agence immobilière · Diebling</title>
+
+    <!-- LE THÈME AVANT LA PREMIÈRE IMAGE.
+         Ce script est volontairement inscrit ici, et non dans l'application :
+         React n'a pas encore tourné quand le navigateur peint la première
+         fois, et un visiteur en mode nuit verrait sinon l'ivoire pendant une
+         fraction de seconde — le « flash » que ce genre de bascule produit
+         quand on l'écrit trop tard.
+         Il lit la même clé que `src/lib/theme.js` et pose le même attribut.
+         Sans choix mémorisé, il ne pose rien : c'est alors la requête
+         `prefers-color-scheme` du CSS qui décide. -->
+    <script>
+      (function () {
+        try {
+          var choix = localStorage.getItem('immovia-theme')
+          if (choix === 'jour' || choix === 'nuit') {
+            document.documentElement.setAttribute('data-theme', choix)
+          }
+          var nuit =
+            choix === 'nuit' ||
+            (choix !== 'jour' && matchMedia('(prefers-color-scheme: dark)').matches)
+          var meta = document.querySelector('meta[name="theme-color"]')
+          if (meta) meta.setAttribute('content', nuit ? '#121110' : '#F8F3EA')
+        } catch (e) {
+          /* Stockage refusé : le site suit le système, c'est le bon repli. */
+        }
+      })()
+    </script>
+
+    <!-- L'ARRIVÉE, DÉCIDÉE AVANT LE PREMIER AFFICHAGE.
+         Même raison que pour le thème : si ce choix se faisait dans
+         l'application, la page serait déjà peinte quand React s'exécute, et
+         le visiteur verrait la barre apparaître puis disparaître pour
+         rejouer son arrivée. Il faut donc trancher ici, de façon synchrone.
+
+         ELLE REJOUE À CHAQUE CHARGEMENT, c'est demandé. Il n'y a plus de
+         drapeau de session : rafraîchir la page relance la séquence, et le
+         clic sur le logo la relance aussi (voir `useArrivee`, qui s'en
+         charge côté application puisqu'une navigation interne ne recharge
+         rien).
+
+         Le coût est réel et assumé : cinq secondes et demie avant que la
+         page soit entièrement écrite, à chaque fois. Ce que ça implique
+         rend le raccourci d'autant plus important — le moindre geste
+         termine la séquence, et c'est cette porte de sortie qui fait qu'on
+         peut se permettre de la rejouer.
+
+         UNE SEULE CONDITION SUBSISTE, et elle ne se négocie pas : si le
+         système demande à réduire les animations, il n'y en a aucune. Ce
+         n'est pas une préférence d'affichage, c'est une consigne médicale
+         pour les personnes sujettes aux troubles vestibulaires. -->
+    <script>
+      (function () {
+        try {
+          if (location.pathname !== '/') return
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+          document.documentElement.setAttribute('data-intro', '1')
+        } catch (e) {
+          /* En cas de doute, pas d'animation : la page est simplement là. */
+        }
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

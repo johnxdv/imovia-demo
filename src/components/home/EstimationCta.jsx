@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { useLangue } from '../../lib/langue'
 
 /**
  * CTA d'estimation du hero.
@@ -16,9 +17,10 @@ import { Link } from 'react-router-dom'
  * restent en place, inutilisés, pour que ce bouton-là puisse revenir.
  */
 export function EstimationCta({ className = '' }) {
+  const { t } = useLangue()
   return (
     <Link to="/estimer" className={`bouton-verre shrink-0 ${className}`}>
-      Estimer mon bien
+      {t('entete.estimerMonBien')}
     </Link>
   )
 }

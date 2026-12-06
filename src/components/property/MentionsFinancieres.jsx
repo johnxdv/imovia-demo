@@ -1,5 +1,4 @@
 import { formatEuros } from '../../lib/format'
-import { PlanDivider } from '../ui/PlanDivider'
 
 // Qui supporte les honoraires, tel que le transmet Modelo (`honoraires_charges`).
 const CIBLES_HONORAIRES = {
@@ -84,7 +83,6 @@ export function MentionsFinancieres({ finances }) {
       <h2 className="text-left font-display text-xl font-semibold text-ink sm:text-2xl">
         Conditions financières
       </h2>
-      <PlanDivider className="mb-8 mt-4" />
 
       <dl className="grid grid-cols-1 gap-x-10 sm:grid-cols-2">
         {lignes.map(({ libelle, valeur }) => (

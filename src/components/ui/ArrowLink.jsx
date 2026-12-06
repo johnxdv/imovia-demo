@@ -5,7 +5,7 @@ import { ArrowUpRight } from 'lucide-react'
  * Lien texte avec flèche — accent Brass, micro-déplacement au survol.
  */
 export function ArrowLink({ to, href, children, className = '', ...rest }) {
-  const cls = `group/al inline-flex items-center gap-2 font-mono text-[0.72rem] uppercase tracking-micro text-brass transition-colors hover:text-brass/80 ${className}`
+  const cls = `group/al inline-flex items-center gap-2 text-[0.88rem] text-brass transition-colors hover:text-brass/75 ${className}`
   const inner = (
     <>
       {children}

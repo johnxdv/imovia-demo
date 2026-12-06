@@ -6,8 +6,6 @@ import { formatPrice, formatSurface, formatNumber, photoUrl, photoSrcSet } from 
 import { Button } from '../components/ui/Button'
 import { Badge } from '../components/ui/Badge'
 import { FavoriteButton } from '../components/ui/FavoriteButton'
-import { PlanFrame } from '../components/ui/PlanFrame'
-import { PlanDivider } from '../components/ui/PlanDivider'
 import { InfosComplementaires } from '../components/property/InfosComplementaires'
 import { EnergyDiagnostic } from '../components/property/EnergyDiagnostic'
 import { MentionsFinancieres } from '../components/property/MentionsFinancieres'
@@ -30,7 +28,6 @@ function SectionTitle({ children }) {
   return (
     <>
       <h2 className="text-left font-display text-xl font-semibold text-ink sm:text-2xl">{children}</h2>
-      <PlanDivider className="mb-8 mt-4" />
     </>
   )
 }
@@ -150,7 +147,6 @@ export default function PropertyDetail() {
                 alt={`${titre} — visuel ${active + 1}`}
                 className={`h-full w-full object-cover ${sold ? 'grayscale-[0.3]' : ''}`}
               />
-              <PlanFrame />
               {sold || sousCompromis ? (
                 <div className="absolute left-4 top-4 z-30">
                   <Badge variant="brass">{sold ? 'Vendu' : 'Sous compromis'}</Badge>

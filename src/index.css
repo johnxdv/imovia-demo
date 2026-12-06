@@ -110,13 +110,128 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
+/* Fraunces italique — l'emphase des titres.
+   Le projet n'embarquait que le romain : « Trouvez votre bien *ville par
+   ville* » aurait été rendu par une oblique synthétique, c'est-à-dire par un
+   romain penché, ce qu'une serif ne supporte pas. Ces deux fichiers sont la
+   vraie italique de la fonte. */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: italic;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('/fonts/fraunces-italic-400-600-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Fraunces';
+  font-style: italic;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('/fonts/fraunces-italic-400-600-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
+  /* ==========================================================================
+     LES DEUX THÈMES
+     ==========================================================================
+
+     Le site a deux visages, et un seul jeu de classes. Ce sont ces variables
+     qui changent — pas le balisage : `bg-ink` désigne le fond de la page,
+     `text-ink` son encre, et les deux basculent ensemble (voir la table des
+     couleurs dans `tailwind.config.js`, qui explique pourquoi).
+
+     Les valeurs sont écrites en CANAUX, sans `rgb()` autour : Tailwind y
+     injecte son alpha, et c'est ce qui laisse vivre `bg-ink/95` ou
+     `text-ink/70`, dont le site est plein.
+
+     JOUR — ivoire chaud, encre presque noire, or sombre.
+     L'or du jour (#8A6A32) n'est pas celui de la nuit : posé en texte sur
+     l'ivoire, le laiton du logo tombe à 3,1:1, sous le seuil de lisibilité.
+     Assombri jusqu'à 4,5:1, il reste le même or — c'est un réglage de
+     luminosité, pas une seconde couleur.
+
+     NUIT — anthracite chaud, encre ivoire, or clair.
+     Le fond n'est pas noir pur : #121110 garde la pointe de chaud de la
+     palette, et évite le halo que donne un blanc cassé posé sur du noir franc.
+  */
   :root {
+    color-scheme: light;
+
+    --c-fond: 248 243 234;
+    --c-fond-2: 240 233 220;
+    --c-surface: 255 255 255;
+    --c-encre: 26 22 19;
+    --c-or: 138 106 50;
+    --c-or-fond: 176 141 87;
+    --c-sur-or: 26 22 19;
+    --c-ligne: 26 22 19;
+
+    /* Voile posé sur les photos — toujours sombre, dans les deux thèmes :
+       c'est lui qui tient l'accroche blanche du hero. */
+    --c-voile: 16 14 12;
+
+    /* LE VERRE DU PARCOURS D'ESTIMATION.
+       La plaque posée devant la scène 3D a sa propre matière : une teinte de
+       fond et un éclat de bord. De jour, du verre blanc ; de nuit, du verre
+       fumé — la scène, elle, reste un plein jour dans les deux thèmes, parce
+       que c'est un paysage et qu'un paysage ne change pas de couleur parce
+       qu'on a éteint la lampe du salon. */
+    --c-verre: 255 255 255;
+    --c-verre-eclat: 255 255 255;
+
+    /* LE LOGO EST DESSINÉ POUR UN FOND SOMBRE — lettres ivoire, « VIA » en or.
+       Posé sur l'ivoire du mode jour, il disparaît. Plutôt que d'en fabriquer
+       une seconde version à tenir à jour, on en inverse la CLARTÉ en laissant
+       la teinte : `invert` retourne tout, `hue-rotate(180deg)` remet les
+       couleurs à l'endroit, et l'or reste de l'or. La nuit, le logo est déjà
+       dans son élément : aucun filtre.
+       Il n'est appliqué que lorsque le logo est posé sur le fond de la page
+       (voir `.logo-adapte`) — sur une photographie, il reste tel quel. */
+    --filtre-logo: invert(1) hue-rotate(180deg) saturate(1.15);
+  }
+
+  :root[data-theme='nuit'] {
     color-scheme: dark;
+
+    --c-fond: 18 17 16;
+    --c-fond-2: 27 25 23;
+    --c-surface: 35 33 32;
+    --c-encre: 242 235 223;
+    --c-or: 201 166 107;
+    --c-or-fond: 201 166 107;
+    --c-sur-or: 20 18 16;
+    --c-ligne: 242 235 223;
+      --c-verre: 26 24 22;
+      --c-verre-eclat: 242 235 223;
+      --filtre-logo: none;
+  }
+
+  /* Le mode système, tant que le visiteur n'a rien choisi. Le choix explicite
+     pose `data-theme` sur la racine (voir `src/lib/theme.js`) et l'emporte sur
+     cette règle, dans un sens comme dans l'autre. */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='jour']) {
+      color-scheme: dark;
+
+      --c-fond: 18 17 16;
+      --c-fond-2: 27 25 23;
+      --c-surface: 35 33 32;
+      --c-encre: 242 235 223;
+      --c-or: 201 166 107;
+      --c-or-fond: 201 166 107;
+      --c-sur-or: 20 18 16;
+      --c-ligne: 242 235 223;
+      --c-verre: 26 24 22;
+      --c-verre-eclat: 242 235 223;
+      --filtre-logo: none;
+    }
   }
 
   html {
@@ -127,6 +242,11 @@
   body {
     @apply bg-ink text-stone font-sans antialiased;
     font-feature-settings: 'kern' 1, 'liga' 1;
+    /* La bascule jour/nuit se fait en fondu, pas en claquement. Seules les
+       couleurs sont animées : une transition sur `all` ferait aussi glisser
+       les transformées des éléments en cours d'animation. */
+    transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      color 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   /* Chiffres tabulaires par défaut sur les données techniques (mono). */
@@ -136,14 +256,14 @@
 
   /* Focus clavier visible partout — exigence transverse. */
   :focus-visible {
-    outline: 2px solid theme('colors.brass');
+    outline: 2px solid rgb(var(--c-or));
     outline-offset: 3px;
     border-radius: 1px;
   }
 
   ::selection {
-    background: theme('colors.brass');
-    color: theme('colors.ink');
+    background: rgb(var(--c-or-fond));
+    color: rgb(var(--c-sur-or));
   }
 
   /* Titres display : jamais sur de longs blocs. */
@@ -165,8 +285,1269 @@
 }
 
 @layer components {
+  /* Logo posé sur le fond de la page — voir `--filtre-logo`. */
+  .logo-adapte {
+    filter: var(--filtre-logo);
+  }
+
   .container-page {
     @apply mx-auto w-full max-w-content px-5 sm:px-8 lg:px-12;
+  }
+
+  /* CONTENEUR LARGE — les sections qui doivent respirer d'un bord à l'autre.
+     La référence ne borne pas son contenu : 3,2 rem de marge, et tout le
+     reste. `container-page` garde ses 1 320 px pour le texte courant, qui se
+     lit mal au-delà ; celui-ci sert aux carrousels, aux grilles de villes et
+     aux bandes d'images, où la largeur EST le sujet. */
+  /* ══════════════════════════════════════════════════════════════════════
+     LA MARGE DES CARTES ENCASTRÉES.
+
+     Cinq blocs de la page d'accueil sont des CARTES posées sur l'ivoire : les
+     communes, les réseaux et les avis, le chapitre photographique, l'équipe,
+     le pied de page. Ils doivent avoir exactement la même largeur, sans quoi
+     l'empilement se met à tanguer.
+
+     ─── LA MARGE EST CELLE DU SITE, ET PAS UNE AUTRE ─────────────────────
+
+     Elle a valu 80 px au-delà du gabarit `lg` : les cartes tombaient à
+     1 280 px dans une fenêtre de 1 440, et c'était trop étroit. Le défaut
+     n'était pas la largeur prise isolément — c'est qu'elle ne correspondait à
+     RIEN d'autre sur la page. La barre de navigation, l'accroche du hero, les
+     carrousels et les grilles vivent tous dans `container-large`, c'est-à-dire
+     à 32 px du bord. Les cartes, elles, commençaient 48 px plus à l'intérieur :
+     deux colonnes de texte décalées l'une de l'autre sans raison lisible.
+
+     Elles reprennent donc la marge commune. Le bord d'une carte bleue tombe
+     exactement sous le « A » d'Acheter et sous la première lettre de
+     l'accroche. Il n'y a plus qu'une seule verticale sur toute la page, et
+     c'est elle qui tient l'empilement debout — pas une bande d'ivoire.
+
+     La valeur est donc la même que celle de `container-large` ci-dessous, et
+     c'est volontairement une répétition plutôt qu'un alias : ces deux classes
+     décrivent deux choses différentes — un conteneur et une marge de carte —
+     qui se trouvent aujourd'hui coïncider. Si l'une bouge un jour, on veut
+     pouvoir la bouger seule.
+
+     Une seule classe pour les cinq : écrire la valeur cinq fois, c'est
+     s'assurer qu'une seule bougera un jour.
+     ══════════════════════════════════════════════════════════════════════ */
+  .encart-page {
+    @apply px-5 sm:px-8;
+  }
+
+  .container-large {
+    @apply mx-auto w-full max-w-large px-5 sm:px-8;
+  }
+
+  /* L'INTITULÉ DE SECTION — petites capitales, précédé d'une pastille.
+     C'est le repère qui ouvre chaque section de la référence, et il n'a rien
+     d'un titre : il situe, il ne dit pas. */
+  .intitule-section {
+    @apply inline-flex items-center gap-2.5 font-sans text-[0.78rem] uppercase tracking-[0.1em] text-ink/50;
+  }
+
+  .intitule-rail {
+    @apply inline-flex max-w-[198px] items-start gap-2.5 font-sans text-[0.78rem] uppercase leading-[1.25] tracking-[0.1em] text-ink/50;
+  }
+  .intitule-rail::before {
+    content: '';
+    @apply mt-[0.3rem] h-1.5 w-1.5 shrink-0 rounded-full bg-brass;
+  }
+  .intitule-section::before {
+    content: '';
+    @apply h-1.5 w-1.5 shrink-0 rounded-full bg-brass;
+  }
+
+  /* NUMÉROTATION 01 / 02 / 03 — toujours en exposant, jamais sur la ligne.
+     Deux chiffres, petits, posés en haut à gauche du titre qu'ils ordonnent. */
+  .numero-pilier {
+    @apply align-super font-sans text-[0.62em] tracking-[0.06em] text-brass;
+  }
+
+  /* BOUTON ROND DE CARROUSEL — filet fin, rien d'autre. */
+  .bouton-rond {
+    @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-ink/20 text-ink/70 transition-colors duration-300 ease-plan;
+  }
+
+  .bouton-rond:hover:not(:disabled) {
+    @apply border-brass text-brass;
+  }
+
+  .bouton-rond:disabled {
+    @apply cursor-not-allowed opacity-30;
+  }
+
+  /* LIEN-PILULE SORTANT — contour fin, libellé court, flèche.
+     Le « Voir tous les biens → » posé au bout d'un carrousel. */
+  .pilule-contour {
+    @apply inline-flex items-center gap-2.5 rounded-full border border-ink/20 px-6 py-3 text-[0.88rem] text-ink/80 transition-colors duration-300 ease-plan hover:border-brass hover:text-brass;
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     L'ARRIVÉE — LE SITE DÉRIVE DERRIÈRE LE RIDEAU, PUIS ON COUPE.
+
+     ─── LES DEUX ÉTATS PRÉCÉDENTS ────────────────────────────────────
+
+     D'abord la page S'ÉCRIVAIT : un filet en haut, puis un volet qui
+     découvrait chaque élément de gauche à droite. Geste juste, mais qui
+     ignorait la vidéo — l'interface se posait dessus comme une étiquette
+     sur une vitrine.
+
+     Puis elle est arrivée PAR LA MISE AU POINT : chaque élément entrait
+     dans le champ trop près de l'objectif, flou, et reculait jusqu'à sa
+     place en se précisant. L'idée tenait — le site arrivait enfin DANS le
+     plan et non devant — mais le geste restait net, posé, terrien. Un
+     objectif qui trouve son foyer, c'est un geste de technicien.
+
+     ─── CE QUE « LUNAIRE » VEUT DIRE EN MOUVEMENT ────────────────────
+
+     Trois choses, et aucune n'est une question de vitesse seule.
+
+     1. RIEN NE SE POSE. Les courbes d'assouplissement ordinaires
+        décélèrent vite puis s'arrêtent : l'élément ATTERRIT, et on sent
+        le sol. Celle d'ici démarre lentement — aucune impulsion, rien
+        n'a poussé l'élément — et sa queue est si longue que les
+        derniers pour cent de la course prennent près de la moitié du
+        temps. On ne voit jamais l'arrêt.
+
+     2. RIEN N'EST D'ÉQUERRE. Chaque élément arrive incliné de moins d'un
+        degré et redressé à l'arrivée. C'est sous le seuil de ce qu'on
+        identifie — personne ne dira « c'était penché » — et c'est
+        exactement ce qui retire au mouvement son caractère mécanique.
+        Une translation parfaitement orthogonale est le propre d'une
+        machine ; rien ne dérive droit.
+
+     3. RIEN N'EST SYNCHRONE. La durée de chaque élément s'allonge de
+        70 ms sur celle du précédent. Des objets qui dérivent sans
+        contact ne peuvent pas se mettre d'accord sur un tempo, et c'est
+        ce désaccord qui fait flotter l'ensemble. À durée égale, six
+        entrées décalées dans le temps restent un défilé.
+
+     ─── LA LECTURE N'ATTEND PAS LA FIN ───────────────────────────────
+
+     L'opacité est pleine à 42 % de la course, bien avant la netteté. Il
+     FAUT voir l'élément pendant qu'il dérive, sinon on ne voit pas une
+     dérive, on voit un fondu — et un fondu, c'est le réglage par défaut
+     de toutes les bibliothèques d'animation.
+
+     3,6 s en tout, rideau compris. Le moindre geste y met fin, et c'est
+     cette porte de sortie qui permet de se le permettre.
+
+     ─── TOUT TIENT À UN SEUL ATTRIBUT ────────────────────────────────
+
+     `data-intro`, posé sur <html> par le script d'amorçage AVANT le
+     premier affichage — comme le thème. Sans lui, aucune de ces règles ne
+     s'applique : un visiteur qui revient, ou qui demande à réduire les
+     animations, trouve la page déjà là et n'attend pas.
+
+     ─── CE QUI N'EST PAS EN CONFLIT, ET POURQUOI ─────────────────────
+
+     Le hero anime aussi ses blocs avec framer-motion, qui écrit `opacity`
+     et `transform` en style en ligne. Les animations CSS l'emportent sur
+     le style en ligne tant qu'elles tournent, et les deux finissent sur
+     le même état. Si l'arrivée est coupée en route, framer reprend la
+     main sur ses propres valeurs et termine son mouvement.
+     ══════════════════════════════════════════════════════════════════════ */
+
+  /* LA COURBE DE LA DÉRIVE.
+
+     Départ mou (0,34 sans accélération notable), queue interminable
+     (0,08 → 1). Comparée à la courbe du reste du site —
+     cubic-bezier(.22,1,.36,1), qui démarre sec —, celle-ci fait
+     exactement l'inverse au départ, et c'est tout le sujet : rien ne
+     pousse ces éléments, ils sont déjà en mouvement quand on les voit. */
+  :root {
+    --derive-courbe: cubic-bezier(0.34, 0.02, 0.08, 1);
+  }
+
+  /* ---- 1. LE PLAN -------------------------------------------------- */
+
+  /* Deux animations sur l'image, sur deux propriétés distinctes : elles ne
+     se marchent pas dessus. L'exposition monte plus vite que le cadre ne
+     se pose — on voit d'abord, on s'installe ensuite. */
+  html[data-intro] .intro-plan {
+    animation-name: intro-expose, intro-pose;
+    animation-duration: 900ms, 1450ms;
+    animation-timing-function: linear, var(--derive-courbe);
+    animation-delay: 700ms, 1150ms;
+    animation-fill-mode: both, both;
+  }
+
+
+  /* Les voiles arrivent entre le plan et le texte : ils assombrissent
+     l'image POUR le texte, donc ils n'ont pas de raison d'être avant. */
+  html[data-intro] .intro-voile {
+    animation: intro-apparait 800ms linear 1300ms both;
+  }
+
+  /* ---- 2. L'INTERFACE ---------------------------------------------- */
+
+  /* LE HAUT — la barre. Elle dérive de moins loin que le hero : six
+     entrées qui avanceraient autant se chevaucheraient les unes les
+     autres, et un empilement de libellés flous se lit comme un défaut
+     d'affichage, pas comme une arrivée. */
+  html[data-intro] .intro-trace-haut {
+    --flou: 11px;
+    --avance: 1.09;
+    --derive: 14px;
+    --bascule: -0.35deg;
+    animation-name: intro-derive;
+    animation-timing-function: var(--derive-courbe);
+    animation-fill-mode: both;
+    animation-duration: calc(1200ms + var(--rang, 0) * 50ms);
+    animation-delay: calc(900ms + var(--rang, 0) * 120ms);
+  }
+
+  /* LE BAS — l'accroche, l'appel à l'action, la recherche. Plus gros
+     éléments, donc plus de course : une accroche de 64 px qui ne
+     dériverait que de 14 px ne bougerait pas assez pour qu'on lise le
+     geste. */
+  html[data-intro] .intro-trace-bas {
+    --flou: 20px;
+    --avance: 1.13;
+    --derive: 30px;
+    --bascule: -0.6deg;
+    animation-name: intro-derive;
+    animation-timing-function: var(--derive-courbe);
+    animation-fill-mode: both;
+    animation-duration: calc(1400ms + var(--rang, 0) * 50ms);
+    animation-delay: calc(1250ms + var(--rang, 0) * 140ms);
+  }
+
+  /* Le contenu du champ ne s'inscrit qu'une fois le champ posé. Il reste
+     en simple opacité : flouter un texte déjà à l'intérieur d'une surface
+     de verre floutée ne donne pas deux fois l'effet, ça donne une
+     bouillie. */
+  html[data-intro] .intro-contenu-champ {
+    animation: intro-apparait 600ms linear 2700ms both;
+  }
+
+  /* ---- 3. LES MOUVEMENTS ------------------------------------------- */
+
+  @keyframes intro-expose {
+    from {
+      filter: brightness(0.18) contrast(0.88) saturate(0.55);
+    }
+    to {
+      filter: brightness(1) contrast(1) saturate(1);
+    }
+  }
+
+  @keyframes intro-pose {
+    from {
+      transform: scale(1.12);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+
+
+  /*
+     LA DÉRIVE.
+
+     L'élément est déjà en mouvement quand il devient visible : opacité
+     pleine à 42 %, netteté à 74 %, position et inclinaison jusqu'au bout.
+     Les trois se résolvent à trois moments différents — c'est ce
+     décalage, et pas la lenteur, qui fait que rien ne « se pose ».
+  */
+  @keyframes intro-derive {
+    0% {
+      opacity: 0;
+      filter: blur(var(--flou, 14px));
+      transform: scale(var(--avance, 1.12)) translateY(var(--derive, 22px))
+        rotate(var(--bascule, -0.5deg));
+    }
+    42% {
+      opacity: 1;
+    }
+    74% {
+      filter: blur(0);
+    }
+    100% {
+      opacity: 1;
+      filter: blur(0);
+      transform: scale(1) translateY(0) rotate(0deg);
+    }
+  }
+
+  @keyframes intro-apparait {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /*
+     LA CEINTURE ET LES BRETELLES.
+
+     Le script d'amorçage ne pose déjà pas `data-intro` quand le système
+     demande moins d'animations, et le crochet `useArrivee` s'arrête à la
+     même condition. Cette règle est la troisième barrière : si l'attribut
+     arrivait là par un chemin qu'on n'a pas prévu, il ne déclencherait
+     toujours rien. Une préférence d'accessibilité ne doit pas dépendre
+     d'un seul interrupteur.
+  */
+  @media (prefers-reduced-motion: reduce) {
+    html[data-intro] .intro-plan,
+    html[data-intro] .intro-voile,
+    html[data-intro] .intro-trace-haut,
+    html[data-intro] .intro-trace-bas,
+    html[data-intro] .intro-contenu-champ {
+      animation: none;
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     LE RIDEAU D'OUVERTURE.
+
+     Le pourquoi du geste est écrit dans `Ouverture.jsx` ; ici, les nombres.
+
+     0 ────────── 0,85 s : les deux marques s'inscrivent l'une vers l'autre.
+     0 ──────────────  ∞ : la visée tictaque, un quart de tour par 0,84 s.
+     0 ────────── 1,00 s : la jauge court de 0 à toute la largeur.
+     1,00 ─────── 1,80 s : le verre se dégivre, la marque s'évapore.
+
+     TOUTE LA SÉQUENCE A ÉTÉ AVANCÉE D'UNE SECONDE, rideau ET page, d'un
+     seul bloc. Ne raccourcir que le rideau aurait laissé un temps mort :
+     le verre serait devenu clair sur une page qui n'aurait pas encore
+     commencé à dériver. Les écarts entre les deux comptent plus que les
+     dates absolues — la barre part toujours 100 ms avant le dégivrage, le
+     hero 250 ms après son début.
+
+     L'interface, elle, dérive déjà derrière le verre depuis 0,9 s : quand
+     la plaque devient claire, la barre de navigation est à mi-course. Rien
+     ne démarre à la levée du rideau — tout était en route, on nous a
+     seulement rendu la netteté.
+     ══════════════════════════════════════════════════════════════════════ */
+
+  /*
+     AVANT MÊME LE RIDEAU : LE FOND DE PAGE.
+
+     `#root` est vide jusqu'à ce que React se monte. Pendant ce temps, c'est
+     le fond du `body` qui occupe l'écran — et il est ivoire en thème jour.
+     Sans cette règle, l'ouverture commençait par un éclair blanc.
+
+     Le script d'amorçage pose `data-intro` AVANT le premier affichage :
+     la toute première image peinte est donc déjà sombre, et le verre s'y
+     pose sans rupture. Le fond ivoire revient avec le retrait de
+     l'attribut, sous un hero qui couvre déjà tout l'écran.
+  */
+  html[data-intro] body {
+    background-color: #0c1420;
+  }
+
+  /* Sans `data-intro`, le rideau n'existe pas. C'est ce qui le rend
+     invisible aux visites de retour et aux animations réduites sans
+     qu'une ligne de JavaScript ait à le savoir. */
+  .ouverture {
+    display: none;
+  }
+  html[data-intro] .ouverture {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    pointer-events: none;
+  }
+
+  /*
+     LA PLAQUE DE VERRE.
+
+     Même vocabulaire que `.verre-liquide` — flou de fond, saturation
+     relevée, teinte froide, filet de lumière sur l'arête haute — mais à
+     l'échelle de l'écran, et sans bordure : une plaque qui aurait un
+     contour ne serait plus une surface, ce serait une fenêtre.
+
+     LA SATURATION EST RELEVÉE À 150 %, et ce n'est pas une coquetterie :
+     un flou important moyenne les couleurs voisines et délave l'image. Sans
+     compensation, le plan passerait derrière le verre en gris. C'est
+     exactement ce que fait le verre dépoli réel, qui diffuse sans éteindre.
+
+     LA TEINTE EST LE BLEU NUIT DE LA MAISON (#0c1420 à 78 %), celui des
+     cartes encastrées et du pied de page. Elle sert deux fois :
+     elle donne à la marque ivoire le contraste dont elle a besoin, et elle
+     empêche le plan — un château à l'heure dorée — de transparaître assez
+     pour qu'on le reconnaisse. On doit voir BOUGER, pas voir quoi.
+  */
+  .ouverture-verre {
+    position: absolute;
+    inset: 0;
+    background-color: rgb(12 20 32 / 0.78);
+    backdrop-filter: blur(28px) saturate(150%);
+    -webkit-backdrop-filter: blur(28px) saturate(150%);
+    box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.1);
+  }
+  html[data-intro] .ouverture-verre {
+    animation-name: ouverture-degivre;
+    animation-duration: 800ms;
+    animation-delay: 1000ms;
+    /* PAS la courbe du reste du site. `cubic-bezier(.32,.72,0,1)` — celle
+       des changements de couleur — est très chargée au départ : à la
+       moitié du temps le flou était déjà retombé à 1 px, et le dégivrage se
+       lisait comme un interrupteur suivi d'une attente. Celle-ci répartit
+       la course : on VOIT la netteté revenir. */
+    animation-timing-function: cubic-bezier(0.42, 0.04, 0.3, 1);
+    animation-fill-mode: both;
+  }
+
+  /*
+     LA JAUGE. Relevé chez la référence : 4 px de haut, collée au bord
+     supérieur, ivoire, en `scaleX` depuis le bord gauche.
+
+     `transform-origin: 0 50%` et non `left center` en toutes lettres : la
+     barre fait toute la largeur de l'écran et son origine doit être son
+     bord, pas son milieu, sinon elle s'ouvre des deux côtés.
+  */
+  .ouverture-jauge {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background-color: #f9f2e9;
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+  }
+  html[data-intro] .ouverture-jauge {
+    animation-name: ouverture-jauge;
+    animation-duration: 1000ms;
+    /* Linéaire ENTRE des paliers, et non une courbe unique : le profil est
+       écrit dans les images-clés. Une courbe d'assouplissement simple
+       atteignait 91 % à 1,3 s et mettait les 700 ms restantes à finir — ce
+       qui ne se lit pas comme un ralentissement mais comme un blocage. */
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+  }
+
+  /*
+     LA MARQUE, EN DEUX EXEMPLAIRES AUX DEUX BORDS.
+
+     Le mot, et non un carré : le monogramme de la référence tourne parce
+     qu'il est carré, un mot de 520 unités de large ne le peut pas.
+
+     ─── LA LARGEUR EST CONTRAINTE PAR LA PAIRE ────────────────────────
+
+     260 px, contre 300 pour l'exemplaire unique précédent. À deux, la
+     somme compte : 2 × 260 plus les deux gouttières laissent 856 px de
+     vide au milieu dans une fenêtre de 1 440, ce qui est encore une
+     respiration. À 300 chacune il n'en resterait que 776, et la paire
+     commencerait à se lire comme une ligne coupée en son milieu.
+
+     Au téléphone, c'est 30 vw et non 36. Mesuré à 375 px de large : à
+     36 vw, les deux marques faisaient 140 px et il ne restait que 60 px
+     entre elles — l'écran ne montrait plus une paire qui tient les bords,
+     il montrait « IMMOVIA IMMOVIA », une seule ligne lue d'un trait. À
+     30 vw elles tombent à 112 px et le vide passe à 110, soit autant que
+     chacune d'elles : la parenthèse se lit de nouveau.
+
+     ─── LA GOUTTIÈRE EST CELLE DU SITE ────────────────────────────────
+
+     20 px, 32 au-delà du gabarit `sm` — la même que `container-large`, les
+     carrousels et les cartes encastrées. Le rideau partage donc sa
+     verticale avec tout ce qui apparaîtra derrière lui, et la marque de
+     gauche tombe exactement là où tombera le « A » d'Acheter.
+
+     Le calage vertical passe par `translate` et non par `transform`,
+     parce que l'animation de sortie écrit `transform` et que mêler les
+     deux obligerait chaque image-clé à répéter la translation.
+  */
+  .ouverture-marque {
+    position: absolute;
+    top: 50%;
+    width: min(260px, 30vw);
+    translate: 0 -50%;
+  }
+  .ouverture-marque--gauche {
+    left: 1.25rem;
+  }
+  .ouverture-marque--droite {
+    right: 1.25rem;
+  }
+  @media (min-width: 640px) {
+    .ouverture-marque--gauche {
+      left: 2rem;
+    }
+    .ouverture-marque--droite {
+      right: 2rem;
+    }
+  }
+  html[data-intro] .ouverture-marque {
+    animation-name: ouverture-evapore;
+    animation-duration: 620ms;
+    animation-delay: 1000ms;
+    /* La même courbe que le verre : la marque et la plaque qui la porte
+       doivent se retirer d'un seul mouvement. */
+    animation-timing-function: cubic-bezier(0.42, 0.04, 0.3, 1);
+    animation-fill-mode: both;
+  }
+
+  /* `pathLength="1"` est posé sur chaque chemin : quelle que soit sa
+     longueur réelle, il mesure 1. Un tiret aussi long que le chemin et
+     décalé d'une longueur entière est invisible ; l'amener à 0 le fait
+     apparaître de son début vers sa fin. */
+  .ouverture-trait {
+    stroke-dasharray: 1;
+  }
+  html[data-intro] .ouverture-trait {
+    animation-name: ouverture-trace;
+    /* 480 ms par signe et 62 ms de décalage, contre 620 et 88 : le mot
+       s'écrit en 852 ms au lieu de 1 148. C'est la part de la seconde
+       gagnée qui revient au tracé — il devait finir AVANT que la jauge
+       arrive au bout, sinon le verre commencerait à se dégivrer sur une
+       marque encore en train de s'écrire. */
+    animation-duration: 480ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-fill-mode: both;
+    /* `--rang` est posé par le composant, et il est INVERSÉ sur la marque
+       de droite : les deux tracés convergent vers le milieu au lieu de
+       courir dans le même sens. C'est la seule chose qui fasse lire deux
+       exemplaires du même mot comme une paire et non comme un doublon. */
+    animation-delay: calc(var(--rang, 0) * 62ms);
+  }
+
+  @keyframes ouverture-trace {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /*
+     LA VISÉE QUI TICTAQUE, AU MILIEU DE LA PAIRE.
+
+     96 px au-delà du gabarit `sm` — la taille exacte du monogramme de la
+     référence. En deçà, 15 vw : à 375 px de large il reste 110 px entre
+     les deux marques, et une visée de 96 px y laisserait 7 px de chaque
+     côté. À 56 px elle respire.
+
+     L'enveloppe ne fait que centrer et porter la sortie ; le dessin porte
+     la rotation. Deux animations ne peuvent pas se partager `transform`
+     sur le même nœud.
+  */
+  .ouverture-visee {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(96px, 15vw);
+    aspect-ratio: 1 / 1;
+    translate: -50% -50%;
+  }
+  html[data-intro] .ouverture-visee {
+    animation-name: ouverture-evapore;
+    animation-duration: 620ms;
+    animation-delay: 1000ms;
+    animation-timing-function: cubic-bezier(0.42, 0.04, 0.3, 1);
+    animation-fill-mode: both;
+  }
+
+  /*
+     LE TICTAC. Relevé chez eux au millième : 0,84 s,
+     cubic-bezier(.65,0,.35,1), à l'infini, et un seul palier —
+     `100% { rotate(90deg) }`.
+
+     UN QUART DE TOUR, PAS UNE ROTATION CONTINUE. La courbe est lente aux
+     deux bouts et rapide au milieu : chaque quart de tour est un geste net
+     qui s'arrête. Une rotation linéaire donnerait la roue de chargement de
+     n'importe quel site.
+
+     Le retour de 90° à 0° ne se voit pas parce que la visée se superpose à
+     elle-même tous les quarts de tour. Voir `Ouverture.jsx`.
+
+     Elle ne s'arrête jamais d'elle-même : elle disparaît avec le rideau.
+     Une boucle qu'on arrêterait net laisserait la visée de travers pendant
+     qu'elle s'efface.
+  */
+  .ouverture-tic {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  html[data-intro] .ouverture-tic {
+    animation-name: ouverture-tic;
+    animation-duration: 840ms;
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    animation-iteration-count: infinite;
+  }
+
+  @keyframes ouverture-tic {
+    to {
+      transform: rotate(90deg);
+    }
+  }
+
+  @keyframes ouverture-jauge {
+    0% {
+      transform: scaleX(0);
+    }
+    30% {
+      transform: scaleX(0.42);
+    }
+    58% {
+      transform: scaleX(0.66);
+    }
+    100% {
+      transform: scaleX(1);
+    }
+  }
+
+  /* Le flou tombe et la teinte se retire ENSEMBLE. Décalés, on verrait
+     successivement une vitre claire et teintée, puis l'image — deux
+     étapes là où il n'y a qu'un dégivrage. */
+  @keyframes ouverture-degivre {
+    from {
+      background-color: rgb(12 20 32 / 0.78);
+      backdrop-filter: blur(28px) saturate(150%);
+      -webkit-backdrop-filter: blur(28px) saturate(150%);
+    }
+    to {
+      background-color: rgb(12 20 32 / 0);
+      backdrop-filter: blur(0px) saturate(100%);
+      -webkit-backdrop-filter: blur(0px) saturate(100%);
+    }
+  }
+
+  /* La marque ne disparaît pas sur place : elle s'ouvre de 4 % en même
+     temps qu'elle s'efface, comme si le verre qui la portait la relâchait.
+     Sans ce rien du tout, l'effacement est une extinction. */
+  @keyframes ouverture-evapore {
+    from {
+      opacity: 1;
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(1.04);
+    }
+  }
+
+  /*
+     ANIMATIONS RÉDUITES : LE RIDEAU DOIT DISPARAÎTRE, PAS SE FIGER.
+
+     `animation: none` serait ici le pire réglage possible — la plaque
+     resterait opaque pour toujours et la page serait un écran dépoli. Les
+     autres règles de la séquence peuvent se contenter de ne pas jouer ;
+     celle-ci doit retirer l'élément.
+  */
+  @media (prefers-reduced-motion: reduce) {
+    html[data-intro] .ouverture {
+      display: none;
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     LE RAIL DES ENGAGEMENTS.
+
+     Les trois chiffres de « On ne vit pas ici par hasard » s'allumaient
+     l'un après l'autre, et rien ne disait POURQUOI : trois sauts secs,
+     sans rien entre eux. Ce rail se remplit en continu pendant la
+     descente, donc il rend visible ce qui commande — le défilement mène,
+     les chiffres n'en sont que les paliers.
+
+     `--avancee` est écrit directement sur le nœud par `ArtDeVivre`, sans
+     passer par un état React : il change à chaque pixel de défilement, et
+     un rendu complet de la section pour déplacer un dégradé serait le
+     même gâchis que celui qu'évite déjà `useParallaxe`.
+
+     AUCUNE TRANSITION sur le remplissage. Il suit le doigt, comme le
+     parallaxe : en amortir la valeur le ferait flotter et décrocher du
+     geste. C'est aussi ce qui le rend inoffensif pour quelqu'un qui
+     demande moins d'animations — rien ne bouge tout seul.
+
+     Il ne vit qu'à partir de `lg` : en dessous les chiffres sont en ligne,
+     et un rail horizontal sous trois nombres ressemble à une barre de
+     chargement, ce qu'il n'est pas.
+     ══════════════════════════════════════════════════════════════════════ */
+  .rail-engagement {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .rail-engagement {
+      position: absolute;
+      left: 0;
+      top: 0.35rem;
+      bottom: 0.35rem;
+      display: block;
+      width: 1px;
+      background-color: rgb(249 242 233 / 0.18);
+    }
+    .rail-engagement::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-color: #c9a66b;
+      transform: scaleY(var(--avancee, 0));
+      transform-origin: top;
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     LE VERRE LIQUIDE.
+
+     Une surface translucide posée sur la vidéo : le plan continue derrière,
+     flouté et saturé, et c'est le flou qui fait le verre. Sans lui on n'a
+     qu'un aplat semi-transparent, qui donne l'impression d'un calque mal
+     réglé plutôt que d'une matière.
+
+     ─── POURQUOI LE VERRE EST TEINTÉ SOMBRE ───────────────────────────
+
+     Un verre clair aurait été plus fidèle à l'idée, et illisible : la vidéo
+     passe du feuillage noir à une façade en plein soleil, et une encre
+     ivoire posée sur un verre clair disparaît dès que le plan s'éclaircit.
+     La teinte sombre (12 % de bleu nuit) donne au texte un appui constant
+     quoi qu'il se passe derrière — on garde la translucidité, on perd le
+     risque.
+
+     ─── LES TROIS ARÊTES ───────────────────────────────────────────────
+
+     Une vraie plaque de verre ne se signale pas par son fond mais par ses
+     BORDS : la lumière s'y concentre. D'où les trois `inset` du
+     `box-shadow` — un liseré vif en haut, un plus sourd en bas, et un halo
+     intérieur diffus qui arrondit l'ensemble. C'est ce qui donne l'épaisseur.
+
+     ─── LE REFLET QUI DÉRIVE ───────────────────────────────────────────
+
+     `::before` est une bande de lumière oblique qui traverse la surface en
+     neuf secondes. Très faible — 10 % au plus fort. On ne la voit pas
+     passer, on constate que la surface n'est pas morte. C'est ce qui fait
+     la différence entre « du verre » et « du verre liquide ».
+
+     Elle s'arrête sous `prefers-reduced-motion`, et le verre reste du verre.
+     ══════════════════════════════════════════════════════════════════════ */
+  .verre-liquide {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background-color: rgb(12 20 32 / 0.3);
+    backdrop-filter: blur(18px) saturate(165%);
+    -webkit-backdrop-filter: blur(18px) saturate(165%);
+    box-shadow:
+      inset 0 1px 0 0 rgb(255 255 255 / 0.32),
+      inset 0 -1px 0 0 rgb(255 255 255 / 0.08),
+      inset 0 0 22px 0 rgb(255 255 255 / 0.07),
+      0 12px 34px -14px rgb(0 0 0 / 0.6);
+    border: 1px solid rgb(255 255 255 / 0.18);
+  }
+
+  .verre-liquide::before {
+    content: '';
+    position: absolute;
+    inset: -60% -20%;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      104deg,
+      transparent 32%,
+      rgb(255 255 255 / 0.1) 47%,
+      rgb(255 255 255 / 0.02) 56%,
+      transparent 68%
+    );
+    animation: verre-reflet 9s linear infinite;
+  }
+
+  @keyframes verre-reflet {
+    from {
+      transform: translateX(-38%);
+    }
+    to {
+      transform: translateX(38%);
+    }
+  }
+
+  /* LE VERRE DORÉ — même matière, autre teinte.
+
+     Le verre du module de recherche est neutre : il ne doit rien réclamer.
+     Celui-ci réclame. L'aplat passe de bleu nuit à or dilué, les arêtes
+     s'allument en or, et la lueur de `lueur-appel` se charge du reste.
+
+     Il reste du VERRE : la vidéo passe derrière, floutée. Un bouton d'or
+     plein aurait été plus voyant encore, et aurait cessé d'appartenir au
+     plan — c'est ce qu'il était, et c'est ce qu'on lui reprochait.
+
+     L'encre est ivoire et non brune : sur un verre translucide, l'encre
+     sombre perd son fond dès que la vidéo s'assombrit. */
+  .verre-liquide-or {
+    background-color: rgb(201 166 107 / 0.42);
+    border-color: rgb(250 236 205 / 0.7);
+    box-shadow:
+      inset 0 1px 0 0 rgb(255 250 238 / 0.7),
+      inset 0 -1px 0 0 rgb(201 166 107 / 0.35),
+      inset 0 0 34px 0 rgb(255 243 218 / 0.26),
+      0 14px 40px -12px rgb(0 0 0 / 0.55);
+  }
+
+  .verre-liquide-or:hover {
+    background-color: rgb(216 182 124 / 0.56);
+  }
+
+  /* L'onglet actif est la MÊME matière, plus dense : c'est le contraste de
+     densité qui dit lequel est choisi, pas un changement de nature. Mettre
+     un aplat plein en face d'un verre aurait cassé le groupe en deux. */
+  .verre-liquide-actif {
+    background-color: rgb(249 242 233 / 0.22);
+    box-shadow:
+      inset 0 1px 0 0 rgb(255 255 255 / 0.5),
+      inset 0 -1px 0 0 rgb(255 255 255 / 0.12),
+      inset 0 0 26px 0 rgb(255 255 255 / 0.12),
+      0 12px 34px -14px rgb(0 0 0 / 0.6);
+    border-color: rgb(255 255 255 / 0.4);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .verre-liquide::before {
+      animation: none;
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     LA RÉVÉLATION AU DÉFILEMENT.
+
+     Deux gestes, un seul déclencheur. Le conteneur porte `.revele` ; un
+     observateur lui pose `data-vu="oui"` quand il entre dans l'écran, et
+     tout ce qu'il contient part en même temps, décalé par `--rang`.
+
+     ─── LES MOTS MONTENT DE DERRIÈRE UNE LIGNE ────────────────────────
+
+     `.revele-mot` est une fenêtre qui ne laisse rien dépasser ;
+     `.revele-mot > span` est le mot, posé 110 % plus bas. Quand il remonte,
+     on ne le voit pas arriver par en dessous — il APPARAÎT, comme s'il
+     s'écrivait sur une ligne. C'est le seul moyen d'obtenir ce geste sans
+     masque ni filtre : la fenêtre fait tout le travail.
+
+     Les 110 % ne sont pas 100 % : les jambages (p, g, j) descendent sous la
+     ligne de base, et à 100 % on en verrait le bas dépasser avant le départ.
+
+     ─── LES BLOCS MONTENT ET SE RÉVÈLENT ──────────────────────────────
+
+     `.revele-bloc` est plus simple — dix-huit pixels et une opacité. Il sert
+     à tout ce qui n'est pas du texte : un bandeau d'horaires qui se
+     décomposerait en mots n'aurait aucun sens.
+
+     ─── LE DÉCALAGE EST UN MULTIPLICATEUR, PAS UNE LISTE ──────────────
+
+     `--rang` est posé en style sur chaque élément et multiplie un pas fixe.
+     Écrire les délais un par un aurait obligé à les renuméroter à chaque
+     mot ajouté au titre.
+     ══════════════════════════════════════════════════════════════════════ */
+  /* ─── UN CONTENEUR PEUT EN CONTENIR UN AUTRE ───────────────────────────
+     « Parlons de votre projet » vit DANS la section de l'équipe, et porte son
+     propre `.revele` : la section arrive quand on l'atteint, le bloc de
+     contact arrive quand on l'atteint lui, mille huit cents pixels plus bas.
+
+     Sans précaution, le `.revele` du dessus aurait révélé les éléments du
+     dessous en même temps que les siens — un sélecteur descendant ne
+     s'arrête pas au premier conteneur rencontré. D'où la garde posée sur les
+     trois règles d'état :
+
+         :not(.revele:not([data-vu='oui']) *)
+
+     « …à condition de ne pas descendre d'un `.revele` qui n'est pas encore
+     arrivé ». Dès que le conteneur intérieur reçoit son attribut, ses
+     éléments cessent d'être exclus et partent à leur tour.
+
+     CSS n'a pas de sélecteur « ancêtre le plus proche » ; c'est la seule
+     façon d'exprimer cette portée sans dupliquer les classes.
+     ──────────────────────────────────────────────────────────────────── */
+  .revele-mot {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+  }
+
+  .revele-mot > span {
+    display: inline-block;
+    transform: translateY(110%);
+    transition:
+      transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--rang, 0) * 62ms);
+  }
+
+  .revele[data-vu='oui'] .revele-mot > span:not(.revele:not([data-vu='oui']) *) {
+    transform: translateY(0);
+  }
+
+  /* LE NUMÉRO QUI S'ÉCRIT.
+
+     Chaque caractère du téléphone monte et apparaît, décalé de 55 ms sur le
+     précédent. Quatorze signes, huit cents millisecondes : on voit le numéro
+     SE POSER, chiffre après chiffre, comme s'il était composé devant soi.
+
+     Le décalage est volontairement plus serré que celui des mots d'un titre
+     (62 ms) : un chiffre se lit plus vite qu'un mot, et au même rythme la
+     suite paraîtrait hésitante.
+
+     La montée est d'un demi-cadratin (`0.5em`) et non d'un nombre de pixels :
+     le numéro change de corps avec la fenêtre, et son animation doit suivre.
+
+     L'ESPACE EST UN CARACTÈRE COMME LES AUTRES. Les groupes de deux chiffres
+     sont séparés par des espaces insécables rendus dans leur propre
+     `<span>` : rendus hors de l'animation, ils auraient tous été là d'emblée
+     et le numéro se serait écrit par blocs détachés.
+     ══════════════════════════════════════════════════════════════════════ */
+  .revele-chiffre {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(0.5em);
+    transition:
+      opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--rang, 0) * 55ms);
+  }
+
+  .revele[data-vu='oui'] .revele-chiffre:not(.revele:not([data-vu='oui']) *) {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .revele-chiffre {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
+
+  .revele-bloc {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 900ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--rang, 0) * 90ms);
+  }
+
+  .revele[data-vu='oui'] .revele-bloc:not(.revele:not([data-vu='oui']) *) {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .revele-mot > span,
+    .revele-bloc {
+      transform: none;
+      opacity: 1;
+      transition: none;
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     LE LOGO QUI S'ÉCRIT.
+
+     Chaque lettre est un chemin dont la longueur a été renormalisée à 1 par
+     `pathLength`. Un tiret de longueur 1, décalé de 1, est entièrement hors
+     du chemin : rien ne s'affiche. On ramène le décalage à 0 et le trait
+     apparaît de son début vers sa fin, comme sous une pointe de stylo.
+
+     LA COURBE EST PRESQUE LINÉAIRE — `cubic-bezier(.33,0,.1,1)` — et c'est
+     ce qui fait la main. Une courbe franchement amortie donnerait un trait
+     qui part vite et finit en glissant : un effet de machine. Une main pose
+     la pointe, tire, et relève ; la vitesse est à peu près constante sur la
+     longueur du trait.
+
+     Le trait reste, évidemment : une fois écrit, le logo est un logo.
+
+     Sous « mouvement réduit », tout est tracé d'emblée. Un logo qui refuse
+     de s'afficher parce qu'on a demandé moins d'animation serait le pire
+     des résultats.
+     ══════════════════════════════════════════════════════════════════════ */
+  .logo-dessine path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition-property: stroke-dashoffset;
+    transition-timing-function: cubic-bezier(0.33, 0, 0.1, 1);
+  }
+
+  .logo-dessine[data-vu='oui'] path {
+    stroke-dashoffset: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .logo-dessine path {
+      stroke-dashoffset: 0;
+      transition: none;
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     LA LUEUR D'APPEL.
+
+     Un halo d'or qui respire autour d'un élément — le cadre du numéro de
+     téléphone, le bouton d'estimation posé sur la vidéo. Même principe que
+     `.carte-allumee`, mais la lueur est ici PLUS LARGE et PLUS LENTE :
+     quatre secondes et quarante pixels de diffusion. Un bouton qui
+     clignoterait vite dirait « alerte » ; celui-ci dit « par ici ».
+
+     L'opacité ne descend jamais à zéro. Une lueur qui s'éteint franchement
+     clignote, et un clignotement est une alarme.
+     ══════════════════════════════════════════════════════════════════════ */
+  .lueur-appel {
+    animation: lueur-appel 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  @keyframes lueur-appel {
+    0%,
+    100% {
+      box-shadow:
+        0 0 0 1px rgb(201 166 107 / 0.42),
+        0 0 22px -4px rgb(201 166 107 / 0.3);
+    }
+    50% {
+      box-shadow:
+        0 0 0 1px rgb(201 166 107 / 0.75),
+        0 0 44px -2px rgb(201 166 107 / 0.52);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lueur-appel {
+      animation: none;
+      box-shadow:
+        0 0 0 1px rgb(201 166 107 / 0.55),
+        0 0 30px -6px rgb(201 166 107 / 0.35);
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     LE BALAYAGE D'UNE CELLULE D'HORAIRE.
+
+     Au clic sur un jour, une bande d'or traverse la cellule de gauche à
+     droite en 700 ms. C'est un accusé de réception : on a cliqué sur
+     quelque chose qui n'est pas un lien, rien ne change de page, et sans ce
+     balayage on se demanderait si le clic a été pris.
+
+     Il est rejoué à chaque clic — y compris sur la même cellule — en
+     retirant puis reposant l'attribut après un reflux. Une animation CSS ne
+     se relance pas toute seule si la classe est déjà là.
+     ══════════════════════════════════════════════════════════════════════ */
+  .balayage::after {
+    content: '';
+    @apply pointer-events-none absolute inset-0;
+    background: linear-gradient(
+      100deg,
+      transparent 0%,
+      rgb(201 166 107 / 0.42) 48%,
+      transparent 100%
+    );
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+
+  .balayage[data-balaye='oui']::after {
+    animation: balayage 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes balayage {
+    0% {
+      opacity: 0;
+      transform: translateX(-100%);
+    }
+    18% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .balayage[data-balaye='oui']::after {
+      animation: none;
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     LE FILET QUI SE DÉROULE.
+
+     La bande des avis est séparée des publications par un simple trait d'un
+     pixel. Il était là, posé, et il ne disait rien : un trait qui existe
+     déjà quand on arrive dessus est une bordure ; un trait qui se trace
+     pendant qu'on arrive est un geste.
+
+     ─── DEUX COUCHES, DEUX RÔLES ───────────────────────────────────────
+
+     `::before` est LE TRAIT. Il part de `scaleX(0)`, ancré à gauche, et se
+     déploie jusqu'au bord droit. C'est une transformation, donc rien n'est
+     recalculé : le navigateur la joue sur le compositeur.
+
+     `::after` est LA POINTE D'OR. Même largeur que le conteneur, mais son
+     dégradé ne porte de couleur que sur ses derniers pour cent — l'or est
+     donc à son bord droit, et la traîne s'estompe derrière. Il voyage de
+     `translateX(-100%)` (bord droit sur le bord gauche du conteneur) à
+     `translateX(0)` (bord droit sur le bord droit).
+
+     LES DEUX PARTAGENT LA MÊME DURÉE ET LA MÊME COURBE, et c'est tout
+     l'intérêt : la pointe d'or reste exactement sur le front du trait
+     pendant toute la course. Une durée ou une courbe différente, et l'or se
+     détacherait du trait — on verrait deux animations au lieu d'une.
+
+     Elle s'estompe sur les derniers quinze pour cent : une pointe lumineuse
+     qui s'arrête net au bord laisse une marque, alors qu'on veut qu'elle
+     s'éteigne en arrivant.
+
+     ─── POURQUOI UN ATTRIBUT ET PAS UNE CLASSE ─────────────────────────
+
+     `data-vu` est posé par un `IntersectionObserver` quand le filet entre
+     dans l'écran. Au repos le trait est à `scaleX(0)`, donc invisible : si
+     l'observateur ne se déclenchait jamais, le filet n'existerait pas. D'où
+     le repli sous « mouvement réduit », qui l'affiche en entier sans
+     animation — et qui sert aussi de garde-fou.
+     ══════════════════════════════════════════════════════════════════════ */
+  .filet-deroule {
+    position: relative;
+    height: 1px;
+    overflow: hidden;
+  }
+  .filet-deroule::before,
+  .filet-deroule::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .filet-deroule::before {
+    background: rgb(249 242 233 / 0.18);
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+  .filet-deroule::after {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgb(201 166 107 / 0.35) 86%,
+      rgb(201 166 107 / 0.95) 100%
+    );
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  .filet-deroule[data-vu='oui']::before {
+    animation: filet-trait 1150ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .filet-deroule[data-vu='oui']::after {
+    animation: filet-pointe 1150ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes filet-trait {
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes filet-pointe {
+    0% {
+      transform: translateX(-100%);
+      opacity: 0;
+    }
+    10% {
+      opacity: 1;
+    }
+    85% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateX(0);
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .filet-deroule::before {
+      transform: none;
+    }
+    .filet-deroule::after {
+      display: none;
+    }
+    .filet-deroule[data-vu='oui']::before,
+    .filet-deroule[data-vu='oui']::after {
+      animation: none;
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     LA MATIÈRE DES BLOCS SOMBRES.
+
+     Un bleu nuit profond, et deux halos d'or très dilués posés dessus. L'or
+     est celui du logo — le « VIA » d'IMMOVIA —, et c'est tout l'objet : la
+     marque ne se manifeste pas seulement par un dessin en haut de page, elle
+     teinte la matière même des grandes surfaces.
+
+     LES HALOS SONT À 10 ET 7 % D'OPACITÉ, et c'est volontairement très peu.
+     À 25 % on verrait deux taches dorées ; à 10 %, on ne voit rien de
+     précis — on constate seulement que ce bleu n'est pas un bleu plat. C'est
+     la différence entre un décor et une matière.
+
+     Ils ne bougent pas : ces blocs portent déjà des cartes en mouvement, et
+     un fond animé en plus aurait fait trop de choses vivantes à la fois. Le
+     pied de page, lui, n'a rien d'autre, d'où son dégradé qui respire.
+     ══════════════════════════════════════════════════════════════════════ */
+  .fond-nuit {
+    background-color: #0c1420;
+    background-image:
+      radial-gradient(70% 55% at 15% 0%, rgba(201, 166, 107, 0.1) 0%, transparent 62%),
+      radial-gradient(60% 50% at 88% 100%, rgba(201, 166, 107, 0.07) 0%, transparent 60%);
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     LA LUEUR DE LA CARTE DE DEVANT.
+
+     Un halo d'or qui respire, UNIQUEMENT sur la carte au premier plan. Les
+     voisines, inclinées et reculées, n'en ont pas : c'est ce qui fait que
+     l'éventail a un centre. Allumer tout le monde aurait aplati la pile.
+
+     DEUX COUCHES, ET CHACUNE A SON RÔLE. Le `box-shadow` porte le halo, large
+     et diffus, qui déborde de la carte et la détache du fond. Le pseudo-
+     élément porte le liseré, fin et net, qui redessine le cadre. Un seul des
+     deux ne suffirait pas : le halo seul donne une tache floue sans bord, le
+     liseré seul un contour sec sans lumière.
+
+     La respiration est lente — 3,2 s — et ne descend jamais à zéro : une
+     lueur qui s'éteint franchement clignote, et un clignotement attire l'œil
+     comme une alarme. Celle-ci signale un premier plan.
+     ══════════════════════════════════════════════════════════════════════ */
+  .carte-allumee {
+    animation: lueur-carte 3200ms cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+  .carte-allumee::after {
+    content: '';
+    @apply pointer-events-none absolute inset-0 rounded-[6px];
+    box-shadow: inset 0 0 0 1px rgba(201, 166, 107, 0.55);
+  }
+
+  @keyframes lueur-carte {
+    0%,
+    100% {
+      box-shadow:
+        0 0 0 1px rgba(201, 166, 107, 0.22),
+        0 0 26px -4px rgba(201, 166, 107, 0.4);
+    }
+    50% {
+      box-shadow:
+        0 0 0 1px rgba(201, 166, 107, 0.4),
+        0 0 44px -2px rgba(201, 166, 107, 0.62);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .carte-allumee {
+      animation: none;
+      box-shadow:
+        0 0 0 1px rgba(201, 166, 107, 0.3),
+        0 0 32px -4px rgba(201, 166, 107, 0.45);
+    }
+  }
+
+  /* Le ruban d'un carrousel : défilement horizontal au doigt, sans barre. */
+  .ruban {
+    @apply flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth;
+    scrollbar-width: none;
+  }
+
+  .ruban::-webkit-scrollbar {
+    display: none;
   }
 
   /* Titres d'étape du parcours d'estimation — de « Où se situe votre bien ? »
@@ -259,21 +1640,21 @@
     position: relative;
     background: linear-gradient(
       135deg,
-      rgba(255, 255, 255, 0.62) 0%,
-      rgba(255, 255, 255, 0.48) 38%,
-      rgba(255, 255, 255, 0.45) 64%,
-      rgba(255, 255, 255, 0.57) 100%
+      rgb(var(--c-verre) / 0.62) 0%,
+      rgb(var(--c-verre) / 0.48) 38%,
+      rgb(var(--c-verre) / 0.45) 64%,
+      rgb(var(--c-verre) / 0.57) 100%
     );
     backdrop-filter: blur(10px) saturate(1.35) brightness(1.06) contrast(0.97);
     -webkit-backdrop-filter: blur(10px) saturate(1.35) brightness(1.06) contrast(0.97);
-    border: 1px solid rgba(255, 255, 255, 0.62);
+    border: 1px solid rgb(var(--c-verre-eclat) / 0.62);
     border-radius: 14px;
     box-shadow:
       0 22px 55px rgba(20, 20, 20, 0.18),
-      inset 0 1px 0 rgba(255, 255, 255, 0.95),
-      inset 0 -1px 0 rgba(255, 255, 255, 0.4);
+      inset 0 1px 0 rgb(var(--c-verre-eclat) / 0.95),
+      inset 0 -1px 0 rgb(var(--c-verre-eclat) / 0.4);
     /* Détourage de lecture : un blanc très court, jamais un halo visible. */
-    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.72);
+    text-shadow: 0 1px 2px rgb(var(--c-verre) / 0.72);
   }
 
   /* Les reflets. Posés au-dessus du fond mais sous le contenu, et transparents
@@ -288,15 +1669,15 @@
     background:
       linear-gradient(
         118deg,
-        rgba(255, 255, 255, 0.7) 0%,
-        rgba(255, 255, 255, 0.22) 11%,
-        rgba(255, 255, 255, 0) 27%
+        rgb(var(--c-verre-eclat) / 0.7) 0%,
+        rgb(var(--c-verre-eclat) / 0.22) 11%,
+        rgb(var(--c-verre-eclat) / 0) 27%
       ),
       linear-gradient(
         300deg,
-        rgba(255, 255, 255, 0.4) 0%,
-        rgba(255, 255, 255, 0.08) 9%,
-        rgba(255, 255, 255, 0) 24%
+        rgb(var(--c-verre-eclat) / 0.4) 0%,
+        rgb(var(--c-verre-eclat) / 0.08) 9%,
+        rgb(var(--c-verre-eclat) / 0) 24%
       );
   }
 
@@ -361,22 +1742,25 @@
   .panneau-interne {
     background: linear-gradient(
       135deg,
-      rgba(255, 255, 255, 0.52) 0%,
-      rgba(255, 255, 255, 0.34) 100%
+      rgb(var(--c-verre) / 0.52) 0%,
+      rgb(var(--c-verre) / 0.34) 100%
     );
-    border: 1px solid rgba(255, 255, 255, 0.55);
+    border: 1px solid rgb(var(--c-verre-eclat) / 0.55);
     border-radius: 10px;
   }
 
   /* Bouton d'avancement — « Continuer », « Obtenir une estimation »… Anthracite
      plein, texte blanc, coins à peine arrondis. */
   .bouton-tunnel {
-    @apply touch-manipulation bg-ink text-white transition-colors duration-200;
+    /* Aplat d'encre et texte du fond — jamais `bg-ink text-white`, qui vaut
+       désormais « fond de page » et ferait un bouton ivoire à texte blanc de
+       jour. Un bouton plein, c'est l'encre d'un côté et le papier de l'autre. */
+    @apply touch-manipulation bg-encre text-fond transition-colors duration-200;
     border-radius: 8px;
   }
 
   .bouton-tunnel:hover {
-    background: #3a3f48;
+    background: rgb(var(--c-encre) / 0.84);
   }
 
   .bouton-tunnel:disabled {
@@ -467,9 +1851,9 @@
      qu'il est survolé, laiton plein une fois retenu. */
   .option-tunnel {
     @apply touch-manipulation text-ink transition-colors duration-200;
-    border: 1px solid rgba(32, 36, 43, 0.14);
+    border: 1px solid rgb(var(--c-ligne) / 0.14);
     border-radius: 10px;
-    background: rgba(32, 36, 43, 0.02);
+    background: rgb(var(--c-ligne) / 0.04);
   }
 
   .option-tunnel:hover {
@@ -487,8 +1871,8 @@
   /* Champ de saisie : le filet passe au laiton à la prise de focus — c'est le
      seul signal, il n'y a pas d'anneau par-dessus. */
   .champ-tunnel {
-    @apply w-full bg-white/45 text-ink outline-none transition-colors duration-200 placeholder:text-ink/50;
-    border: 1px solid rgba(32, 36, 43, 0.18);
+    @apply w-full bg-surface/45 text-ink outline-none transition-colors duration-200 placeholder:text-ink/50;
+    border: 1px solid rgb(var(--c-ligne) / 0.18);
     border-radius: 8px;
   }
 
@@ -514,7 +1898,7 @@
     height: 7px;
     width: 7px;
     border-radius: 50%;
-    background: rgba(32, 36, 43, 0.22);
+    background: rgb(var(--c-ligne) / 0.22);
     transition: background 0.3s ease, transform 0.3s ease;
   }
 
@@ -563,13 +1947,13 @@
   .surface-slider::-webkit-slider-runnable-track {
     height: 2px;
     border-radius: 2px;
-    background: rgba(32, 36, 43, 0.18);
+    background: rgb(var(--c-ligne) / 0.18);
   }
 
   .surface-slider::-moz-range-track {
     height: 2px;
     border-radius: 2px;
-    background: rgba(32, 36, 43, 0.18);
+    background: rgb(var(--c-ligne) / 0.18);
   }
 
   .surface-slider::-webkit-slider-thumb {
@@ -774,7 +2158,11 @@
    positions sous-pixel et laissent filtrer un liseré. Sombre, il se fond dans
    la photo aérienne ; le gris clair d'origine y dessinait une grille. */
 .leaflet-container.leaflet-container {
-  @apply bg-ink font-sans;
+  @apply font-sans;
+  /* Valeur fixe, et non le fond de la page : ce gris sombre ne se voit
+     qu'entre les dalles d'une photographie aérienne, où un fond ivoire
+     dessinerait la grille au lieu de la cacher. */
+  background-color: #10141c;
 }
 
 /* Contrôles de zoom ramenés dans la charte, plutôt qu'un bouton « par défaut »
