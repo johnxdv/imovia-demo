@@ -161,10 +161,6 @@ const TEXTES = {
   'accueil.reseauxTitreB': ['sur Instagram', 'auf Instagram'],
   'accueil.suivreInstagram': ['Nous suivre sur Instagram', 'Uns auf Instagram folgen'],
   'accueil.publication': ['Publication', 'Beitrag'],
-  'accueil.cadreVide': [
-    'Publication Instagram à venir',
-    'Instagram-Beitrag folgt',
-  ],
   'accueil.lettreIntitule': ['La lettre d’IMMOVIA', 'Der IMMOVIA-Newsletter'],
   'accueil.resterInforme': ['Restez ', 'Bleiben Sie '],
   'accueil.resterInformeEm': ['informé.', 'informiert.'],
@@ -224,11 +220,6 @@ const TEXTES = {
   'accueil.avisTitre': ['Ce qu’en disent', 'Was unsere'],
   'accueil.avisTitreEm': ['nos clients.', 'Kunden sagen.'],
   'accueil.avisSur': ['avis vérifiés', 'geprüfte Bewertungen'],
-  'accueil.avisCadreVide': ['Avis Google à venir', 'Google-Bewertung folgt'],
-  'accueil.avisVides': [
-    'Les avis Google de l’agence n’ont pas encore été repris ici. Aucun témoignage n’a été inventé pour remplir cette section : elle reste vide tant que de vrais avis n’y sont pas recopiés.',
-    'Die Google-Bewertungen der Agentur wurden hier noch nicht übernommen. Es wurde kein Erfahrungsbericht erfunden, um diesen Abschnitt zu füllen: Er bleibt leer, bis echte Bewertungen eingetragen sind.',
-  ],
   'accueil.avisGoogle': ['Voir la fiche Google de l’agence', 'Google-Eintrag der Agentur ansehen'],
   'accueil.journalIntitule': ['Le journal', 'Das Journal'],
   'accueil.journalTitre': ['Le marché de la Moselle-Est, ', 'Der Markt in Ostlothringen, '],

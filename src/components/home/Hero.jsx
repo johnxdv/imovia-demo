@@ -247,18 +247,25 @@ export function Hero() {
           la fenêtre, c'est-à-dire à peine sous la barre, et plus rien ne se
           pose au centre.
 
+          IL A ENSUITE ÉTÉ REDESCENDU ET RÉDUIT. Posé si haut et à quatre
+          rem, il se lisait comme une affiche collée sur la vidéo plutôt que
+          comme une accroche : il occupait le premier tiers à lui seul. Il
+          passe à 28-30 % de la hauteur et son corps plafonne à 3,05 rem au
+          lieu de 4 — assez pour rester le plus gros texte de l'écran, assez
+          peu pour que le plan respire autour.
+
           La valeur est écrite en `max()` et non en pourcentage seul : sur une
           fenêtre basse, 24 svh tomberait DERRIÈRE la barre — 94 px sur grand
           écran, 72 px sur téléphone. Le plancher garantit l'écart quelle que
           soit la hauteur ; au-delà, c'est la proportion qui mène. */}
-      <div className="container-large flex flex-1 flex-col pb-6 pt-[max(6rem,22svh)] sm:pb-9 lg:pt-[max(7.5rem,24svh)]">
+      <div className="container-large flex flex-1 flex-col pb-6 pt-[max(6rem,28svh)] sm:pb-9 lg:pt-[max(7.5rem,30svh)]">
         <motion.p
           {...apparait(0.05)}
           style={{ '--rang': 0 }}
           // L'ombre portée est la ceinture, le voile du haut étant la bretelle :
           // très diffuse et sans décalage, elle détache l'ivoire d'un fond clair
           // sans se lire comme une ombre.
-          className="intro-trace-bas max-w-[18ch] font-display text-[length:clamp(2.4rem,4.45vw,4rem)] font-normal leading-[1.15] tracking-[-0.05em] text-[#F2EBDF] [text-shadow:0_2px_28px_rgba(0,0,0,0.5)]"
+          className="intro-trace-bas max-w-[18ch] font-display text-[length:clamp(1.95rem,3.5vw,3.05rem)] font-normal leading-[1.18] tracking-[-0.04em] text-[#F2EBDF] [text-shadow:0_2px_28px_rgba(0,0,0,0.5)]"
         >
           <span className="block">{t('accueil.accrocheA')}</span>
           <span className="block">{t('accueil.accrocheB')}</span>
@@ -313,7 +320,7 @@ export function Hero() {
           <motion.div {...apparait(0.18)} style={{ '--rang': 1 }} className="intro-trace-bas">
             <Link
               to="/estimer"
-              className="verre-liquide verre-liquide-or lueur-appel inline-flex h-[47px] items-center rounded-[10px] px-6 text-[1rem] uppercase tracking-[0.08em] text-[#F9F2E9] transition-colors duration-300 ease-plan"
+              className="verre-liquide verre-liquide-or lueur-appel-fort inline-flex h-[47px] items-center rounded-[10px] px-6 text-[1rem] uppercase tracking-[0.08em] text-[#F9F2E9] transition-colors duration-300 ease-plan"
             >
               {t('entete.estimerMonBien')}
             </Link>

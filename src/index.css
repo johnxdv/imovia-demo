@@ -1313,6 +1313,98 @@
   }
 
   /* ══════════════════════════════════════════════════════════════════════
+     L'APPEL FORT — le bouton d'estimation du héro, et lui seul.
+
+     `lueur-appel` respire sur quatre secondes, avec une amplitude discrète.
+     C'est juste pour un bouton posé dans une page ; sur un plan de drone en
+     plein écran, où l'œil va d'abord à l'image, cela passait inaperçu. Cette
+     variante-ci est faite pour être vue : le cycle tombe à 2,2 secondes,
+     l'amplitude du halo double, et une lumière traverse le bouton à chaque
+     tour.
+
+     ─── CE N'EST PAS UN CLIGNOTEMENT, ET C'EST VOULU ───────────────────
+
+     Une extinction franche attirerait l'œil une fois puis deviendrait
+     pénible, et au-delà de trois éclats par seconde elle poserait un vrai
+     problème — c'est le seuil au-delà duquel un clignotement peut déclencher
+     une crise chez une personne photosensible. À 2,2 secondes le cycle est à
+     0,45 Hz, six fois sous ce seuil, et le bouton ne s'éteint jamais : il
+     enfle et redescend.
+
+     ─── TROIS COUCHES QUI PARTENT ENSEMBLE ─────────────────────────────
+
+     Le halo porte la distance, le liseré porte la netteté, et le balayage
+     porte le mouvement. Seul, le halo se lit comme une ombre ; seul, le
+     balayage se lit comme un reflet. Ensemble, ils se lisent comme un bouton
+     qui appelle.
+
+     Sous `prefers-reduced-motion`, il ne reste que l'état haut, fixe : le
+     bouton demeure le plus lumineux de l'écran sans rien faire bouger.
+     ══════════════════════════════════════════════════════════════════════ */
+  .lueur-appel-fort {
+    position: relative;
+    animation: lueur-appel-fort 2200ms cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  .lueur-appel-fort::after {
+    content: '';
+    @apply pointer-events-none absolute inset-0 overflow-hidden rounded-[10px];
+    background: linear-gradient(
+      100deg,
+      transparent 0%,
+      rgb(255 244 224 / 0.38) 50%,
+      transparent 100%
+    );
+    animation: balayage-appel 2200ms cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  @keyframes lueur-appel-fort {
+    0%,
+    100% {
+      box-shadow:
+        0 0 0 1px rgb(201 166 107 / 0.5),
+        0 0 26px -6px rgb(201 166 107 / 0.35);
+    }
+    50% {
+      box-shadow:
+        0 0 0 2px rgb(201 166 107 / 0.95),
+        0 0 64px 2px rgb(201 166 107 / 0.72);
+    }
+  }
+
+  @keyframes balayage-appel {
+    0% {
+      opacity: 0;
+      transform: translateX(-110%);
+    }
+    22% {
+      opacity: 1;
+    }
+    58% {
+      opacity: 0;
+      transform: translateX(110%);
+    }
+    100% {
+      opacity: 0;
+      transform: translateX(110%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lueur-appel-fort {
+      animation: none;
+      box-shadow:
+        0 0 0 2px rgb(201 166 107 / 0.8),
+        0 0 40px -4px rgb(201 166 107 / 0.5);
+    }
+
+    .lueur-appel-fort::after {
+      animation: none;
+      opacity: 0;
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
      LE BALAYAGE D'UNE CELLULE D'HORAIRE.
 
      Au clic sur un jour, une bande d'or traverse la cellule de gauche à

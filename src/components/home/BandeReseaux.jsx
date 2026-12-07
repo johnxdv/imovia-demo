@@ -1,5 +1,6 @@
 import { Instagram } from 'lucide-react'
 import { useLangue } from '../../lib/langue'
+import { agency } from '../../data/agency'
 import { BlocEventail } from './BlocEventail'
 import { AvisClients } from './AvisClients'
 
@@ -34,28 +35,45 @@ import { AvisClients } from './AvisClients'
  */
 const PUBLICATIONS = []
 
-/** Nombre de cadres montrés tant qu'aucune publication n'est renseignée. */
-const CADRES_VIDES = 5
+/** L'adresse du compte, prise à la source unique des profils de l'agence. */
+const COMPTE = agency.social.find((r) => r.label === 'Instagram')?.href
 
 export function BandeReseaux() {
   const { t } = useLangue()
 
+  /*
+   * CINQ CADRES « À REMPLIR » ÉTAIENT EN LIGNE, VISIBLES PAR LES CLIENTS.
+   *
+   * Ils tenaient la place des publications en attendant qu'on les y mette,
+   * et c'était juste tant que le site n'était pas publié. Il l'est : un
+   * visiteur y lisait « À remplir » cinq fois, ce qui dit de l'agence
+   * exactement le contraire de ce que la section cherche à dire.
+   *
+   * Un seul cadre les remplace, qui mène au compte. La section tient sa
+   * promesse — « Suivez-nous sur Instagram » — sans prétendre montrer des
+   * publications qu'elle n'a pas. Elle redeviendra une galerie le jour où
+   * `PUBLICATIONS` sera renseignée ; rien d'autre n'est à changer.
+   */
   const cartes = PUBLICATIONS.length
     ? PUBLICATIONS
-    : Array.from({ length: CADRES_VIDES }, (_, i) => ({
-        cle: i,
-        contenu: (
-          <>
-            <Instagram className="h-6 w-6 text-[#F9F2E9]/45" strokeWidth={1.4} aria-hidden="true" />
-            <span className="font-mono text-[0.6rem] uppercase tracking-[0.14em] text-[#F9F2E9]/55">
-              À remplir
-            </span>
-            <span className="text-[0.78rem] leading-snug text-[#F9F2E9]/40">
-              {t('accueil.cadreVide')}
-            </span>
-          </>
-        ),
-      }))
+    : [
+        {
+          cle: 'compte',
+          href: COMPTE,
+          contenu: (
+            <>
+              <Instagram
+                className="h-7 w-7 text-[#C9A66B]"
+                strokeWidth={1.4}
+                aria-hidden="true"
+              />
+              <span className="text-[0.85rem] leading-snug text-[#F9F2E9]/85">
+                {t('accueil.suivreInstagram')}
+              </span>
+            </>
+          ),
+        },
+      ]
 
   return (
     <BlocEventail

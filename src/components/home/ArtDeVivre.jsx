@@ -36,9 +36,10 @@ import logoWebp from '../../assets/logo.webp'
  *
  * ─── LA HAUTEUR MINIMALE N'EST PAS DÉCORATIVE ───────────────────────────
  *
- * 165 vh. En dessous d'environ 118 vh, la course de ±15 % découvrirait un
- * liseré en bas de l'image : la démonstration est dans `useParallaxe`. Ne pas
- * la baisser sans refaire le calcul.
+ * 120 vh, descendus de 165. En dessous d'environ 118 vh, la course de ±15 %
+ * découvrirait un liseré en bas de l'image : la démonstration est dans
+ * `useParallaxe`. La marge restante est donc mince — ne pas baisser davantage
+ * sans réduire l'amplitude, c'est-à-dire sans refaire le calcul.
  */
 
 /** Ce qu'IMMOVIA met en avant — les engagements que le site porte déjà. */
@@ -184,7 +185,7 @@ export function ArtDeVivre() {
       <div
         ref={sectionRef}
         data-entete="sombre"
-        className="relative isolate mx-auto min-h-[165vh] w-full max-w-large overflow-hidden rounded-[10px] bg-[#1A1613] text-[#F9F2E9]"
+        className="relative isolate mx-auto min-h-[120vh] w-full max-w-large overflow-hidden rounded-[10px] bg-[#1A1613] text-[#F9F2E9]"
       >
       {/* ---- La fenêtre, puis la couche mobile, puis l'image ---------- */}
       <div className="absolute inset-0 -z-10 overflow-clip">
@@ -223,31 +224,31 @@ export function ArtDeVivre() {
       {/* Le filet d'ouverture, 1 px d'ivoire à 20 % — leur détail. */}
       <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-[#F9F2E9]/20" />
 
-      {/* ON TRAVERSE LA PHOTOGRAPHIE, PUIS LES TROIS POINTS ARRIVENT.
+      {/* LA CARTE A RACCOURCI, ET LE PROPOS EST REMONTÉ.
 
-          L'étiquette « La vie en Moselle-Est » et la phrase « On ne vit pas
-          ici par hasard. » ouvraient le chapitre. Elles sont retirées, et avec
-          elles la seule raison qu'avait le propos de se tenir en haut.
+          Elle faisait 165 vh, et le bloc des trois engagements avait été
+          poussé dans son dernier tiers : il fallait traverser près de deux
+          écrans d'image avant d'atteindre une seule ligne de texte. C'était
+          trop long, et la photographie finissait par se faire attendre plutôt
+          que regarder.
 
-          Le bloc — marque, rail 01/02/03, engagements — descend donc dans le
-          dernier tiers, poussé par `mt-auto` dans une colonne en `justify-end`.
-          On traverse d'abord un écran et demi d'image seule, et le texte vient
-          quand la photographie a fini de se montrer.
+          Elle passe à 120 vh — un quart de moins — et le bloc revient dans le
+          premier tiers, à 8 vh sous le haut du cadre.
 
-          LA PROGRESSION N'EN SOUFFRE PAS, et c'est vérifiable sans rien
-          lancer : `relire()` mesure la position de la ZONE dans la fenêtre, pas
-          sa position dans la section. Elle part quand le haut de la zone passe
-          sous 95 % de la hauteur d'écran et finit quand il atteint 5 % — une
-          course de 90 % d'écran qui se déroule entièrement pendant que la zone
-          est à l'écran, où qu'elle soit posée dans la carte. Le troisième
-          engagement s'allume donc toujours, et plus tard qu'avant, ce qui est
-          précisément ce qu'on cherche. Les bornes restent inchangées.
+          120 ET PAS MOINS : la parallaxe ne tient sans découvrir de liseré que
+          tant que la section vaut au moins 1,18 fois la fenêtre, et c'est
+          démontré dans `useParallaxe`. 120 vh laisse la marge, 110 l'aurait
+          mangée. Pour descendre plus bas il faudrait réduire l'amplitude de la
+          course, donc retoucher la loi du mouvement.
 
-          Le bas de la rampe termine en noir plein : le texte posé si bas y
-          garde son appui. */}
+          LA PROGRESSION SUIT SANS RÉGLAGE : `relire()` mesure la position de
+          la ZONE dans la fenêtre, pas dans la section. Sa course — du moment
+          où le haut de la zone passe sous 95 % de l'écran à celui où il
+          atteint 5 % — se déroule entièrement pendant qu'elle est visible, où
+          qu'elle soit posée dans la carte. Les bornes restent inchangées. */}
       <div
         ref={reveleRef}
-        className="revele mx-auto flex min-h-[165vh] w-full max-w-large flex-col justify-end px-6 pb-[14vh] pt-24 sm:px-10 sm:pb-[16vh] sm:pt-32"
+        className="revele mx-auto flex min-h-[120vh] w-full max-w-large flex-col px-6 py-24 sm:px-10 sm:py-32"
       >
         {/* ---- CE QU'IMMOVIA MET EN AVANT, UN À LA FOIS ---------------
           Les quatre engagements se succèdent au lieu de s'empiler : quand
@@ -262,7 +263,7 @@ export function ArtDeVivre() {
           le finit. Sous `prefers-reduced-motion`, il ne tourne pas du tout —
           le premier engagement s'affiche et les chiffres restent le seul
           moyen d'en changer. */}
-      <div className="mt-auto">
+      <div className="mt-[8vh]">
         {/* L'INTITULÉ EST LE LOGO, et non son nom écrit. « À propos
             d'IMMOVIA » en petites capitales disait le mot ; la marque, elle,
             se reconnaît. `logo-adapte` n'est pas appliqué : le logo est

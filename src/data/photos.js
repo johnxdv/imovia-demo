@@ -31,6 +31,26 @@
  * Saint-Avold et la vallée de la Blies.
  */
 
+/*
+ * PLUS AUCUNE ÉGLISE DANS LES VIGNETTES DE COMMUNES.
+ *
+ * Huit des onze vues étaient un édifice religieux — abbatiale, oratoire,
+ * église de village. Sur une grille intitulée « Trouvez votre bien, commune
+ * par commune », cela ne disait pas le territoire : cela donnait au site
+ * l'allure d'un annuaire paroissial.
+ *
+ * Elles sont retirées. Deux ont trouvé une remplaçante sur Wikimedia Commons
+ * — le village de Porcelette vu des champs, un parc au bord de l'eau à Metz.
+ * Pour les six autres, Commons n'a RIEN d'utilisable : ces villages n'y sont
+ * photographiés que par leur église, leur monument aux morts, leur blason ou
+ * leur carte d'état-major. Vérifié commune par commune, par catégorie et en
+ * recherche plein texte.
+ *
+ * Elles n'ont donc plus de vue, et `GrilleVilles` retombe alors sur la
+ * première photographie d'un bien réellement diffusé là-bas. C'est moins
+ * évocateur qu'un paysage, mais c'est vrai : on montre une maison de la
+ * commune plutôt qu'un paysage qui n'en vient pas.
+ */
 const BASE = '/images/secteur'
 
 export const photosSecteur = {
@@ -52,50 +72,23 @@ export const photosSecteur = {
     licenceHref: 'https://creativecommons.org/licenses/by/4.0/deed.fr',
     source: 'https://commons.wikimedia.org/wiki/File:20200813_Forbach_01.jpg',
   },
-  saintAvold: {
-    src: `${BASE}/saint-avold.jpg`,
-    alt: 'L’abbatiale Saint-Nabor de Saint-Avold',
-    lieu: 'Saint-Avold',
-    auteur: 'Benoît Stella',
-    licence: 'CC BY-SA 3.0',
-    licenceHref: 'https://creativecommons.org/licenses/by-sa/3.0/deed.fr',
-    source: 'https://commons.wikimedia.org/wiki/File:Saint-Avold_Abbatiale_Saint-Nabor_06.jpg',
-  },
   metz: {
     src: `${BASE}/ville-metz.jpg`,
-    alt: 'Le Temple Neuf de Metz, sur l’île du Petit-Saulcy',
+    alt: 'Un parc au bord de l’eau à Metz',
     lieu: 'Metz',
-    auteur: 'Flocci Nivis',
-    licence: 'CC BY-SA 4.0',
-    licenceHref: 'https://creativecommons.org/licenses/by-sa/4.0/deed.fr',
-    source: 'https://commons.wikimedia.org/wiki/File:20180922_Temple_neuf_de_Metz_03.jpg',
-  },
-  hundling: {
-    src: `${BASE}/ville-hundling.jpg`,
-    alt: 'L’église Saint-Jacques-le-Majeur de Hundling',
-    lieu: 'Hundling',
-    auteur: 'Aimelaime',
-    licence: 'CC BY-SA 4.0',
-    licenceHref: 'https://creativecommons.org/licenses/by-sa/4.0/deed.fr',
-    source: 'https://commons.wikimedia.org/wiki/File:Hundling_Église_Saint-Jacques-le-Majeur.jpg',
-  },
-  folschviller: {
-    src: `${BASE}/ville-folschviller.jpg`,
-    alt: 'L’oratoire de Folschviller',
-    lieu: 'Folschviller',
-    auteur: 'Aimelaime',
-    licence: 'CC BY-SA 4.0',
-    licenceHref: 'https://creativecommons.org/licenses/by-sa/4.0/deed.fr',
-    source: 'https://commons.wikimedia.org/wiki/File:Folschviller_oratoire.JPG',
+    auteur: 'Nesim',
+    licence: 'CC BY-SA 3.0',
+    licenceHref: 'https://creativecommons.org/licenses/by-sa/3.0/deed.fr',
+    source: 'https://commons.wikimedia.org/wiki/File:City_park_in_Metz.JPG',
   },
   porcelette: {
     src: `${BASE}/ville-porcelette.jpg`,
-    alt: 'L’église Sainte-Croix de Porcelette',
+    alt: 'Le village de Porcelette vu depuis les champs',
     lieu: 'Porcelette',
-    auteur: 'Benoît Stella',
-    licence: 'CC BY-SA 3.0',
-    licenceHref: 'https://creativecommons.org/licenses/by-sa/3.0/deed.fr',
-    source: 'https://commons.wikimedia.org/wiki/File:Porcelette_Église_Sainte-Croix_02.jpg',
+    auteur: 'Elge001',
+    licence: 'CC BY-SA 4.0',
+    licenceHref: 'https://creativecommons.org/licenses/by-sa/4.0/deed.fr',
+    source: 'https://commons.wikimedia.org/wiki/File:Vue_du_village_de_Porcelette.JPG',
   },
   rosbruck: {
     src: `${BASE}/ville-rosbruck.jpg`,
@@ -105,33 +98,6 @@ export const photosSecteur = {
     licence: 'CC BY-SA 3.0',
     licenceHref: 'https://creativecommons.org/licenses/by-sa/3.0/deed.fr',
     source: 'https://commons.wikimedia.org/wiki/File:Mairie_rosbruck.JPG',
-  },
-  valmont: {
-    src: `${BASE}/ville-valmont.jpg`,
-    alt: 'L’église de Valmont',
-    lieu: 'Valmont',
-    auteur: 'Aimelaime',
-    licence: 'CC BY-SA 4.0',
-    licenceHref: 'https://creativecommons.org/licenses/by-sa/4.0/deed.fr',
-    source: 'https://commons.wikimedia.org/wiki/File:Valmont_eglise.JPG',
-  },
-  hambach: {
-    src: `${BASE}/ville-hambach.jpg`,
-    alt: 'L’église Saint-Hubert de Hambach',
-    lieu: 'Hambach',
-    auteur: 'Aimelaime',
-    licence: 'CC BY-SA 4.0',
-    licenceHref: 'https://creativecommons.org/licenses/by-sa/4.0/deed.fr',
-    source: 'https://commons.wikimedia.org/wiki/File:Hambach_Église_Saint-Hubert.jpg',
-  },
-  diebling: {
-    src: `${BASE}/diebling.jpg`,
-    alt: 'L’église Saint-Wendelin de Diebling, commune du siège de l’agence',
-    lieu: 'Diebling',
-    auteur: 'Aimelaime',
-    licence: 'CC BY-SA 4.0',
-    licenceHref: 'https://creativecommons.org/licenses/by-sa/4.0/deed.fr',
-    source: 'https://commons.wikimedia.org/wiki/File:Diebling_Église_Saint-Wendelin.jpg',
   },
 }
 
@@ -212,9 +178,9 @@ export const creditsPhotos = Object.values(photosSecteur)
  * qu'on y vend » ; la question posée par cette section est « où ? », et
  * seule une vue de la commune y répond.
  *
- * Ce sont, pour les villages, des églises et des mairies — ce que Wikimedia
- * Commons a de libre sur des communes de mille habitants. Ce n'est pas du
- * grand paysage, mais c'est le village, et un habitant le reconnaît.
+ * Cinq communes seulement y figurent, et c'est volontaire : ce sont celles
+ * dont Wikimedia Commons offre une vue qui ne soit pas un édifice religieux.
+ * Le détail du tri est en tête de `photosSecteur`.
  *
  * Rend `null` pour une commune absente : montrer la Blies au-dessus du nom
  * de Forbach dirait quelque chose de faux. Les communes sans vue retombent
@@ -223,15 +189,9 @@ export const creditsPhotos = Object.values(photosSecteur)
 const PAR_COMMUNE = {
   Sarreguemines: photosSecteur.sarregueminesPont,
   Forbach: photosSecteur.forbach,
-  'Saint-Avold': photosSecteur.saintAvold,
-  Diebling: photosSecteur.diebling,
   Metz: photosSecteur.metz,
-  Hundling: photosSecteur.hundling,
-  Folschviller: photosSecteur.folschviller,
   Porcelette: photosSecteur.porcelette,
   Rosbruck: photosSecteur.rosbruck,
-  Valmont: photosSecteur.valmont,
-  Hambach: photosSecteur.hambach,
 }
 
 export const photoDeLaCommune = (nom) => PAR_COMMUNE[nom] ?? null
