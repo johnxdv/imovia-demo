@@ -44,12 +44,14 @@ export function GrilleVilles() {
     /*
      * LA PHOTOGRAPHIE DE LA COMMUNE PASSE AVANT CELLE D'UN BIEN.
      *
-     * Quatre communes du secteur ont désormais une vraie vue — le pont sur la
-     * Sarre à Sarreguemines, Forbach, l'abbatiale de Saint-Avold, l'église de
-     * Diebling. Un salon photographié pour une annonce dit « voici un
-     * appartement » ; une vue de la ville dit « voici la ville », ce qui est
-     * la question posée par cette section. Les communes sans vue retombent sur
-     * le premier visuel d'un de leurs biens, faute de mieux et en le disant.
+     * Cinq communes ont une vraie vue — le pont sur la Sarre à Sarreguemines,
+     * Forbach, un parc à Metz, le village de Porcelette, la mairie de
+     * Rosbruck. Aucune église : sur une grille qui invite à chercher un bien,
+     * une rangée de clochers ne dit pas le territoire. Un salon photographié
+     * pour une annonce dit « voici un appartement » ; une vue de la ville dit
+     * « voici la ville », ce qui est la question posée ici. Les communes sans
+     * vue retombent sur le premier visuel d'un de leurs biens, faute de mieux
+     * et en le disant.
      */
     const avecPhoto = [...parVille.values()].map((v) => {
       const locale = photoDeLaCommune(v.nom)
