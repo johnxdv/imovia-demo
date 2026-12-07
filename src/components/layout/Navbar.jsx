@@ -427,6 +427,13 @@ export function Navbar() {
         la leur ; `container-page` aurait plafonné à 1 320 et décalé tout le
         monde vers l'intérieur.
 
+        LES DEUX GROUPES SE TIENNENT PRÈS DU LOGO, ET NON AUX BORDS. Ils
+        étaient calés sur les marges, le logo seul au centre : trois îlots
+        séparés par deux grands vides, et un logo qui ne se rattachait à rien.
+        Le groupe de gauche s'aligne donc vers lui (`justify-end`), celui de
+        droite part de lui (`justify-start`), et chacun garde 2,5 à 3,5 rem
+        d'écart — assez pour que le logo respire, trop peu pour qu'il dérive.
+
         UNE GRILLE EN TROIS COLONNES, ET PAS LEUR `space-between`. Chez eux,
         les deux groupes pèsent le même poids, et répartir l'espace suffit à
         poser le logo au milieu. IMMOVIA garde son bouton « Estimer mon bien »
@@ -459,7 +466,7 @@ export function Navbar() {
                 chose qu'une barre posée sur un tableau de biens. */}
             <nav
               aria-label="Navigation principale"
-              className={`hidden items-center lg:flex ${
+              className={`hidden items-center lg:flex lg:justify-end lg:pr-10 xl:pr-14 ${
                 // LES ENTRÉES SE TIENNENT, LE LOGO RESPIRE.
                 //
                 // J'avais réparti les trois verbes sur toute la colonne
@@ -473,7 +480,15 @@ export function Navbar() {
                 // Les entrées sont donc regroupées, écart serré, calées sur la
                 // marge de gauche. Le vide qui reste est celui du logo, et il
                 // n'appartient qu'à lui.
-                heroVisible ? 'gap-8 xl:gap-11' : 'gap-10 xl:gap-[5.25rem]'
+                // LES ÉCARTS S'OUVRENT, PAR PALIER ET PAS D'UN BLOC.
+                //
+                // À 1024 px la barre est au plus serré : hors héro elle porte
+                // quatre entrées ET le bouton doré, et un écart de moitié plus
+                // large la ferait déborder. L'ouverture est donc modérée à
+                // `lg`, franche à partir de `xl`, où la place existe.
+                heroVisible
+                  ? 'gap-8 lg:gap-12 xl:gap-16'
+                  : 'gap-10 lg:gap-11 xl:gap-[6rem] 2xl:gap-[7.5rem]'
               }`}
             >
               {(heroVisible ? navTransaction : navBarre).map((item, i) => (
@@ -511,8 +526,10 @@ export function Navbar() {
                 page de contenu, elles font une barre d'outils, ce qui est très
                 bien. */}
             <div
-              className={`intro-trace-haut flex items-center justify-end ${
-                heroVisible ? 'gap-5 sm:gap-7' : 'gap-3 sm:gap-5'
+              className={`intro-trace-haut flex items-center justify-end lg:justify-start lg:pl-10 xl:pl-14 ${
+                heroVisible
+                  ? 'gap-5 sm:gap-7 lg:gap-9 xl:gap-11'
+                  : 'gap-3 sm:gap-5 lg:gap-7 xl:gap-9'
               }`}
               style={{ '--rang': 5 }}
             >
