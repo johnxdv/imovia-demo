@@ -174,13 +174,11 @@ const TEXTES = {
   ],
   'accueil.votreEmail': ['Votre adresse e-mail', 'Ihre E-Mail-Adresse'],
   'accueil.sInscrire': ['S’inscrire', 'Anmelden'],
-  'accueil.vieMoselle': ['La vie en Moselle-Est', 'Das Leben in Ostlothringen'],
   'accueil.decouvrir': ['Découvrir', 'Entdecken'],
   // LA PHRASE DE LA BANDE PHOTOGRAPHIQUE, EN DEUX VOIX.
   // Romain puis italique, dans la foulée et sans retour à la ligne — la
   // seconde partie est une incise, pas une seconde phrase. Les mots sont ceux
   // de la page « À propos » de l'agence.
-  'accueil.artPhraseA': ['On ne vit pas ici par hasard.', 'Man lebt nicht zufällig hier.'],
   'accueil.aProposIntitule': ['À propos d’IMMOVIA', 'Über IMMOVIA'],
   'accueil.faireConnaissance': ['Faire connaissance', 'Uns kennenlernen'],
   'engagement.proximite.titre': ['Proximité', 'Nähe'],

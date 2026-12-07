@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLangue } from '../../lib/langue'
 import { useParallaxe } from '../../lib/useParallaxe'
-import { enMots, useRevele } from '../../lib/useRevele'
+import { useRevele } from '../../lib/useRevele'
 import { photosAgence } from '../../data/photos'
 import logoUrl from '../../assets/logo.png'
 import logoWebp from '../../assets/logo.webp'
@@ -45,15 +45,15 @@ import logoWebp from '../../assets/logo.webp'
 const ENGAGEMENTS = ['proximite', 'confiance', 'exigence']
 
 /**
- * Le rang où reprend la montée après la phrase.
+ * Le rang où démarre la montée du bloc.
  *
- * La phrase occupe les rangs 1 à n, un par mot. Compter ses mots à
- * l'exécution serait plus exact, mais la valeur dépendrait de la langue et
- * changerait la cadence du bas selon qu'on lit le français ou l'allemand.
- * Un rang fixe, pris au-delà de la plus longue des deux versions, donne la
- * même respiration partout.
+ * Il valait 14 : la phrase d'ouverture occupait les rangs 1 à n, un par mot,
+ * et la marque reprenait au-delà de la plus longue des deux traductions. La
+ * phrase retirée, ces quatorze rangs ne comptaient plus que du vide — à
+ * 90 ms le rang, c'était 1,3 seconde d'attente devant une photographie déjà
+ * entièrement lue. Le bloc part donc en tête, la zone un cran derrière.
  */
-const RANG_MARQUE = 14
+const RANG_MARQUE = 0
 
 export function ArtDeVivre() {
   const { t } = useLangue()
@@ -223,42 +223,32 @@ export function ArtDeVivre() {
       {/* Le filet d'ouverture, 1 px d'ivoire à 20 % — leur détail. */}
       <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-[#F9F2E9]/20" />
 
-      {/* LE PROPOS SE TIENT DANS LE PREMIER TIERS, PAS AU FOND.
+      {/* ON TRAVERSE LA PHOTOGRAPHIE, PUIS LES TROIS POINTS ARRIVENT.
 
-          `justify-between` écartelait la colonne sur toute la hauteur : la
-          phrase en haut, les engagements collés au bas d'une section de
-          1 485 px. Il fallait traverser un écran et demi de photographie
-          avant de les atteindre, et c'est exactement ce qu'on reprochait à
-          cette section — on descendait longtemps sans rien trouver.
+          L'étiquette « La vie en Moselle-Est » et la phrase « On ne vit pas
+          ici par hasard. » ouvraient le chapitre. Elles sont retirées, et avec
+          elles la seule raison qu'avait le propos de se tenir en haut.
 
-          Tout est maintenant posé en haut, les engagements à 12 vh sous la
-          phrase. Les deux tiers du bas restent de la photographie pure, et
-          c'est très bien ainsi : le parallaxe a enfin une course où rien ne
-          le dispute. */}
+          Le bloc — marque, rail 01/02/03, engagements — descend donc dans le
+          dernier tiers, poussé par `mt-auto` dans une colonne en `justify-end`.
+          On traverse d'abord un écran et demi d'image seule, et le texte vient
+          quand la photographie a fini de se montrer.
+
+          LA PROGRESSION N'EN SOUFFRE PAS, et c'est vérifiable sans rien
+          lancer : `relire()` mesure la position de la ZONE dans la fenêtre, pas
+          sa position dans la section. Elle part quand le haut de la zone passe
+          sous 95 % de la hauteur d'écran et finit quand il atteint 5 % — une
+          course de 90 % d'écran qui se déroule entièrement pendant que la zone
+          est à l'écran, où qu'elle soit posée dans la carte. Le troisième
+          engagement s'allume donc toujours, et plus tard qu'avant, ce qui est
+          précisément ce qu'on cherche. Les bornes restent inchangées.
+
+          Le bas de la rampe termine en noir plein : le texte posé si bas y
+          garde son appui. */}
       <div
         ref={reveleRef}
-        className="revele mx-auto flex min-h-[165vh] w-full max-w-large flex-col px-6 py-24 sm:px-10 sm:py-32"
+        className="revele mx-auto flex min-h-[165vh] w-full max-w-large flex-col justify-end px-6 pb-[14vh] pt-24 sm:px-10 sm:pb-[16vh] sm:pt-32"
       >
-        {/* ---- La phrase, en haut ------------------------------------- */}
-        <div className="lg:flex lg:items-start lg:gap-4">
-          <p
-            className="intitule-rail revele-bloc mb-8 !text-[#F9F2E9]/70 lg:mb-0 lg:w-[198px] lg:shrink-0"
-            style={{ '--rang': 0 }}
-          >
-            {t('accueil.vieMoselle')}
-          </p>
-
-          {/* UNE SEULE PHRASE. « Encore faut-il bien y choisir sa maison »
-              suivait « On ne vit pas ici par hasard » : la première pose, la
-              seconde explique — et une phrase qu'on explique n'a plus la
-              force de celle qu'on laisse tomber. */}
-          {/* ELLE S'ÉCRIT, comme les deux autres titres de l'accueil. Les
-              rangs partent à 1 : le filet est passé avant. */}
-          <p className="max-w-[46rem] font-display text-[length:clamp(1.9rem,3.4vw,3.1rem)] font-normal leading-[1.22] tracking-[-0.03em]">
-            {enMots(t('accueil.artPhraseA'), 1)}
-          </p>
-        </div>
-
         {/* ---- CE QU'IMMOVIA MET EN AVANT, UN À LA FOIS ---------------
           Les quatre engagements se succèdent au lieu de s'empiler : quand
           l'un arrive, le précédent s'efface. Quatre paragraphes posés côte à
@@ -272,7 +262,7 @@ export function ArtDeVivre() {
           le finit. Sous `prefers-reduced-motion`, il ne tourne pas du tout —
           le premier engagement s'affiche et les chiffres restent le seul
           moyen d'en changer. */}
-      <div className="mt-[12vh]">
+      <div className="mt-auto">
         {/* L'INTITULÉ EST LE LOGO, et non son nom écrit. « À propos
             d'IMMOVIA » en petites capitales disait le mot ; la marque, elle,
             se reconnaît. `logo-adapte` n'est pas appliqué : le logo est
