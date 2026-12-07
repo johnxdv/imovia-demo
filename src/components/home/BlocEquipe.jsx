@@ -283,11 +283,17 @@ function Horaires() {
  */
 function Contact() {
   const { t } = useLangue()
-  // À GAUCHE LE GRAND AIR, À DROITE LA PIERRE. Les deux vues encadrent le
-  // numéro, et elles disent les deux moitiés du métier : le territoire
-  // qu'on survole, et la maison qu'on vient y chercher. Toutes deux en
-  // 3/4 sur grand écran, pour que le cadre reste symétrique.
-  const gauche = photosAgence.rocherChapelle
+  // DEUX MAISONS, VUES DU MÊME ŒIL. À gauche la villa contemporaine et sa
+  // piscine, à droite la demeure en pierre : deux vues en plongée, deux
+  // lumières basses, deux portraits de 1000 × 1339. Le cadre est symétrique
+  // de forme ET de regard.
+  //
+  // À gauche se trouvait la chapelle sur son rocher. Elle est juste, mais
+  // elle ne parle pas du métier : c'est un paysage, pas un bien, et posée
+  // face à une demeure photographiée du ciel elle faisait deux images
+  // étrangères l'une à l'autre. Elle reste en bibliothèque — les panneaux de
+  // la barre s'en servent.
+  const gauche = photosAgence.villaPiscine
   const droite = photosAgence.demeure
 
   /**
