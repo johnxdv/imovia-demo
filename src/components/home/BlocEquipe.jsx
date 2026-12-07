@@ -155,7 +155,7 @@ function Horaires() {
 
   return (
     <div className="mb-14 sm:mb-16">
-      <p className="flex items-center justify-center gap-2.5 font-mono text-[0.66rem] uppercase tracking-[0.12em] text-[#C9A66B]">
+      <p className="revele-bloc flex items-center justify-center gap-2.5 font-mono text-[0.66rem] uppercase tracking-[0.12em] text-[#C9A66B]" style={{ '--rang': 0 }}>
         <Clock className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
         {t('accueil.horaires')}
       </p>
@@ -173,6 +173,17 @@ function Horaires() {
             <li key={ligne.jour} className="contents">
               <button
                 type="button"
+                /* `--rang` part à 1 : l'intitulé « Horaires » occupe le
+                   zéro. Le pas est de 60 ms et non des 90 ms ordinaires — six
+                   cellules auraient mis une demi-seconde à se remplir, et le
+                   bandeau se serait lu comme une liste qui charge plutôt que
+                   comme une rangée qui se pose.
+
+                   L'arrivée et le survol sont portés par la MÊME cellule, donc
+                   par la même propriété `transform` : ils passent par deux
+                   variables distinctes que `.cellule-horaire` additionne, sans
+                   quoi le dernier déclaré effacerait l'autre. */
+                style={{ '--rang': i + 1 }}
                 ref={(el) => {
                   cellules.current[i] = el
                 }}
@@ -180,13 +191,23 @@ function Horaires() {
                 aria-pressed={choisi}
                 aria-current={cest || undefined}
                 className={[
-                  'balayage relative flex flex-col items-center gap-1.5 overflow-hidden px-3 py-4 text-center',
+                  'balayage cellule-horaire relative flex flex-col items-center gap-1.5 overflow-hidden px-3 py-4 text-center',
                   i < agency.hours.length - 1 ? 'border-r border-[#F9F2E9]/10' : '',
                   'transition-colors duration-500 ease-plan',
                   'hover:bg-[#F9F2E9]/[0.05] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A66B]',
                   cest || choisi ? 'bg-[#C9A66B]/12' : '',
                 ].join(' ')}
               >
+              {/* LE BALAYAGE DU SURVOL A SON PROPRE CALQUE.
+
+                  Celui du clic vit sur le `::after` de `.balayage`, et son
+                  attribut `data-balaye` reste posé une fois le clic passé.
+                  Faire jouer le survol sur le même pseudo-élément aurait
+                  obligé à départager les deux par la spécificité, et le
+                  perdant aurait été le clic — c'est-à-dire le geste
+                  volontaire. Deux calques, aucun arbitrage. */}
+              <span aria-hidden="true" className="survol-horaire" />
+
               {/* Le liseré d'or du jour courant est posé en superposition :
                   une bordure réelle aurait décalé la cellule d'un pixel et
                   fait sauter toute la rangée. */}
@@ -198,7 +219,7 @@ function Horaires() {
               ) : null}
 
               <span
-                className={`flex items-center gap-1.5 font-mono text-[0.6rem] uppercase tracking-[0.14em] ${
+                className={`jour-horaire flex items-center gap-1.5 font-mono text-[0.6rem] uppercase tracking-[0.14em] ${
                   cest || choisi ? 'text-[#C9A66B]' : 'text-[#F9F2E9]/45'
                 }`}
               >
@@ -262,11 +283,17 @@ function Horaires() {
  */
 function Contact() {
   const { t } = useLangue()
-  // À GAUCHE LE GRAND AIR, À DROITE LA PIERRE. Les deux vues encadrent le
-  // numéro, et elles disent les deux moitiés du métier : le territoire
-  // qu'on survole, et la maison qu'on vient y chercher. Toutes deux en
-  // 3/4 sur grand écran, pour que le cadre reste symétrique.
-  const gauche = photosAgence.rocherChapelle
+  // DEUX MAISONS, VUES DU MÊME ŒIL. À gauche la villa contemporaine et sa
+  // piscine, à droite la demeure en pierre : deux vues en plongée, deux
+  // lumières basses, deux portraits de 1000 × 1339. Le cadre est symétrique
+  // de forme ET de regard.
+  //
+  // À gauche se trouvait la chapelle sur son rocher. Elle est juste, mais
+  // elle ne parle pas du métier : c'est un paysage, pas un bien, et posée
+  // face à une demeure photographiée du ciel elle faisait deux images
+  // étrangères l'une à l'autre. Elle reste en bibliothèque — les panneaux de
+  // la barre s'en servent.
+  const gauche = photosAgence.villaPiscine
   const droite = photosAgence.demeure
 
   /**

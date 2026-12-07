@@ -73,9 +73,11 @@ export function BlocEventail({
         ].join(' ')}
       >
         {revele ? (
-          <div className="revele-bloc" style={{ '--rang': 0 }}>
-            {avantTitre}
-          </div>
+          /* Pas de `revele-bloc` ici : le bandeau d'horaires fait entrer ses
+             cellules une à une, et une montée d'ensemble par-dessus se serait
+             ajoutée à la leur — trente-six pixels au lieu de vingt-quatre, et
+             deux fondus superposés. */
+          <div>{avantTitre}</div>
         ) : (
           avantTitre
         )}

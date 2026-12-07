@@ -404,6 +404,27 @@ export function Navbar() {
     }
   }, [pathname])
 
+  /**
+   * LA PAGE A-T-ELLE BOUGÉ ?
+   *
+   * C'est la seule condition du fond flou. Pas `heroVisible`, qui ne vaut
+   * que sur l'accueil : une page intérieure défile elle aussi sous la barre,
+   * et c'est là que le besoin est le plus net — un tableau de biens, des
+   * photographies, des aplats clairs et sombres qui se succèdent.
+   *
+   * Le seuil est à huit pixels et non à zéro : sur iOS, un rebond d'élastique
+   * en haut de page renvoie des valeurs négatives puis positives, et un seuil
+   * à zéro ferait clignoter le fond au moindre frôlement.
+   */
+  const [defile, setDefile] = useState(false)
+
+  useEffect(() => {
+    const relire = () => setDefile(window.scrollY > 8)
+    relire()
+    window.addEventListener('scroll', relire, { passive: true })
+    return () => window.removeEventListener('scroll', relire)
+  }, [pathname])
+
   const surfaceSombre = useSurfaceSousEntete(pathname) === SOMBRE
   const menuOuvert = Boolean(panneau)
   // L'encre est sombre quand la surface dessous est claire. Le menu ouvert
@@ -427,6 +448,13 @@ export function Navbar() {
         la leur ; `container-page` aurait plafonné à 1 320 et décalé tout le
         monde vers l'intérieur.
 
+        LES DEUX GROUPES SE TIENNENT PRÈS DU LOGO, ET NON AUX BORDS. Ils
+        étaient calés sur les marges, le logo seul au centre : trois îlots
+        séparés par deux grands vides, et un logo qui ne se rattachait à rien.
+        Le groupe de gauche s'aligne donc vers lui (`justify-end`), celui de
+        droite part de lui (`justify-start`), et chacun garde 2,5 à 3,5 rem
+        d'écart — assez pour que le logo respire, trop peu pour qu'il dérive.
+
         UNE GRILLE EN TROIS COLONNES, ET PAS LEUR `space-between`. Chez eux,
         les deux groupes pèsent le même poids, et répartir l'espace suffit à
         poser le logo au milieu. IMMOVIA garde son bouton « Estimer mon bien »
@@ -438,8 +466,9 @@ export function Navbar() {
       <header
         ref={barreRef}
         onMouseLeave={programmerFermeture}
-        // Aucun fond, aucune bordure, aucun flou — jamais. Seule l'encre des
-        // éléments bouge, et chacun porte sa propre transition.
+        // L'en-tête lui-même reste sans fond : le voile flou est une couche
+        // séparée, juste au-dessus (voir plus bas). Il ne doit RIEN porter
+        // qui crée un bloc conteneur, sous peine d'emporter les panneaux.
         className="fixed inset-x-0 top-0 z-50 bg-transparent"
       >
         <a
@@ -448,6 +477,46 @@ export function Navbar() {
         >
           Aller au contenu
         </a>
+
+        {/*
+          LE FOND FLOU, SUR SA PROPRE COUCHE ET PAS SUR L'EN-TÊTE.
+
+          ─── POURQUOI IL EXISTE ───────────────────────────────────────
+
+          La barre n'avait jamais de fond : rien qu'une encre qui basculait
+          du brun à l'ivoire selon la surface qui passait dessous. C'est élégant
+          tant que chaque surface a été pensée pour porter un texte nu — et le
+          site en a maintenant trop pour que ce soit vrai partout. Une
+          photographie dont le haut est clair à gauche et sombre à droite ne
+          peut recevoir aucune encre unique.
+
+          ─── POURQUOI IL N'EST PAS POSÉ SUR LE `<header>` ─────────────
+
+          Un `backdrop-filter` crée un bloc conteneur pour tout descendant en
+          `position: fixed`. Posé sur l'en-tête, il emporterait avec lui tout
+          ce qui s'y ancre, à commencer par les panneaux déroulants, qui se
+          repositionneraient sur la barre au lieu de la fenêtre. La couche est
+          donc une SŒUR du contenu : elle couvre la hauteur de la barre, et
+          rien d'autre — surtout pas la zone du panneau, qui descend sous elle.
+
+          ─── LA TEINTE SUIT L'ENCRE, PAS LA SURFACE ───────────────────
+
+          `encreSombre` porte déjà l'arbitrage complet — surface claire, mais
+          aussi menu ouvert et volet mobile, qui imposent l'encre claire. En
+          accrochant le voile à cette même valeur, le contraste est garanti par
+          construction dans les quatre cas : voile clair sous encre sombre,
+          voile sombre sous encre ivoire, de jour comme de nuit.
+        */}
+        <div
+          aria-hidden="true"
+          className={[
+            'pointer-events-none absolute inset-x-0 top-0 h-[72px] lg:h-[94px]',
+            'backdrop-blur-[16px] backdrop-saturate-[1.4]',
+            encreSombre ? 'bg-fond/70' : 'bg-black/40',
+            reduce ? '' : 'transition-opacity duration-300 ease-plan',
+            defile ? 'opacity-100' : 'opacity-0',
+          ].join(' ')}
+        />
 
         <div className="container-large">
           <div className="relative z-10 grid h-[72px] grid-cols-[auto_1fr_auto] items-center gap-4 lg:h-[94px] lg:grid-cols-[1fr_auto_1fr]">
@@ -459,7 +528,7 @@ export function Navbar() {
                 chose qu'une barre posée sur un tableau de biens. */}
             <nav
               aria-label="Navigation principale"
-              className={`hidden items-center lg:flex ${
+              className={`hidden items-center lg:flex lg:justify-end lg:pr-10 xl:pr-14 ${
                 // LES ENTRÉES SE TIENNENT, LE LOGO RESPIRE.
                 //
                 // J'avais réparti les trois verbes sur toute la colonne
@@ -473,7 +542,15 @@ export function Navbar() {
                 // Les entrées sont donc regroupées, écart serré, calées sur la
                 // marge de gauche. Le vide qui reste est celui du logo, et il
                 // n'appartient qu'à lui.
-                heroVisible ? 'gap-8 xl:gap-11' : 'gap-10 xl:gap-[5.25rem]'
+                // LES ÉCARTS S'OUVRENT, PAR PALIER ET PAS D'UN BLOC.
+                //
+                // À 1024 px la barre est au plus serré : hors héro elle porte
+                // quatre entrées ET le bouton doré, et un écart de moitié plus
+                // large la ferait déborder. L'ouverture est donc modérée à
+                // `lg`, franche à partir de `xl`, où la place existe.
+                heroVisible
+                  ? 'gap-8 lg:gap-12 xl:gap-16'
+                  : 'gap-10 lg:gap-11 xl:gap-[6rem] 2xl:gap-[7.5rem]'
               }`}
             >
               {(heroVisible ? navTransaction : navBarre).map((item, i) => (
@@ -511,8 +588,10 @@ export function Navbar() {
                 page de contenu, elles font une barre d'outils, ce qui est très
                 bien. */}
             <div
-              className={`intro-trace-haut flex items-center justify-end ${
-                heroVisible ? 'gap-5 sm:gap-7' : 'gap-3 sm:gap-5'
+              className={`intro-trace-haut flex items-center justify-end lg:justify-start lg:pl-10 xl:pl-14 ${
+                heroVisible
+                  ? 'gap-5 sm:gap-7 lg:gap-9 xl:gap-11'
+                  : 'gap-3 sm:gap-5 lg:gap-7 xl:gap-9'
               }`}
               style={{ '--rang': 5 }}
             >

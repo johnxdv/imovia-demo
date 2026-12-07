@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { EASE } from '../../lib/motion'
 import { useLangue } from '../../lib/langue'
@@ -201,9 +200,17 @@ export function Hero() {
           valeurs fixes, et non en jetons de thème : ils assombrissent une
           photographie, et une photographie ne s'éclaircit pas parce qu'on est
           passé en mode jour. */}
+      {/* LE VOILE DU HAUT PORTE MAINTENANT LE SLOGAN, et il a grandi pour ça.
+
+          Il dégageait la barre de navigation sur 176 px, ce qui suffisait tant
+          que le texte vivait en bas. Le slogan étant remonté au quart supérieur
+          de l'écran, il se pose désormais sur une partie de l'image que rien
+          n'assombrissait — façade claire, ciel. Le voile descend donc jusqu'à
+          46 % de la hauteur, en s'effaçant progressivement : dense sous la
+          barre, presque nul à mi-écran. L'image garde son milieu. */}
       <div
         aria-hidden="true"
-        className="intro-voile pointer-events-none absolute inset-x-0 top-0 -z-10 h-44 bg-gradient-to-b from-black/55 to-transparent"
+        className="intro-voile pointer-events-none absolute inset-x-0 top-0 -z-10 h-[46svh] bg-gradient-to-b from-black/70 via-black/30 to-transparent"
       />
       {/* Le voile du bas est dense, et c'est mesuré : la photographie est
           claire dans sa moitié basse — façade blanche, ciel, eau — et l'accroche
@@ -232,81 +239,89 @@ export function Hero() {
         slogan reste le plus gros élément à l'écran, mais en `<p>` : la taille
         est une affaire de composition, le niveau de titre une affaire de sens.
       */}
-      {/* L'accroche descend : `pb` réduit, donc tout le bloc du bas glisse
-          vers le bas de l'écran. La vidéo gagne en respiration au-dessus, et
-          la phrase se pose plus près du module de recherche qu'elle annonce. */}
-      <div className="container-large flex flex-1 flex-col justify-end pb-6 pt-32 sm:pb-9">
-        <div className="flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
-          <motion.p
-            {...apparait(0.05)}
-            style={{ '--rang': 0 }}
-            className="intro-trace-bas font-display text-[length:clamp(2.4rem,4.45vw,4rem)] font-normal leading-[1.15] tracking-[-0.05em] text-[#F2EBDF]"
-          >
-            <span className="block">{t('accueil.accrocheA')}</span>
-            <span className="block">{t('accueil.accrocheB')}</span>
-          </motion.p>
+      {/* LE SLOGAN REMONTE AU QUART SUPÉRIEUR, LA VIDÉO PREND LE MILIEU.
 
-          {/* ════════════════════════════════════════════════════════
-              LE TITRE DE NIVEAU 1 RESTE, MAIS NE SE VOIT PLUS.
+          Il était en bas à gauche, juste au-dessus de la recherche : trois
+          blocs empilés dans le tiers bas, et un plan de drone dont on ne voyait
+          vraiment que le haut. Il se pose maintenant à 22-24 % de la hauteur de
+          la fenêtre, c'est-à-dire à peine sous la barre, et plus rien ne se
+          pose au centre.
 
-              « Vente, location et estimation de biens d'exception, à
-              Diebling et dans toute la Moselle » occupait le bas droit de
-              la vidéo. Retirée à l'écran, la phrase ne pouvait pas
-              disparaître pour autant : c'est le SEUL `<h1>` de la page
-              d'accueil, et c'est la seule ligne du site qui nomme à la fois
-              le métier et le lieu. La supprimer, c'est livrer la page
-              d'accueil sans titre à un moteur de recherche, et sans point
-              d'entrée à un lecteur d'écran qui navigue par titres.
+          La valeur est écrite en `max()` et non en pourcentage seul : sur une
+          fenêtre basse, 24 svh tomberait DERRIÈRE la barre — 94 px sur grand
+          écran, 72 px sur téléphone. Le plancher garantit l'écart quelle que
+          soit la hauteur ; au-delà, c'est la proportion qui mène. */}
+      <div className="container-large flex flex-1 flex-col pb-6 pt-[max(6rem,22svh)] sm:pb-9 lg:pt-[max(7.5rem,24svh)]">
+        <motion.p
+          {...apparait(0.05)}
+          style={{ '--rang': 0 }}
+          // L'ombre portée est la ceinture, le voile du haut étant la bretelle :
+          // très diffuse et sans décalage, elle détache l'ivoire d'un fond clair
+          // sans se lire comme une ombre.
+          className="intro-trace-bas max-w-[18ch] font-display text-[length:clamp(2.4rem,4.45vw,4rem)] font-normal leading-[1.15] tracking-[-0.05em] text-[#F2EBDF] [text-shadow:0_2px_28px_rgba(0,0,0,0.5)]"
+        >
+          <span className="block">{t('accueil.accrocheA')}</span>
+          <span className="block">{t('accueil.accrocheB')}</span>
+        </motion.p>
 
-              Elle passe donc en `sr-only` : lue, indexée, invisible.
-              L'accroche reste un `<p>` — la taille est une affaire de
-              composition, le niveau de titre une affaire de sens, et ce
-              n'est pas parce qu'on cache le titre qu'un slogan en devient
-              un.
+        {/* ════════════════════════════════════════════════════════
+            LE TITRE DE NIVEAU 1 RESTE, MAIS NE SE VOIT PLUS.
 
-              La place qu'elle libère revient au bouton d'estimation.
-              ════════════════════════════════════════════════════════ */}
-          <h1 className="sr-only">
-            {t('accueil.sousTitreA')}
-            {t('accueil.sousTitreEm')}
-            {t('accueil.sousTitreB')}
-          </h1>
+            « Vente, location et estimation de biens d'exception, à
+            Diebling et dans toute la Moselle » occupait le bas droit de
+            la vidéo. Retirée à l'écran, la phrase ne pouvait pas
+            disparaître pour autant : c'est le SEUL `<h1>` de la page
+            d'accueil, et c'est la seule ligne du site qui nomme à la fois
+            le métier et le lieu. La supprimer, c'est livrer la page
+            d'accueil sans titre à un moteur de recherche, et sans point
+            d'entrée à un lecteur d'écran qui navigue par titres.
 
-          {/* ════════════════════════════════════════════════════════
-              « ESTIMER MON BIEN », EN BAS À DROITE ET À LA FORME DES ONGLETS.
+            Elle passe donc en `sr-only` : lue, indexée, invisible.
+            L'accroche reste un `<p>` — la taille est une affaire de
+            composition, le niveau de titre une affaire de sens, et ce
+            n'est pas parce qu'on cache le titre qu'un slogan en devient
+            un.
 
-              Il était sous l'accroche, en pilule. Deux formes de verre
-              différentes dans le même écran — une pilule et deux onglets à
-              angles doux — faisaient deux familles là où il n'en faut
-              qu'une. Il reprend donc exactement la géométrie des onglets
-              « Acheter » / « Louer » : 47 px de haut, rayon 10, même
-              rembourrage. Seule la teinte le distingue, et c'est assez.
+            Le bouton d'estimation, qui avait pris sa place en bas à droite,
+            est depuis descendu au centre, au-dessus des onglets.
+            ════════════════════════════════════════════════════════ */}
+        <h1 className="sr-only">
+          {t('accueil.sousTitreA')}
+          {t('accueil.sousTitreEm')}
+          {t('accueil.sousTitreB')}
+        </h1>
 
-              Il tient maintenant le bas droit, à la place de la phrase
-              retirée. La composition reste une couverture : l'accroche à
-              gauche, l'action à droite, la recherche sous les deux.
-              ════════════════════════════════════════════════════════ */}
-          <motion.div
-            {...apparait(0.18)}
-            style={{ '--rang': 1 }}
-            className="intro-trace-bas shrink-0 lg:mb-2"
-          >
+        {/* ════════════════════════════════════════════════════════
+            LE BAS DU HÉRO EST UNE SEULE COLONNE CENTRÉE.
+
+            « Estimer mon bien » tenait le bas droit, avec une flèche, pendant
+            que les onglets et le champ étaient centrés : deux axes dans le même
+            écran. Le bouton rejoint l'axe des onglets et se place juste
+            au-dessus d'eux — bouton, un peu d'air, onglets, champ.
+
+            La flèche part avec le déplacement. Elle disait « ça continue à
+            droite » dans une composition qui se lisait de gauche à droite ;
+            au-dessus d'une colonne, elle ne désigne plus rien. Les classes
+            `group/est` qui ne servaient qu'à son glissement partent avec elle.
+
+            Le libellé passe en capitales avec un interlettrage ouvert : c'est
+            ce qui distingue l'action des deux onglets, maintenant qu'ils
+            partagent la même géométrie et le même axe. La géométrie, elle, ne
+            change pas — 47 px, rayon 10, même verre.
+            ════════════════════════════════════════════════════════ */}
+        <motion.div {...apparait(0.3)} className="mt-auto flex flex-col items-center pt-10 sm:pt-14">
+          <motion.div {...apparait(0.18)} style={{ '--rang': 1 }} className="intro-trace-bas">
             <Link
               to="/estimer"
-              className="verre-liquide verre-liquide-or lueur-appel group/est inline-flex h-[47px] items-center gap-2.5 rounded-[10px] px-6 text-[1rem] text-[#F9F2E9] transition-colors duration-300 ease-plan"
+              className="verre-liquide verre-liquide-or lueur-appel inline-flex h-[47px] items-center rounded-[10px] px-6 text-[1rem] uppercase tracking-[0.08em] text-[#F9F2E9] transition-colors duration-300 ease-plan"
             >
               {t('entete.estimerMonBien')}
-              <ArrowRight
-                className="h-4 w-4 transition-transform duration-300 ease-plan group-hover/est:translate-x-1"
-                strokeWidth={1.8}
-                aria-hidden="true"
-              />
             </Link>
           </motion.div>
-        </div>
 
-        <motion.div {...apparait(0.3)} className="mt-10 sm:mt-14">
-          <RechercheHero />
+          <div className="mt-[1.125rem] w-full">
+            <RechercheHero />
+          </div>
         </motion.div>
       </div>
     </section>
