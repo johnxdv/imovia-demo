@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { EASE } from '../../lib/motion'
 import { useLangue } from '../../lib/langue'
@@ -265,69 +264,64 @@ export function Hero() {
           <span className="block">{t('accueil.accrocheB')}</span>
         </motion.p>
 
-        <div className="mt-auto flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
+        {/* ════════════════════════════════════════════════════════
+            LE TITRE DE NIVEAU 1 RESTE, MAIS NE SE VOIT PLUS.
 
-          {/* ════════════════════════════════════════════════════════
-              LE TITRE DE NIVEAU 1 RESTE, MAIS NE SE VOIT PLUS.
+            « Vente, location et estimation de biens d'exception, à
+            Diebling et dans toute la Moselle » occupait le bas droit de
+            la vidéo. Retirée à l'écran, la phrase ne pouvait pas
+            disparaître pour autant : c'est le SEUL `<h1>` de la page
+            d'accueil, et c'est la seule ligne du site qui nomme à la fois
+            le métier et le lieu. La supprimer, c'est livrer la page
+            d'accueil sans titre à un moteur de recherche, et sans point
+            d'entrée à un lecteur d'écran qui navigue par titres.
 
-              « Vente, location et estimation de biens d'exception, à
-              Diebling et dans toute la Moselle » occupait le bas droit de
-              la vidéo. Retirée à l'écran, la phrase ne pouvait pas
-              disparaître pour autant : c'est le SEUL `<h1>` de la page
-              d'accueil, et c'est la seule ligne du site qui nomme à la fois
-              le métier et le lieu. La supprimer, c'est livrer la page
-              d'accueil sans titre à un moteur de recherche, et sans point
-              d'entrée à un lecteur d'écran qui navigue par titres.
+            Elle passe donc en `sr-only` : lue, indexée, invisible.
+            L'accroche reste un `<p>` — la taille est une affaire de
+            composition, le niveau de titre une affaire de sens, et ce
+            n'est pas parce qu'on cache le titre qu'un slogan en devient
+            un.
 
-              Elle passe donc en `sr-only` : lue, indexée, invisible.
-              L'accroche reste un `<p>` — la taille est une affaire de
-              composition, le niveau de titre une affaire de sens, et ce
-              n'est pas parce qu'on cache le titre qu'un slogan en devient
-              un.
+            Le bouton d'estimation, qui avait pris sa place en bas à droite,
+            est depuis descendu au centre, au-dessus des onglets.
+            ════════════════════════════════════════════════════════ */}
+        <h1 className="sr-only">
+          {t('accueil.sousTitreA')}
+          {t('accueil.sousTitreEm')}
+          {t('accueil.sousTitreB')}
+        </h1>
 
-              La place qu'elle libère revient au bouton d'estimation.
-              ════════════════════════════════════════════════════════ */}
-          <h1 className="sr-only">
-            {t('accueil.sousTitreA')}
-            {t('accueil.sousTitreEm')}
-            {t('accueil.sousTitreB')}
-          </h1>
+        {/* ════════════════════════════════════════════════════════
+            LE BAS DU HÉRO EST UNE SEULE COLONNE CENTRÉE.
 
-          {/* ════════════════════════════════════════════════════════
-              « ESTIMER MON BIEN », EN BAS À DROITE ET À LA FORME DES ONGLETS.
+            « Estimer mon bien » tenait le bas droit, avec une flèche, pendant
+            que les onglets et le champ étaient centrés : deux axes dans le même
+            écran. Le bouton rejoint l'axe des onglets et se place juste
+            au-dessus d'eux — bouton, un peu d'air, onglets, champ.
 
-              Il était sous l'accroche, en pilule. Deux formes de verre
-              différentes dans le même écran — une pilule et deux onglets à
-              angles doux — faisaient deux familles là où il n'en faut
-              qu'une. Il reprend donc exactement la géométrie des onglets
-              « Acheter » / « Louer » : 47 px de haut, rayon 10, même
-              rembourrage. Seule la teinte le distingue, et c'est assez.
+            La flèche part avec le déplacement. Elle disait « ça continue à
+            droite » dans une composition qui se lisait de gauche à droite ;
+            au-dessus d'une colonne, elle ne désigne plus rien. Les classes
+            `group/est` qui ne servaient qu'à son glissement partent avec elle.
 
-              Il tient maintenant le bas droit, à la place de la phrase
-              retirée. La composition reste une couverture : l'accroche à
-              gauche, l'action à droite, la recherche sous les deux.
-              ════════════════════════════════════════════════════════ */}
-          <motion.div
-            {...apparait(0.18)}
-            style={{ '--rang': 1 }}
-            className="intro-trace-bas shrink-0 lg:mb-2"
-          >
+            Le libellé passe en capitales avec un interlettrage ouvert : c'est
+            ce qui distingue l'action des deux onglets, maintenant qu'ils
+            partagent la même géométrie et le même axe. La géométrie, elle, ne
+            change pas — 47 px, rayon 10, même verre.
+            ════════════════════════════════════════════════════════ */}
+        <motion.div {...apparait(0.3)} className="mt-auto flex flex-col items-center pt-10 sm:pt-14">
+          <motion.div {...apparait(0.18)} style={{ '--rang': 1 }} className="intro-trace-bas">
             <Link
               to="/estimer"
-              className="verre-liquide verre-liquide-or lueur-appel group/est inline-flex h-[47px] items-center gap-2.5 rounded-[10px] px-6 text-[1rem] text-[#F9F2E9] transition-colors duration-300 ease-plan"
+              className="verre-liquide verre-liquide-or lueur-appel inline-flex h-[47px] items-center rounded-[10px] px-6 text-[1rem] uppercase tracking-[0.08em] text-[#F9F2E9] transition-colors duration-300 ease-plan"
             >
               {t('entete.estimerMonBien')}
-              <ArrowRight
-                className="h-4 w-4 transition-transform duration-300 ease-plan group-hover/est:translate-x-1"
-                strokeWidth={1.8}
-                aria-hidden="true"
-              />
             </Link>
           </motion.div>
-        </div>
 
-        <motion.div {...apparait(0.3)} className="mt-10 sm:mt-14">
-          <RechercheHero />
+          <div className="mt-[1.125rem] w-full">
+            <RechercheHero />
+          </div>
         </motion.div>
       </div>
     </section>
