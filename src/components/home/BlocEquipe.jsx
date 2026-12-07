@@ -180,13 +180,23 @@ function Horaires() {
                 aria-pressed={choisi}
                 aria-current={cest || undefined}
                 className={[
-                  'balayage relative flex flex-col items-center gap-1.5 overflow-hidden px-3 py-4 text-center',
+                  'balayage cellule-horaire relative flex flex-col items-center gap-1.5 overflow-hidden px-3 py-4 text-center',
                   i < agency.hours.length - 1 ? 'border-r border-[#F9F2E9]/10' : '',
                   'transition-colors duration-500 ease-plan',
                   'hover:bg-[#F9F2E9]/[0.05] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C9A66B]',
                   cest || choisi ? 'bg-[#C9A66B]/12' : '',
                 ].join(' ')}
               >
+              {/* LE BALAYAGE DU SURVOL A SON PROPRE CALQUE.
+
+                  Celui du clic vit sur le `::after` de `.balayage`, et son
+                  attribut `data-balaye` reste posé une fois le clic passé.
+                  Faire jouer le survol sur le même pseudo-élément aurait
+                  obligé à départager les deux par la spécificité, et le
+                  perdant aurait été le clic — c'est-à-dire le geste
+                  volontaire. Deux calques, aucun arbitrage. */}
+              <span aria-hidden="true" className="survol-horaire" />
+
               {/* Le liseré d'or du jour courant est posé en superposition :
                   une bordure réelle aurait décalé la cellule d'un pixel et
                   fait sauter toute la rangée. */}
@@ -198,7 +208,7 @@ function Horaires() {
               ) : null}
 
               <span
-                className={`flex items-center gap-1.5 font-mono text-[0.6rem] uppercase tracking-[0.14em] ${
+                className={`jour-horaire flex items-center gap-1.5 font-mono text-[0.6rem] uppercase tracking-[0.14em] ${
                   cest || choisi ? 'text-[#C9A66B]' : 'text-[#F9F2E9]/45'
                 }`}
               >

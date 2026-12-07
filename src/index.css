@@ -1362,6 +1362,106 @@
   }
 
   /* ══════════════════════════════════════════════════════════════════════
+     LA CELLULE D'HORAIRE AU SURVOL.
+
+     Le clic avait son geste — une bande d'or qui traverse, et la cellule qui
+     reste allumée. Le survol n'avait qu'un fond à peine plus clair, c'est-à-
+     dire le minimum que fait n'importe quel bouton. Il reprend donc la même
+     famille, en plus court et en plus léger : la lumière passe, le nom du
+     jour vire à l'or, la cellule se soulève de deux pixels et un filet se
+     trace en bas.
+
+     ─── QUATRE GESTES, UN SEUL MOUVEMENT ───────────────────────────────
+
+     Ils partagent la même durée et la même courbe. Décalés, ils se liraient
+     comme quatre effets empilés ; simultanés, ils se lisent comme une seule
+     cellule qui se présente.
+
+     ─── POURQUOI UN CALQUE À PART POUR LA LUMIÈRE ──────────────────────
+
+     `.balayage::after` porte déjà celle du clic, et `data-balaye` reste posé
+     après coup. Partager le pseudo-élément aurait imposé de départager les
+     deux par la spécificité, et le perdant aurait été le clic. Le survol a
+     donc son propre `<span>`, et `::before` porte le filet.
+
+     ─── SURVOL SEULEMENT, ET MOUVEMENT RESPECTÉ ────────────────────────
+
+     Sous `(hover: hover)` : sur un écran tactile, un `:hover` reste collé
+     après le toucher et la cellule serait restée soulevée. Sous
+     `prefers-reduced-motion`, il ne reste que la couleur — le nom du jour
+     passe à l'or, rien ne bouge.
+     ══════════════════════════════════════════════════════════════════════ */
+  .survol-horaire {
+    @apply pointer-events-none absolute inset-0;
+    opacity: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      100deg,
+      transparent 0%,
+      rgb(201 166 107 / 0.3) 48%,
+      transparent 100%
+    );
+  }
+
+  .cellule-horaire::before {
+    content: '';
+    @apply pointer-events-none absolute inset-x-0 bottom-0 h-px;
+    background: rgb(201 166 107 / 0.75);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  @media (hover: hover) {
+    .cellule-horaire {
+      transition:
+        transform 400ms cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 400ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cellule-horaire::before {
+      transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cellule-horaire:hover {
+      transform: translateY(-2px);
+    }
+
+    .cellule-horaire:hover::before {
+      transform: scaleX(1);
+    }
+
+    .cellule-horaire:hover .survol-horaire {
+      animation: balayage 400ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Le nom du jour l'emporte sur sa classe utilitaire : deux classes contre
+       une, sans `!important`. Le jour courant et le jour choisi sont déjà en
+       or, la règle ne fait donc rien pour eux. */
+    .cellule-horaire:hover .jour-horaire {
+      color: #c9a66b;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cellule-horaire,
+    .cellule-horaire::before {
+      transition: none;
+    }
+
+    .cellule-horaire:hover {
+      transform: none;
+    }
+
+    .cellule-horaire:hover::before {
+      transform: scaleX(0);
+    }
+
+    .cellule-horaire:hover .survol-horaire {
+      animation: none;
+    }
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
      LE FILET QUI SE DÉROULE.
 
      La bande des avis est séparée des publications par un simple trait d'un
