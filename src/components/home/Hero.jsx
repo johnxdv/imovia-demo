@@ -62,6 +62,22 @@ function sourceAdaptee() {
 }
 
 /**
+ * La demi-largeur de la fenêtre de fondu, en secondes.
+ *
+ * 1,2 s de chaque côté de la coupure, soit 2,4 s sur une boucle de 7,6 : le
+ * flou occupe un tiers du plan. Plus court, la montée serait perçue comme un
+ * à-coup — c'est un flou de 26 px, il lui faut le temps de s'installer. Plus
+ * long, le survol passerait son temps à être flou.
+ */
+const FONDU_S = 1.2
+
+/** Le lissage classique : départ et arrivée sans angle, dérivée nulle aux deux bouts. */
+const lisse = (x) => {
+  const c = Math.min(1, Math.max(0, x))
+  return c * c * (3 - 2 * c)
+}
+
+/**
  * Hero de la page d'accueil.
  *
  * CE QUI A ÉTÉ RETIRÉ, ET POURQUOI C'EST UN GAIN
@@ -91,6 +107,8 @@ export function Hero() {
   const { t } = useLangue()
   const [source] = useState(sourceAdaptee)
   const videoRef = useRef(null)
+  const sectionRef = useRef(null)
+  const fonduRef = useRef(null)
 
   /*
      ════════════════════════════════════════════════════════════════════
@@ -148,6 +166,119 @@ export function Hero() {
     }
   }, [])
 
+  /*
+     ════════════════════════════════════════════════════════════════════
+     LE FONDU DE LA COUPURE.
+
+     Une vidéo en `loop` saute de sa dernière image à la première. Ici le
+     plan est un survol en drone : la coupure renvoie la caméra en arrière
+     d'un coup, et c'est la seule chose qui trahisse une boucle sur un
+     accueil par ailleurs continu.
+
+     On ne touche ni au fichier, ni au `loop`. On POSE UN FLOU dessus, qui
+     monte à l'approche de la fin et redescend juste après le retour à
+     zéro — le pic tombe exactement sur la coupure, donc le raccord se
+     fait au moment où l'image est la moins lisible. C'est le principe du
+     fondu enchaîné : on ne cache pas le saut, on le rend inoffensif.
+
+     ─── POURQUOI PAS D'ANIMATION CSS ───────────────────────────────────
+
+     Une `@keyframes` calée sur la durée de la vidéo dériverait : la
+     lecture se met en pause en arrière-plan, repart avec un décalage, et
+     au bout de quelques minutes le flou ne tomberait plus sur la coupure.
+     Le seul horloger fiable est `currentTime`, et il faut donc le lire.
+
+     ─── CE QUI EST ÉCRIT, ET À QUELLE FRÉQUENCE ────────────────────────
+
+     Une seule variable CSS, et seulement quand elle bouge de plus de
+     0,005 : hors des deux fenêtres de 1,2 s, la boucle lit l'horloge et
+     n'écrit rien. Le flou est un `backdrop-filter`, donc composé par le
+     processeur graphique : aucun recalcul de mise en page.
+
+     ─── PAS DE FLOU À L'OUVERTURE ──────────────────────────────────────
+
+     La moitié descendante ne s'applique qu'APRÈS le premier retour. Sans
+     cette précaution, le site s'ouvrirait sur un écran flou pendant
+     1,2 seconde — l'exact contraire du but.
+
+     `prefers-reduced-motion` ne le coupe pas : il adoucit une rupture, il
+     ne crée pas de mouvement.
+     ════════════════════════════════════════════════════════════════════
+  */
+  useEffect(() => {
+    const video = videoRef.current
+    const couche = fonduRef.current
+    const section = sectionRef.current
+    if (!video || !couche) return undefined
+
+    let trame = 0
+    let derniere = -1
+    let precedent = 0
+    // Le premier tour n'a pas de « juste après la coupure » : il n'y a pas
+    // encore eu de coupure. On attend d'avoir vu l'horloge RECULER.
+    let aBoucle = false
+    let aLEcran = true
+
+    const ecrire = (valeur) => {
+      if (Math.abs(valeur - derniere) <= 0.005) return
+      derniere = valeur
+      couche.style.setProperty('--fondu', String(valeur))
+    }
+
+    const lire = () => {
+      const duree = video.duration
+      if (!Number.isFinite(duree) || duree <= 2 * FONDU_S) {
+        ecrire(0)
+        return
+      }
+      const t = video.currentTime
+      if (t < precedent - 0.5) aBoucle = true
+      precedent = t
+
+      const fin = t > duree - FONDU_S ? lisse((t - (duree - FONDU_S)) / FONDU_S) : 0
+      const debut = aBoucle && t < FONDU_S ? lisse((FONDU_S - t) / FONDU_S) : 0
+      ecrire(Math.max(fin, debut))
+    }
+
+    const tourner = () => {
+      lire()
+      trame = requestAnimationFrame(tourner)
+    }
+    const arreter = () => {
+      if (trame) cancelAnimationFrame(trame)
+      trame = 0
+    }
+    const regler = () => {
+      const doitTourner = aLEcran && document.visibilityState === 'visible'
+      if (doitTourner && !trame) tourner()
+      else if (!doitTourner) {
+        arreter()
+        ecrire(0)
+      }
+    }
+
+    document.addEventListener('visibilitychange', regler)
+
+    let guetteur
+    if (section && typeof IntersectionObserver !== 'undefined') {
+      guetteur = new IntersectionObserver(
+        ([entree]) => {
+          aLEcran = entree.isIntersecting
+          regler()
+        },
+        { threshold: 0 },
+      )
+      guetteur.observe(section)
+    }
+    regler()
+
+    return () => {
+      arreter()
+      document.removeEventListener('visibilitychange', regler)
+      guetteur?.disconnect()
+    }
+  }, [])
+
   const apparait = (delai = 0) => ({
     initial: reduce ? false : { opacity: 0, y: 20 },
     animate: { opacity: 1, y: 0 },
@@ -160,6 +291,7 @@ export function Hero() {
       // La photographie est sombre dans les deux thèmes : l'encre de la barre
       // doit y rester claire, quel que soit le mode.
       data-entete="sombre"
+      ref={sectionRef}
       className="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden bg-ink"
     >
       {/* La photographie. `fetchPriority` haute et chargement immédiat : c'est
@@ -194,6 +326,16 @@ export function Hero() {
         className="intro-plan absolute inset-0 -z-10 h-full w-full object-cover"
       />
 
+      {/* LA COUCHE DU FONDU. Elle vient APRÈS la vidéo et AVANT les deux
+          voiles : tous trois sont au même plan (`-z-10`), donc c'est l'ordre
+          du document qui les empile. Le flou porte ainsi sur l'image seule,
+          et les voiles gardent leur densité pleine — un dégradé flouté
+          perdrait précisément ce qui tient le texte lisible. */}
+      <div
+        aria-hidden="true"
+        ref={fonduRef}
+        className="hero-fondu pointer-events-none absolute inset-0 -z-10"
+      />
 
       {/* Les deux voiles. Celui du haut dégage la barre de navigation, celui du
           bas tient l'accroche et le module de recherche. Ils sont écrits en

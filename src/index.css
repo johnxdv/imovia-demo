@@ -601,6 +601,34 @@
   }
 
   /* ══════════════════════════════════════════════════════════════════════
+     LE FONDU DE LA COUPURE DE BOUCLE.
+
+     La mécanique et ses raisons sont dans `Hero.jsx` ; ici, l'apparence.
+
+     `--fondu` va de 0 à 1 et vaut 1 à l'instant exact du raccord. Deux
+     effets en découlent, et ils sont complémentaires :
+
+       — le flou, 26 px au pic, qui dissout le détail de l'image ;
+       — un voile bleu nuit à 40 %, qui éteint le contraste restant.
+
+     Le flou seul laisse passer les grandes masses — la ligne d'horizon, le
+     toit d'une maison — et celles-ci sautent quand la caméra revient en
+     arrière. Le voile les écrase. C'est le même bleu que les blocs
+     `fond-nuit` (#0c1420) : la page a déjà cette couleur plus bas, le
+     raccord se fait donc dans une teinte qui lui appartient.
+
+     Hors du fondu, `--fondu` vaut 0 : `blur(0px)` et un voile à opacité
+     nulle, donc rien de visible. La couche reste en place et composée, ce
+     qui évite au navigateur de créer et détruire une surface graphique
+     deux fois par boucle.
+     ══════════════════════════════════════════════════════════════════════ */
+  .hero-fondu {
+    -webkit-backdrop-filter: blur(calc(var(--fondu, 0) * 26px));
+    backdrop-filter: blur(calc(var(--fondu, 0) * 26px));
+    background-color: rgb(12 20 32 / calc(var(--fondu, 0) * 0.4));
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
      LE RIDEAU D'OUVERTURE.
 
      Le pourquoi du geste est écrit dans `Ouverture.jsx` ; ici, les nombres.
