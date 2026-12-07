@@ -201,9 +201,17 @@ export function Hero() {
           valeurs fixes, et non en jetons de thème : ils assombrissent une
           photographie, et une photographie ne s'éclaircit pas parce qu'on est
           passé en mode jour. */}
+      {/* LE VOILE DU HAUT PORTE MAINTENANT LE SLOGAN, et il a grandi pour ça.
+
+          Il dégageait la barre de navigation sur 176 px, ce qui suffisait tant
+          que le texte vivait en bas. Le slogan étant remonté au quart supérieur
+          de l'écran, il se pose désormais sur une partie de l'image que rien
+          n'assombrissait — façade claire, ciel. Le voile descend donc jusqu'à
+          46 % de la hauteur, en s'effaçant progressivement : dense sous la
+          barre, presque nul à mi-écran. L'image garde son milieu. */}
       <div
         aria-hidden="true"
-        className="intro-voile pointer-events-none absolute inset-x-0 top-0 -z-10 h-44 bg-gradient-to-b from-black/55 to-transparent"
+        className="intro-voile pointer-events-none absolute inset-x-0 top-0 -z-10 h-[46svh] bg-gradient-to-b from-black/70 via-black/30 to-transparent"
       />
       {/* Le voile du bas est dense, et c'est mesuré : la photographie est
           claire dans sa moitié basse — façade blanche, ciel, eau — et l'accroche
@@ -232,19 +240,32 @@ export function Hero() {
         slogan reste le plus gros élément à l'écran, mais en `<p>` : la taille
         est une affaire de composition, le niveau de titre une affaire de sens.
       */}
-      {/* L'accroche descend : `pb` réduit, donc tout le bloc du bas glisse
-          vers le bas de l'écran. La vidéo gagne en respiration au-dessus, et
-          la phrase se pose plus près du module de recherche qu'elle annonce. */}
-      <div className="container-large flex flex-1 flex-col justify-end pb-6 pt-32 sm:pb-9">
-        <div className="flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
-          <motion.p
-            {...apparait(0.05)}
-            style={{ '--rang': 0 }}
-            className="intro-trace-bas font-display text-[length:clamp(2.4rem,4.45vw,4rem)] font-normal leading-[1.15] tracking-[-0.05em] text-[#F2EBDF]"
-          >
-            <span className="block">{t('accueil.accrocheA')}</span>
-            <span className="block">{t('accueil.accrocheB')}</span>
-          </motion.p>
+      {/* LE SLOGAN REMONTE AU QUART SUPÉRIEUR, LA VIDÉO PREND LE MILIEU.
+
+          Il était en bas à gauche, juste au-dessus de la recherche : trois
+          blocs empilés dans le tiers bas, et un plan de drone dont on ne voyait
+          vraiment que le haut. Il se pose maintenant à 22-24 % de la hauteur de
+          la fenêtre, c'est-à-dire à peine sous la barre, et plus rien ne se
+          pose au centre.
+
+          La valeur est écrite en `max()` et non en pourcentage seul : sur une
+          fenêtre basse, 24 svh tomberait DERRIÈRE la barre — 94 px sur grand
+          écran, 72 px sur téléphone. Le plancher garantit l'écart quelle que
+          soit la hauteur ; au-delà, c'est la proportion qui mène. */}
+      <div className="container-large flex flex-1 flex-col pb-6 pt-[max(6rem,22svh)] sm:pb-9 lg:pt-[max(7.5rem,24svh)]">
+        <motion.p
+          {...apparait(0.05)}
+          style={{ '--rang': 0 }}
+          // L'ombre portée est la ceinture, le voile du haut étant la bretelle :
+          // très diffuse et sans décalage, elle détache l'ivoire d'un fond clair
+          // sans se lire comme une ombre.
+          className="intro-trace-bas max-w-[18ch] font-display text-[length:clamp(2.4rem,4.45vw,4rem)] font-normal leading-[1.15] tracking-[-0.05em] text-[#F2EBDF] [text-shadow:0_2px_28px_rgba(0,0,0,0.5)]"
+        >
+          <span className="block">{t('accueil.accrocheA')}</span>
+          <span className="block">{t('accueil.accrocheB')}</span>
+        </motion.p>
+
+        <div className="mt-auto flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
 
           {/* ════════════════════════════════════════════════════════
               LE TITRE DE NIVEAU 1 RESTE, MAIS NE SE VOIT PLUS.
