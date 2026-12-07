@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Quote, Star } from 'lucide-react'
 import { avis } from '../../data/avis'
 import { useLangue } from '../../lib/langue'
+import { agency } from '../../data/agency'
 import { Eventail } from './Eventail'
 
 /**
@@ -49,8 +50,6 @@ import { Eventail } from './Eventail'
  * chiffre que le reste du dépôt s'interdit.
  */
 
-/** Nombre de cadres montrés tant qu'aucun avis n'est renseigné. */
-const CADRES_VIDES = 4
 
 /**
  * LE FILET QUI SÉPARE LES AVIS DES PUBLICATIONS — et qui se trace.
@@ -144,20 +143,34 @@ export function AvisClients() {
           </span>
         ),
       }))
-    : Array.from({ length: CADRES_VIDES }, (_, i) => ({
-        cle: i,
-        contenu: (
-          <>
-            <Quote className="h-5 w-5 text-[#F9F2E9]/45" strokeWidth={1.4} aria-hidden="true" />
-            <span className="font-mono text-[0.55rem] uppercase tracking-[0.14em] text-[#C9A66B]">
-              À remplir
-            </span>
-            <span className="text-[0.72rem] leading-snug text-[#F9F2E9]/40">
-              {t('accueil.avisCadreVide')}
-            </span>
-          </>
-        ),
-      }))
+    : /*
+       * TROIS CADRES « À REMPLIR » ÉTAIENT EN LIGNE, VISIBLES PAR LES CLIENTS.
+       *
+       * Ils attendaient qu'on recopie les avis Google, et c'était juste tant
+       * que le site n'était pas publié. Il l'est : afficher « À remplir » sur
+       * une section d'avis donne à penser qu'il n'y en a pas, ou qu'on ne s'en
+       * occupe pas.
+       *
+       * Un seul cadre les remplace, qui mène à la fiche Google — là où les
+       * avis sont réellement, et où l'on peut en laisser un. Aucun témoignage
+       * n'est inventé pour autant : `src/data/avis.js` reste vide, et la
+       * section redeviendra un carrousel d'avis le jour où on l'aura
+       * renseignée.
+       */
+      [
+        {
+          cle: 'fiche',
+          href: agency.googleAvis,
+          contenu: (
+            <>
+              <Quote className="h-5 w-5 text-[#C9A66B]" strokeWidth={1.4} aria-hidden="true" />
+              <span className="text-[0.8rem] leading-snug text-[#F9F2E9]/85">
+                {t('accueil.avisGoogle')}
+              </span>
+            </>
+          ),
+        },
+      ]
 
   return (
     <div className="mt-14 sm:mt-16">
@@ -195,8 +208,15 @@ export function AvisClients() {
       </div>
 
       {!avis.length ? (
-        <p className="mx-auto mt-7 max-w-[44rem] text-center text-[0.84rem] leading-relaxed text-[#F9F2E9]/50">
-          {t('accueil.avisVides')}
+        <p className="mt-7 text-center">
+          <a
+            href={agency.googleAvis}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-mono text-[0.68rem] uppercase tracking-[0.12em] text-[#C9A66B] underline-offset-4 hover:underline"
+          >
+            {t('accueil.avisGoogle')}
+          </a>
         </p>
       ) : null}
     </div>

@@ -78,6 +78,21 @@ export const agency = {
   // revenait à affirmer à Google que l'agence « est aussi » cette page-là.
   // Mieux vaut deux profils vrais que trois dont un faux. À remettre dès que
   // l'adresse réelle est connue.
+  /**
+   * LA FICHE GOOGLE DE L'AGENCE.
+   *
+   * Le client a transmis `maps.app.goo.gl/bNDZNgi4oSaShXV77`. Un lien court
+   * est un redirecteur : il peut changer de cible, et il ne dit rien de ce
+   * qu'il vise. Celui-ci a donc été résolu une fois — il mène à « IMMOVIA -
+   * Agence Immobilière », aux coordonnées 49.1083925 / 6.9425468, soit très
+   * exactement le repère de `mapMarker` — et c'est l'identifiant stable de la
+   * fiche qui est inscrit ici, sous sa forme canonique `?cid=`.
+   *
+   * Il sert à deux choses : la section des avis y envoie, et le balisage
+   * schema.org le déclare en `sameAs`, ce qui rattache explicitement le site
+   * à la fiche aux yeux de Google.
+   */
+  googleAvis: 'https://www.google.com/maps?cid=6037156189086843659',
   social: [
     { label: 'Instagram', href: 'https://www.instagram.com/immovia.fr' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/company/immovia1/' },

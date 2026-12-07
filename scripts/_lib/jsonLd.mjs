@@ -55,7 +55,10 @@ export function ficheAgence(base = agency.siteUrl) {
     // rendez-vous », n'est pas une plage horaire : il n'a rien à y faire — une
     // heure inventée annoncerait au moteur une ouverture qui n'existe pas.
     openingHours: ['Mo-Fr 09:00-12:00', 'Mo-Fr 14:00-17:30'],
-    sameAs: agency.social.map((s) => s.href),
+    // La fiche Google rejoint les profils : c'est elle qui porte les avis et
+    // l'adresse vérifiée, et la déclarer ici dit à Google que ce site et cette
+    // fiche sont la même agence.
+    sameAs: [...agency.social.map((s) => s.href), agency.googleAvis],
     vatID: agency.legal.tva,
     // La carte professionnelle est ce qui autorise l'agence à exercer. Elle
     // est affichée en clair sur le site ; `identifier` est le champ qui permet
