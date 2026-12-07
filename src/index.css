@@ -2466,3 +2466,87 @@
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   LE CURSEUR AUX COULEURS DE LA MAISON.
+
+   Le point doré accompagne déjà la marque — celui posé à côté du logo dans le
+   chapitre photographique. Il devient le curseur : un point de 14 px au repos,
+   un anneau de 28 px sur ce qui se clique.
+
+   ─── UNE IMAGE CSS, PAS UN CURSEUR SUIVI EN JAVASCRIPT ──────────────────
+
+   Un curseur peint par le script suit la souris d'une image de retard, coûte
+   un écouteur sur tout le document, et disparaît au-dessus de ce qu'il ne
+   contrôle pas — un `<canvas>`, une carte, un `<select>` ouvert. Ici le
+   curseur du système reste le curseur du système : il change seulement
+   d'apparence. Aucune latence, aucun coût, et `cursor: none` n'est jamais
+   employé — si l'image ne se charge pas, le repli `auto` ou `pointer` prend
+   le relais et il reste toujours un curseur à l'écran.
+
+   ─── LE DOUBLE CERNE N'EST PAS DÉCORATIF ────────────────────────────────
+
+   L'or seul disparaît sur une façade claire comme sur un aplat ivoire. Chaque
+   forme porte donc un liseré sombre à l'extérieur et un liseré ivoire à
+   l'intérieur : l'un ou l'autre contraste toujours, quel que soit le fond et
+   quel que soit le thème.
+
+   ─── LE PIÈGE TAILWIND ──────────────────────────────────────────────────
+
+   `.cursor-pointer` est une classe, donc plus spécifique que n'importe quelle
+   règle d'élément : elle aurait ramené la main blanche du système partout où
+   elle est posée. Les deux curseurs sont donc des variables, et la classe est
+   redéfinie pour s'en servir.
+
+   ─── CE QU'ON NE TOUCHE PAS ─────────────────────────────────────────────
+
+   Les champs de saisie gardent leur barre verticale, les éléments désactivés
+   leur sens interdit, les poignées de glissement leur main. Souris fine et
+   survol seulement : sur un écran tactile il n'y a pas de curseur à habiller.
+   ══════════════════════════════════════════════════════════════════════════ */
+@media (hover: hover) and (pointer: fine) {
+  :root {
+    --curseur-point: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='14'%20height='14'%20viewBox='0%200%2014%2014'%3E%20%3Ccircle%20cx='7'%20cy='7'%20r='6.2'%20fill='none'%20stroke='rgba(16,20,28,0.55)'%20stroke-width='1.2'/%3E%20%3Ccircle%20cx='7'%20cy='7'%20r='5.2'%20fill='none'%20stroke='rgba(249,242,233,0.85)'%20stroke-width='1'/%3E%20%3Ccircle%20cx='7'%20cy='7'%20r='4.2'%20fill='%23C9A66B'/%3E%20%3C/svg%3E") 7 7, auto;
+    --curseur-anneau: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='28'%20height='28'%20viewBox='0%200%2028%2028'%3E%20%3Ccircle%20cx='14'%20cy='14'%20r='12.5'%20fill='none'%20stroke='rgba(16,20,28,0.5)'%20stroke-width='1.2'/%3E%20%3Ccircle%20cx='14'%20cy='14'%20r='11.4'%20fill='none'%20stroke='%23C9A66B'%20stroke-width='1.4'/%3E%20%3Ccircle%20cx='14'%20cy='14'%20r='10.3'%20fill='none'%20stroke='rgba(249,242,233,0.6)'%20stroke-width='0.9'/%3E%20%3Ccircle%20cx='14'%20cy='14'%20r='4.6'%20fill='none'%20stroke='rgba(16,20,28,0.45)'%20stroke-width='1'/%3E%20%3Ccircle%20cx='14'%20cy='14'%20r='3.8'%20fill='%23C9A66B'/%3E%20%3C/svg%3E") 14 14, pointer;
+  }
+
+  body {
+    cursor: var(--curseur-point);
+  }
+
+  a,
+  button,
+  summary,
+  select,
+  label[for],
+  [role='button'],
+  input[type='checkbox'],
+  input[type='radio'],
+  input[type='submit'],
+  input[type='button'] {
+    cursor: var(--curseur-anneau);
+  }
+
+  /* Les deux utilitaires de Tailwind, redéfinis pour parler la même langue. */
+  .cursor-pointer {
+    cursor: var(--curseur-anneau);
+  }
+
+  .cursor-default {
+    cursor: var(--curseur-point);
+  }
+
+  /* La saisie garde sa barre. La règle est écrite plutôt que laissée à
+     l'héritage : elle dit l'intention, et elle résiste à un `cursor` qu'on
+     poserait un jour sur un conteneur de formulaire. */
+  input:not([type='checkbox']):not([type='radio']):not([type='submit']):not([type='button']),
+  textarea {
+    cursor: text;
+  }
+
+  /* Rien ne se clique ici, et le curseur doit le dire avant le clic. */
+  :disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+}
