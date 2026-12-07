@@ -155,7 +155,7 @@ function Horaires() {
 
   return (
     <div className="mb-14 sm:mb-16">
-      <p className="flex items-center justify-center gap-2.5 font-mono text-[0.66rem] uppercase tracking-[0.12em] text-[#C9A66B]">
+      <p className="revele-bloc flex items-center justify-center gap-2.5 font-mono text-[0.66rem] uppercase tracking-[0.12em] text-[#C9A66B]" style={{ '--rang': 0 }}>
         <Clock className="h-3.5 w-3.5" strokeWidth={1.6} aria-hidden="true" />
         {t('accueil.horaires')}
       </p>
@@ -173,6 +173,17 @@ function Horaires() {
             <li key={ligne.jour} className="contents">
               <button
                 type="button"
+                /* `--rang` part à 1 : l'intitulé « Horaires » occupe le
+                   zéro. Le pas est de 60 ms et non des 90 ms ordinaires — six
+                   cellules auraient mis une demi-seconde à se remplir, et le
+                   bandeau se serait lu comme une liste qui charge plutôt que
+                   comme une rangée qui se pose.
+
+                   L'arrivée et le survol sont portés par la MÊME cellule, donc
+                   par la même propriété `transform` : ils passent par deux
+                   variables distinctes que `.cellule-horaire` additionne, sans
+                   quoi le dernier déclaré effacerait l'autre. */
+                style={{ '--rang': i + 1 }}
                 ref={(el) => {
                   cellules.current[i] = el
                 }}

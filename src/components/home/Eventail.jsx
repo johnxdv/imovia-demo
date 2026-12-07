@@ -105,9 +105,22 @@ export function Eventail({
             i === actif ? 'carte-allumee' : ''
           }`
 
+          /* L'ARRIVÉE SE JOUE SUR L'INTÉRIEUR, PAS SUR LA CARTE.
+
+             La carte porte la transformation de l'éventail — recentrage,
+             décalage, inclinaison, échelle — en style en ligne. Lui ajouter
+             une animation d'entrée l'écraserait, et les cartes se poseraient
+             à plat les unes sur les autres. L'enveloppe intérieure, elle, est
+             dans le flux et libre de tout : elle monte, se redresse et se
+             révèle pendant que la carte, elle, est déjà en place.
+
+             La règle ne mord que dans un conteneur `.revele` : l'éventail sert
+             aussi aux publications et aux avis, qui n'en ont pas, et une
+             opacité nulle par défaut les aurait effacés. */
           const dedans = (
             <span
-              className={`relative flex h-full w-full flex-col overflow-hidden rounded-[6px] ${
+              style={{ '--rang': i }}
+              className={`arrivee-carte relative flex h-full w-full flex-col overflow-hidden rounded-[6px] ${
                 carte.photo
                   ? 'bg-[#F9F2E9]/[0.04]'
                   : 'items-center justify-center gap-2.5 border border-dashed border-[#F9F2E9]/30 bg-[#F9F2E9]/[0.04] px-4 text-center'
