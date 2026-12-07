@@ -404,6 +404,27 @@ export function Navbar() {
     }
   }, [pathname])
 
+  /**
+   * LA PAGE A-T-ELLE BOUGÉ ?
+   *
+   * C'est la seule condition du fond flou. Pas `heroVisible`, qui ne vaut
+   * que sur l'accueil : une page intérieure défile elle aussi sous la barre,
+   * et c'est là que le besoin est le plus net — un tableau de biens, des
+   * photographies, des aplats clairs et sombres qui se succèdent.
+   *
+   * Le seuil est à huit pixels et non à zéro : sur iOS, un rebond d'élastique
+   * en haut de page renvoie des valeurs négatives puis positives, et un seuil
+   * à zéro ferait clignoter le fond au moindre frôlement.
+   */
+  const [defile, setDefile] = useState(false)
+
+  useEffect(() => {
+    const relire = () => setDefile(window.scrollY > 8)
+    relire()
+    window.addEventListener('scroll', relire, { passive: true })
+    return () => window.removeEventListener('scroll', relire)
+  }, [pathname])
+
   const surfaceSombre = useSurfaceSousEntete(pathname) === SOMBRE
   const menuOuvert = Boolean(panneau)
   // L'encre est sombre quand la surface dessous est claire. Le menu ouvert
@@ -445,8 +466,9 @@ export function Navbar() {
       <header
         ref={barreRef}
         onMouseLeave={programmerFermeture}
-        // Aucun fond, aucune bordure, aucun flou — jamais. Seule l'encre des
-        // éléments bouge, et chacun porte sa propre transition.
+        // L'en-tête lui-même reste sans fond : le voile flou est une couche
+        // séparée, juste au-dessus (voir plus bas). Il ne doit RIEN porter
+        // qui crée un bloc conteneur, sous peine d'emporter les panneaux.
         className="fixed inset-x-0 top-0 z-50 bg-transparent"
       >
         <a
@@ -455,6 +477,46 @@ export function Navbar() {
         >
           Aller au contenu
         </a>
+
+        {/*
+          LE FOND FLOU, SUR SA PROPRE COUCHE ET PAS SUR L'EN-TÊTE.
+
+          ─── POURQUOI IL EXISTE ───────────────────────────────────────
+
+          La barre n'avait jamais de fond : rien qu'une encre qui basculait
+          du brun à l'ivoire selon la surface qui passait dessous. C'est élégant
+          tant que chaque surface a été pensée pour porter un texte nu — et le
+          site en a maintenant trop pour que ce soit vrai partout. Une
+          photographie dont le haut est clair à gauche et sombre à droite ne
+          peut recevoir aucune encre unique.
+
+          ─── POURQUOI IL N'EST PAS POSÉ SUR LE `<header>` ─────────────
+
+          Un `backdrop-filter` crée un bloc conteneur pour tout descendant en
+          `position: fixed`. Posé sur l'en-tête, il emporterait avec lui tout
+          ce qui s'y ancre, à commencer par les panneaux déroulants, qui se
+          repositionneraient sur la barre au lieu de la fenêtre. La couche est
+          donc une SŒUR du contenu : elle couvre la hauteur de la barre, et
+          rien d'autre — surtout pas la zone du panneau, qui descend sous elle.
+
+          ─── LA TEINTE SUIT L'ENCRE, PAS LA SURFACE ───────────────────
+
+          `encreSombre` porte déjà l'arbitrage complet — surface claire, mais
+          aussi menu ouvert et volet mobile, qui imposent l'encre claire. En
+          accrochant le voile à cette même valeur, le contraste est garanti par
+          construction dans les quatre cas : voile clair sous encre sombre,
+          voile sombre sous encre ivoire, de jour comme de nuit.
+        */}
+        <div
+          aria-hidden="true"
+          className={[
+            'pointer-events-none absolute inset-x-0 top-0 h-[72px] lg:h-[94px]',
+            'backdrop-blur-[16px] backdrop-saturate-[1.4]',
+            encreSombre ? 'bg-fond/70' : 'bg-black/40',
+            reduce ? '' : 'transition-opacity duration-300 ease-plan',
+            defile ? 'opacity-100' : 'opacity-0',
+          ].join(' ')}
+        />
 
         <div className="container-large">
           <div className="relative z-10 grid h-[72px] grid-cols-[auto_1fr_auto] items-center gap-4 lg:h-[94px] lg:grid-cols-[1fr_auto_1fr]">
