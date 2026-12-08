@@ -219,8 +219,12 @@ const TEXTES = {
   'accueil.confianceIntitule': ['Ils nous ont fait confiance', 'Sie haben uns vertraut'],
   'accueil.avisTitre': ['Ce qu’en disent', 'Was unsere'],
   'accueil.avisTitreEm': ['nos clients.', 'Kunden sagen.'],
-  'accueil.avisSur': ['avis vérifiés', 'geprüfte Bewertungen'],
-  'accueil.avisGoogle': ['Voir la fiche Google de l’agence', 'Google-Eintrag der Agentur ansehen'],
+  // « vérifiés » était faux, et Google le dit lui-même : la plateforme ne
+  // contrôle pas que l'auteur d'un avis a été client. Le mot promettait une
+  // garantie qui n'existe pas.
+  'accueil.avisSur': ['avis Google', 'Google-Bewertungen'],
+  'accueil.avisMention': ['Avis Google', 'Google-Bewertung'],
+  'accueil.avisGoogle': ['Voir tous les avis sur Google', 'Alle Bewertungen auf Google ansehen'],
   'accueil.journalIntitule': ['Le journal', 'Das Journal'],
   'accueil.journalTitre': ['Le marché de la Moselle-Est, ', 'Der Markt in Ostlothringen, '],
   'accueil.journalTitreEm': ['vu de l’intérieur.', 'von innen gesehen.'],

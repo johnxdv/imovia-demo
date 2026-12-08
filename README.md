@@ -91,6 +91,24 @@ jeton d'accès et n'est donc pas versionnée :
 | ------------------ | ------------------------------------------------------------------------------- |
 | `MODELO_FEED_URL`  | URL du flux XML Modelo Office. Secret de dépôt côté intégration continue, fichier `.env` en local (voir `.env.example`). Sans elle, `npm run sync:modelo` s'arrête en l'expliquant. |
 
+Les avis affichés sur la page d'accueil viennent de la fiche Google de
+l'agence, lus à l'exécution par [`api/avis-google.js`](api/avis-google.js). La
+clé reste **côté serveur** : exposée au navigateur, elle serait appelable par
+n'importe qui — et facturée à l'agence. À renseigner dans Vercel, en
+**Production et en Preview** :
+
+| Variable                 | Rôle                                                                       |
+| ------------------------ | -------------------------------------------------------------------------- |
+| `GOOGLE_PLACES_API_KEY`  | Clé d'API Google Cloud, produit **Places API (New)** activé et facturation en service. Restreindre la clé à cette seule API. |
+| `GOOGLE_PLACE_ID`        | Facultatif. L'identifiant de la fiche. Posé, il remplace la recherche par texte par un appel direct — un peu plus rapide, et insensible aux homonymes. |
+
+Sans la clé, la fonction répond `200` avec une liste vide et la raison
+`cle-absente` : la section montre alors un lien vers la fiche Google, et
+**aucun avis n'est inventé**. La réponse de Google est mise en cache douze
+heures (`s-maxage=43200`), et la fonction refuse toute fiche dont l'adresse
+Google Maps ne porte pas l'identifiant de l'agence — on ne publie jamais les
+avis d'une autre entreprise.
+
 L'outil d'estimation, lui, n'a besoin d'aucune clé : toutes ses sources sont
 des services publics ouverts. Deux variables restent facultatives :
 
