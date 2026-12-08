@@ -990,6 +990,102 @@
      et un rail horizontal sous trois nombres ressemble à une barre de
      chargement, ce qu'il n'est pas.
      ══════════════════════════════════════════════════════════════════════ */
+  /* ══════════════════════════════════════════════════════════════════════
+     LA ROUE DES ENGAGEMENTS.
+
+     Trois mots posés sur la circonférence d'un cylindre vertical, qui tourne
+     avec le défilement de la page. La mécanique — comment `--d` est calculée
+     et à quel rythme — est dans `ArtDeVivre.jsx` ; ici, la géométrie.
+
+     ─── LA TRIGONOMÉTRIE, UNE FOIS POUR TOUTES ─────────────────────────
+
+     `rotateX(θ) translateZ(R)` place une face au point (0, −R·sin θ, R·cos θ),
+     l'axe Y des CSS pointant vers le BAS. Avec θ = −42° pour la face suivante
+     (`--d` vaut +1, et l'angle est `--d × −42deg`), on obtient y = +0,669 R,
+     donc EN DESSOUS du centre : le mot qui vient monte par le bas quand on
+     descend dans la page, ce qui est le sens attendu. Sa profondeur tombe à
+     0,743 R, donc il recule — les voisines s'inclinent vers l'arrière.
+
+     La scène est reculée de R entière : la face de devant (θ = 0, z = R)
+     revient ainsi exactement au plan de la perspective, où elle est nette et
+     à l'échelle 1. Sans ce recul, le mot central serait grossi par la
+     perspective et flotterait au-dessus du reste.
+
+     ─── LES TROIS NOMBRES, ET POURQUOI CEUX-LÀ ─────────────────────────
+
+     Le rayon vaut une fois et demie le corps du texte : les voisines se
+     posent alors à une hauteur de mot du centre, assez pour être distinctes,
+     assez peu pour qu'on les devine. La fenêtre fait 2,6 corps de haut, ce
+     qui laisse voir le mot central entier et la moitié de chacune de ses
+     voisines. Et 42° est l'angle où la face voisine est déjà franchement
+     tournée sans être encore vue par la tranche.
+
+     `backface-visibility: hidden` : au-delà de 90° une face se présenterait à
+     l'envers, lisible en miroir. Avec trois mots à 42°, la troisième est à
+     84° — on la frôle, et la règle la couvre.
+
+     ─── CE QUI BOUGE, ET CE QUI NE BOUGE PAS ───────────────────────────
+
+     `transform` et `opacity`, rien d'autre : aucun recalcul de mise en page
+     pendant le défilement. L'opacité est bornée à zéro par `max()` — à deux
+     crans d'écart, la formule passerait négative, ce que le navigateur
+     n'accepte pas partout de la même façon.
+     ══════════════════════════════════════════════════════════════════════ */
+  /* ─── LE PLANCHER EST À 2,4 REM, ET C'EST UNE MESURE ────────────────
+
+     Il devait être à 3,4 rem. Mesuré sur le fichier de la police — somme
+     des chasses de Fraunces, interlettrage compris — le mot le plus large
+     des six (« Vertrauen », la traduction allemande de « Confiance »)
+     occupe 4,95 em, soit 269 px à 3,4 rem. Une fenêtre de 360 px laisse
+     272 px entre les marges de la carte : trois pixels de marge, et la
+     version française n'en a que neuf.
+
+     Sur une fenêtre de 320 px — un iPhone SE — il ne reste que 232 px, et
+     le mot serait coupé par le cadre de la roue, qui rogne ce qui dépasse.
+
+     À 2,4 rem, la pente en `vw` reprend la main dès 334 px de large, et le
+     pire cas tombe à 190 px pour 232 disponibles. Le haut de la fourchette
+     et la pente ne changent pas : au-delà de 300 px de fenêtre, c'est
+     `11.5vw` qui mène, donc rien ne bouge sur les écrans où le mot avait
+     déjà la place.
+     ──────────────────────────────────────────────────────────────────── */
+  .roue-mot {
+    font-family: theme('fontFamily.display');
+    font-weight: 400;
+    font-size: clamp(2.4rem, 11.5vw, 9.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.045em;
+    color: #f9f2e9;
+  }
+
+  .roue {
+    --taille: clamp(2.4rem, 11.5vw, 9.5rem);
+    --rayon: calc(var(--taille) * 1.5);
+    position: relative;
+    height: calc(var(--taille) * 2.6);
+    overflow: hidden;
+    perspective: 1400px;
+  }
+
+  .roue-scene {
+    position: relative;
+    height: 100%;
+    transform-style: preserve-3d;
+    transform: translateZ(calc(var(--rayon) * -1));
+  }
+
+  .roue-face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    backface-visibility: hidden;
+    transform: rotateX(calc(var(--d, 0) * -42deg)) translateZ(var(--rayon));
+    opacity: max(0, calc(1 - var(--ad, 0) * 0.78));
+    will-change: transform, opacity;
+  }
+
   .rail-engagement {
     display: none;
   }
