@@ -1890,6 +1890,108 @@
      un fond animé en plus aurait fait trop de choses vivantes à la fois. Le
      pied de page, lui, n'a rien d'autre, d'où son dégradé qui respire.
      ══════════════════════════════════════════════════════════════════════ */
+  /* ══════════════════════════════════════════════════════════════════════
+     LES ORBES DORÉES.
+
+     Le pourquoi est dans `src/components/ui/OrbesDorees.jsx` ; ici, les
+     nombres.
+
+     ─── LE DÉGRADÉ ────────────────────────────────────────────────────
+
+     42 % au centre, 18 % à mi-rayon, zéro à 70 %. Les trois arrêts comptent :
+     une orbe à deux arrêts (plein → transparent) dessine un cercle net au
+     milieu de son dégradé, parce que l'opacité décroît linéairement alors que
+     l'œil ne la perçoit pas ainsi. Le point intermédiaire courbe la descente
+     et fait disparaître l'arête. Et l'arrêt à 70 % plutôt qu'à 100 % laisse
+     une marge transparente qui empêche le bord du disque de se deviner.
+
+     ─── LA DÉRIVE ─────────────────────────────────────────────────────
+
+     24, 31 et 38 secondes : trois durées premières entre elles, pour que les
+     trois orbes ne reviennent jamais à la même configuration. En `alternate`,
+     donc sans retour sec à l'origine. Les délais sont négatifs — chaque
+     animation démarre déjà entamée, sinon les trois partiraient ensemble du
+     même point mort à l'ouverture de la page.
+
+     L'amplitude est de 5 vw sur 4 vh, avec une échelle qui va de 1 à 1,12.
+     C'est délibérément peu : une orbe qu'on voit bouger est une orbe qu'on
+     regarde, et rien ici ne doit prendre le pas sur le texte. Sur 24 secondes,
+     cinq pour cent de largeur font une dérive d'environ trois pixels par
+     seconde — perceptible seulement si on la cherche.
+
+     `transform` seul, donc composé par le processeur graphique : aucun
+     recalcul de mise en page, aucune repeinte.
+     ══════════════════════════════════════════════════════════════════════ */
+  .orbe {
+    position: absolute;
+    display: block;
+    width: clamp(22rem, 42vw, 40rem);
+    height: clamp(22rem, 42vw, 40rem);
+    border-radius: 9999px;
+    background-image: radial-gradient(
+      circle,
+      rgb(201 166 107 / 0.42) 0%,
+      rgb(201 166 107 / 0.18) 45%,
+      rgb(201 166 107 / 0) 70%
+    );
+    will-change: transform;
+  }
+
+  .orbe-1 {
+    top: -14%;
+    left: -8%;
+    animation: orbe-derive-1 24s ease-in-out -7s infinite alternate;
+  }
+
+  .orbe-2 {
+    top: 36%;
+    right: -14%;
+    animation: orbe-derive-2 31s ease-in-out -19s infinite alternate;
+  }
+
+  /* La troisième est plus discrète : trois halos de même force feraient un
+     fond tacheté. Celle-ci donne le volume, les deux autres donnent la
+     lumière. */
+  .orbe-3 {
+    bottom: -18%;
+    left: 30%;
+    opacity: 0.66;
+    animation: orbe-derive-3 38s ease-in-out -11s infinite alternate;
+  }
+
+  @keyframes orbe-derive-1 {
+    from {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    to {
+      transform: translate3d(5vw, 4vh, 0) scale(1.12);
+    }
+  }
+
+  @keyframes orbe-derive-2 {
+    from {
+      transform: translate3d(0, 2vh, 0) scale(1.08);
+    }
+    to {
+      transform: translate3d(-5vw, -4vh, 0) scale(1);
+    }
+  }
+
+  @keyframes orbe-derive-3 {
+    from {
+      transform: translate3d(-3vw, 0, 0) scale(1.1);
+    }
+    to {
+      transform: translate3d(4vw, -3vh, 0) scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .orbe {
+      animation: none;
+    }
+  }
+
   .fond-nuit {
     background-color: #0c1420;
     background-image:

@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react'
 import { useReducedMotion } from 'framer-motion'
 import { allProperties, isDiffuse } from '../../lib/properties'
 import { photoPourCommune } from '../../data/photos'
+import { OrbesDorees } from '../ui/OrbesDorees'
 import { useLangue } from '../../lib/langue'
 
 /**
@@ -172,8 +173,9 @@ export function GrilleVilles() {
           qui décide quand la barre passe au-dessus d'une marge. */}
       <div
         data-entete="sombre"
-        className="fond-nuit mx-auto w-full max-w-large overflow-hidden rounded-[10px] py-16 text-[#F9F2E9] sm:py-20"
+        className="fond-nuit relative isolate mx-auto w-full max-w-large overflow-hidden rounded-[10px] py-16 text-[#F9F2E9] sm:py-20"
       >
+        <OrbesDorees />
         <div className="px-5 sm:px-8">
         <header className="mx-auto max-w-[46rem] text-center">
           <h2 className="font-display text-display-md font-normal leading-[1.15] tracking-[-0.05em]">
