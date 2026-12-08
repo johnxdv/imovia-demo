@@ -3,8 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react'
 import { useReducedMotion } from 'framer-motion'
 import { allProperties, isDiffuse } from '../../lib/properties'
-import { photoUrl } from '../../lib/format'
-import { photoDeLaCommune } from '../../data/photos'
+import { photoPourCommune } from '../../data/photos'
 import { useLangue } from '../../lib/langue'
 
 /**
@@ -16,11 +15,16 @@ import { useLangue } from '../../lib/langue'
  * Aucune commune n'y figure sans bien : une vitrine qui annonce une ville où
  * l'agence n'a rien à montrer envoie le visiteur sur une page vide.
  *
- * LA PHOTOGRAPHIE EST CELLE D'UN BIEN DE LA COMMUNE, et c'est un choix. Le
- * projet n'a pas de photothèque par ville, et en acheter une reviendrait à
- * illustrer Forbach par une image d'agence de photos. Le premier visuel d'un
- * bien réellement en portefeuille dit la même chose — voilà à quoi ressemble
- * ce qu'on y propose — et il est à jour par construction.
+ * LA PHOTOGRAPHIE EST UN PAYSAGE, ET ELLE NE MONTRE PAS LA COMMUNE. C'est
+ * une décision du client, et elle en renverse une précédente : le fonds de
+ * photos des communes ne contenait plus que des clochers et des façades,
+ * parce que c'est tout ce que Wikimedia Commons offre de ces villages. La
+ * beauté passe donc avant le lieu. Le pourquoi, et ce que les légendes
+ * s'interdisent de dire, sont écrits en tête de `src/data/photos.js`.
+ *
+ * La voie « photo d'un bien » a disparu avec elle. Le premier visuel d'une
+ * annonce est un salon ou une cuisine : il répond à « voilà ce qu'on y
+ * vend », quand la question posée par cette section est « où ? ».
  *
  * CHAQUE VIGNETTE MÈNE À LA RECHERCHE EXISTANTE, filtrée sur la commune :
  * c'est le même écran, les mêmes filtres et la même liste que partout
@@ -34,31 +38,32 @@ export function GrilleVilles() {
     allProperties.filter(isDiffuse).forEach((bien) => {
       const nom = bien.ville
       if (!nom) return
-      const entree = parVille.get(nom) ?? { nom, vente: 0, location: 0, photoBien: null }
+      const entree = parVille.get(nom) ?? { nom, vente: 0, location: 0 }
       if (bien.typeTransaction === 'location') entree.location += 1
       else entree.vente += 1
-      if (!entree.photoBien && bien.photos?.[0]) entree.photoBien = bien.photos[0]
       parVille.set(nom, entree)
     })
 
     /*
-     * LA PHOTOGRAPHIE DE LA COMMUNE PASSE AVANT CELLE D'UN BIEN.
+     * L'ATTRIBUTION EST UN PARTAGE, PAS UN CHOIX COMMUNE PAR COMMUNE.
      *
-     * Cinq communes ont une vraie vue — le pont sur la Sarre à Sarreguemines,
-     * Forbach, un parc à Metz, le village de Porcelette, la mairie de
-     * Rosbruck. Aucune église : sur une grille qui invite à chercher un bien,
-     * une rangée de clochers ne dit pas le territoire. Un salon photographié
-     * pour une annonce dit « voici un appartement » ; une vue de la ville dit
-     * « voici la ville », ce qui est la question posée ici. Les communes sans
-     * vue retombent sur le premier visuel d'un de leurs biens, faute de mieux
-     * et en le disant.
+     * `photoPourCommune` reçoit la liste COMPLÈTE : c'est ce qui lui permet
+     * de garantir qu'aucune photo n'apparaît deux fois dans la même grille.
+     * Appelée nom par nom, elle n'aurait aucun moyen de le savoir.
+     *
+     * Le fonds est plus grand que la grille, donc il y a toujours une photo.
+     * Le repli existe quand même — une commune de plus que de paysages, et
+     * une vignette se retrouverait sans image plutôt qu'avec `undefined`
+     * dans son attribut `src`.
      */
+    const noms = [...parVille.keys()]
     const avecPhoto = [...parVille.values()].map((v) => {
-      const locale = photoDeLaCommune(v.nom)
+      const paysage = photoPourCommune(v.nom, noms)
       return {
         ...v,
-        photo: locale ? locale.src : v.photoBien ? photoUrl(v.photoBien) : null,
-        alt: locale ? locale.alt : `Un bien à ${v.nom}`,
+        photo: paysage?.src ?? null,
+        alt: paysage?.alt ?? '',
+        position: paysage?.position,
       }
     })
 
@@ -214,6 +219,7 @@ export function GrilleVilles() {
                         alt={ville.alt}
                         loading="lazy"
                         decoding="async"
+                        style={ville.position ? { objectPosition: ville.position } : undefined}
                         className="aspect-[4/5] w-full object-cover transition-transform duration-700 ease-plan group-hover:scale-[1.04]"
                       />
                     ) : (

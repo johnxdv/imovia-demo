@@ -65,9 +65,12 @@ export default function MentionsLegales() {
           // publiée sans son entrée reste donc impossible à oublier.
           titre: 'Crédits photographiques',
           corps: [
-            'Les vues du secteur publiées sur ce site proviennent de Wikimedia Commons et sont diffusées sous licence libre. Chacune est créditée ci-dessous, conformément aux conditions de sa licence.',
+            'Les paysages illustrant les communes proviennent de Wikimedia Commons et sont diffusés sous licence libre. Chacun est crédité ci-dessous, conformément aux conditions de sa licence.',
+            // Le descriptif remplace le lieu : ces photographies ne sont plus
+            // celles d'une commune nommée, et les créditer par un nom de ville
+            // aurait désigné un endroit dont elles ne viennent pas.
             ...creditsPhotos.map(
-              (p) => `${p.lieu} — ${p.auteur}, ${p.licence} (${p.source})`,
+              (p) => `${p.alt} — ${p.auteur}, ${p.licence} (${p.source})`,
             ),
             'Les photographies des biens et des conseillers appartiennent à l’agence.',
           ],
