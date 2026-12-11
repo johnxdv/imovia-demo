@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useReducedMotion } from 'framer-motion'
 import { useLangue } from '../../lib/langue'
 import { useParallaxe } from '../../lib/useParallaxe'
 import { useRevele } from '../../lib/useRevele'
@@ -56,11 +57,34 @@ const ENGAGEMENTS = ['proximite', 'confiance', 'exigence']
  */
 const RANG_MARQUE = 0
 
+/**
+ * Le lissage des paliers de la roue.
+ *
+ * Une progression linéaire ferait tourner la roue à vitesse constante : les
+ * mots passeraient sans jamais se poser, et on lirait trois titres en
+ * mouvement plutôt que trois titres. `lisse(0,25 → 0,75)` donne à chaque mot
+ * une MOITIÉ de son intervalle à l'arrêt, face au lecteur, et concentre la
+ * rotation sur l'autre moitié. La roue avance autant, mais elle marque.
+ */
+const PALIER_DEBUT = 0.25
+const PALIER_FIN = 0.75
+
+const lisse = (x, a, b) => {
+  const c = Math.min(1, Math.max(0, (x - a) / (b - a)))
+  return c * c * (3 - 2 * c)
+}
+
 export function ArtDeVivre() {
   const { t } = useLangue()
+  const reduire = useReducedMotion()
   const { sectionRef, coucheRef } = useParallaxe()
   const photo = photosAgence.maisonNuit
   const [actif, setActif] = useState(0)
+  /* Les faces de la roue, tenues une à une : la boucle leur écrit deux
+     variables CSS à chaque image, et passer par l'état React ferait rendre
+     toute la section à chaque pixel de défilement pour déplacer une
+     transformation que le processeur graphique compose seul. */
+  const facesRef = useRef([])
 
   /**
    * LES QUATRE ENGAGEMENTS SUIVENT LE DÉFILEMENT, PAS UNE HORLOGE.
@@ -117,7 +141,9 @@ export function ArtDeVivre() {
 
   useEffect(() => {
     const zone = zoneRef.current
-    if (!zone) return undefined
+    // Sous « mouvement réduit », la roue n'existe pas : les trois
+    // engagements sont empilés et tous visibles. Rien à piloter.
+    if (!zone || reduire) return undefined
 
     let enAttente = false
     const relire = () => {
@@ -143,7 +169,28 @@ export function ArtDeVivre() {
        * coûte rien entre deux changements.
        */
       zone.style.setProperty('--avancee', p.toFixed(4))
-      setActif(Math.floor(p * ENGAGEMENTS.length))
+
+      /*
+       * LA POSITION DE LA ROUE EST CONTINUE, LES PALIERS SONT DEDANS.
+       *
+       * `k` va de 0 à n−1 : c'est la progression brute. `pos` la reprend en
+       * gardant sa partie entière et en lissant sa fraction, ce qui donne une
+       * suite de pauses reliées par des rotations. La roue ne saute jamais —
+       * elle ralentit, se pose, repart.
+       */
+      const n = ENGAGEMENTS.length
+      const k = p * (n - 1)
+      const palier = Math.floor(k)
+      const pos = palier + lisse(k - palier, PALIER_DEBUT, PALIER_FIN)
+
+      facesRef.current.forEach((face, i) => {
+        if (!face) return
+        const d = i - pos
+        face.style.setProperty('--d', d.toFixed(4))
+        face.style.setProperty('--ad', Math.abs(d).toFixed(4))
+      })
+
+      setActif(Math.round(pos))
     }
 
     const surDefilement = () => {
@@ -159,7 +206,7 @@ export function ArtDeVivre() {
       window.removeEventListener('scroll', surDefilement)
       window.removeEventListener('resize', relire)
     }
-  }, [])
+  }, [reduire])
 
   return (
     /*
@@ -304,7 +351,7 @@ export function ArtDeVivre() {
                 <li
                   key={cle}
                   className={`font-mono text-[0.85rem] tracking-[0.06em] transition-colors duration-[620ms] ease-plan ${
-                    i === actif ? 'text-[#C9A66B]' : 'text-[#F9F2E9]/25'
+                    reduire || i === actif ? 'text-[#C9A66B]' : 'text-[#F9F2E9]/25'
                   }`}
                 >
                   {String(i + 1).padStart(2, '0')}
@@ -313,36 +360,100 @@ export function ArtDeVivre() {
             </ul>
           </div>
 
-          {/* LA ZONE DE TEXTE GARDE SA HAUTEUR.
-              Les quatre engagements n'ont pas la même longueur ; sans
-              `grid` superposée, la page sauterait à chaque changement et
-              entraînerait tout ce qui suit. Ici les quatre occupent la même
-              cellule, et c'est le plus long qui fixe la hauteur. */}
-          <div className="grid">
-            {ENGAGEMENTS.map((cle, i) => (
-              <div
-                key={cle}
-                aria-hidden={i !== actif}
-                /* MÊME GÉOMÉTRIE QUE `.revele-bloc` : dix-huit pixels et
-                   la courbe de la maison. C'était douze pixels sur 700 ms
-                   quand les chiffres changeaient sur 500 — trois valeurs
-                   pour un seul geste. Les deux partagent maintenant 620 ms,
-                   assez court pour que la permutation se termine avant la
-                   suivante quand on descend d'un trait. */
-                className={`col-start-1 row-start-1 transition-all duration-[620ms] ease-plan ${
-                  i === actif
-                    ? 'translate-y-0 opacity-100'
-                    : 'pointer-events-none translate-y-[18px] opacity-0'
-                }`}
-              >
-                <h3 className="font-display text-[length:clamp(1.8rem,3vw,2.6rem)] font-normal tracking-[-0.03em]">
-                  {t(`engagement.${cle}.titre`)}
-                </h3>
-                <p className="mt-5 max-w-[42rem] text-[1.02rem] leading-relaxed text-[#F9F2E9]/70">
-                  {t(`engagement.${cle}.texte`)}
-                </p>
+          {/* ════════════════════════════════════════════════════════════
+              LA ROUE.
+
+              Les trois engagements se remplaçaient en fondu, à la taille
+              d'un sous-titre, dans un coin de la carte. C'était lisible et
+              sans conséquence : rien ne disait que ces trois mots sont ce
+              que l'agence met en avant.
+
+              Ils tournent maintenant sur un cylindre, en très grand. Les
+              trois faces sont posées sur sa circonférence — 42° d'écart, un
+              rayon d'une fois et demie le corps du texte — et le cylindre
+              est reculé d'autant pour que la face de devant tombe à plat,
+              nette, à la profondeur zéro. Les voisines s'inclinent vers
+              l'arrière et s'effacent : on voit d'où le mot vient et où il va.
+
+              C'est le défilement qui la tourne, pas une horloge. Le visiteur
+              n'a rien à apprendre et rien à attendre : il descend, la roue
+              avance ; il remonte, elle revient.
+
+              ─── CE QUI EST À L'ÉCRAN ET CE QUI EST LU ──────────────────
+
+              La roue est `aria-hidden`. Trois mots qui tournent n'ont aucun
+              sens pour un lecteur d'écran, et le paragraphe affiché change
+              sous lui au gré du défilement. La liste `sr-only` juste en
+              dessous porte les trois engagements en entier, titre et texte,
+              dans l'ordre et sans mouvement.
+              ════════════════════════════════════════════════════════════ */}
+          <div>
+            {reduire ? (
+              /* MOUVEMENT RÉDUIT : pas de cylindre, pas de script. Les trois
+                 engagements s'empilent, à la même taille qu'à l'écran
+                 normal, chacun avec son paragraphe, tous visibles. On ne
+                 perd rien — c'est la même page, à plat. */
+              <div className="flex flex-col gap-12">
+                {ENGAGEMENTS.map((cle) => (
+                  <div key={cle}>
+                    <h3 className="roue-mot">{t(`engagement.${cle}.titre`)}</h3>
+                    <p className="mt-5 max-w-[42rem] text-[1.02rem] leading-relaxed text-[#F9F2E9]/70">
+                      {t(`engagement.${cle}.texte`)}
+                    </p>
+                  </div>
+                ))}
               </div>
-            ))}
+            ) : (
+              <>
+                <div className="roue" aria-hidden="true">
+                  <div className="roue-scene">
+                    {ENGAGEMENTS.map((cle, i) => (
+                      <span
+                        key={cle}
+                        ref={(el) => {
+                          facesRef.current[i] = el
+                        }}
+                        /* `--d` et `--ad` sont posées dès le rendu : sans
+                           elles, les trois faces partiraient superposées à
+                           la distance zéro le temps de la première image. */
+                        style={{ '--d': i, '--ad': i }}
+                        className="roue-face roue-mot"
+                      >
+                        {t(`engagement.${cle}.titre`)}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <ul className="sr-only">
+                  {ENGAGEMENTS.map((cle) => (
+                    <li key={cle}>
+                      <h3>{t(`engagement.${cle}.titre`)}</h3>
+                      <p>{t(`engagement.${cle}.texte`)}</p>
+                    </li>
+                  ))}
+                </ul>
+
+                {/* LE PARAGRAPHE GARDE SA HAUTEUR.
+                    Les trois n'ont pas la même longueur ; superposés dans
+                    une même cellule de grille, c'est le plus long qui fixe
+                    la hauteur et rien ne saute sous la roue. */}
+                <div className="mt-8 grid" aria-hidden="true">
+                  {ENGAGEMENTS.map((cle, i) => (
+                    <p
+                      key={cle}
+                      className={`col-start-1 row-start-1 max-w-[42rem] text-[1.02rem] leading-relaxed text-[#F9F2E9]/70 transition-all duration-[620ms] ease-plan ${
+                        i === actif
+                          ? 'translate-y-0 opacity-100'
+                          : 'pointer-events-none translate-y-[18px] opacity-0'
+                      }`}
+                    >
+                      {t(`engagement.${cle}.texte`)}
+                    </p>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
         </div>
 

@@ -1,5 +1,5 @@
 /**
- * AVIS CLIENTS — EMPLACEMENTS À REMPLIR.
+ * AVIS CLIENTS — LE SECOURS, SI L'API GOOGLE NE RÉPOND PAS.
  *
  * ════════════════════════════════════════════════════════════════════════
  *  CE FICHIER EST VOLONTAIREMENT VIDE. AUCUN AVIS N'A ÉTÉ INVENTÉ.
@@ -7,14 +7,22 @@
  *
  * Un avis client est une parole rapportée : l'écrire à la place de quelqu'un,
  * même « pour l'exemple », c'est publier un faux témoignage sur un site
- * commercial. Tant que les vrais avis ne sont pas copiés ici, la section de la
- * page d'accueil affiche des emplacements vides, explicitement signalés comme
- * tels — elle ne montre rien plutôt que d'inventer.
+ * commercial.
  *
- * ─── COMMENT LA REMPLIR ──────────────────────────────────────────────────
+ * ─── CE FICHIER EST DEVENU UN SECOURS, PAS LA SOURCE ─────────────────────
  *
- * Reprenez les avis Google de l'agence (fiche Google Business Profile
- * d'IMMOVIA), un objet par avis, dans cet ordre :
+ * Les avis affichés viennent maintenant de l'API Google Places, à
+ * l'exécution : c'est la voie officielle, elle porte l'attribution exigée et
+ * elle reste à jour sans que personne n'y touche. Voir `api/avis-google.js`.
+ *
+ * Ce fichier ne sert plus que si l'API ne répond rien — clé non posée, quota
+ * dépassé — ET que l'agence a recueilli l'accord des auteurs pour recopier
+ * leurs avis ici. Sans cet accord, il reste vide, et la section montre un
+ * lien vers la fiche.
+ *
+ * ─── COMMENT LE REMPLIR, LE CAS ÉCHÉANT ──────────────────────────────────
+ *
+ * Un objet par avis, dans cet ordre :
  *
  *   {
  *     auteur: 'Prénom N.',          // tel qu'il est publié sur Google
@@ -28,6 +36,3 @@
  * rien d'autre à modifier dans le code.
  */
 export const avis = []
-
-/** Nombre d'emplacements montrés tant qu'aucun avis n'est renseigné. */
-export const EMPLACEMENTS_AVIS = 3

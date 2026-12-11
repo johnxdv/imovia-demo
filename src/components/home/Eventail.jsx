@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, ArrowRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Play } from 'lucide-react'
 import { useReducedMotion } from 'framer-motion'
 
 /**
@@ -51,6 +51,28 @@ const LARGEURS = {
 
 /** Écart horizontal entre deux cartes, en pourcentage de leur largeur. */
 const ECART = { grand: 58, petit: 62 }
+
+/**
+ * LA PASTILLE DE LECTURE, pour une publication qui est une vidéo.
+ *
+ * L'aperçu d'un reel est une image fixe : rien ne distingue une vidéo d'une
+ * photographie dans l'éventail. La pastille le dit, et c'est la convention
+ * que tout le monde connaît — on n'a pas à l'expliquer.
+ *
+ * Elle est `aria-hidden` : le texte alternatif de l'image porte déjà la date
+ * et la nature de la publication, et une icône annoncée en plus ferait dire
+ * « lecture » à un lecteur d'écran sans rien lui apprendre.
+ */
+function Pastille() {
+  return (
+    <span
+      aria-hidden="true"
+      className="absolute right-2.5 top-2.5 inline-flex h-7 w-7 items-center justify-center rounded-full bg-black/45"
+    >
+      <Play className="h-3.5 w-3.5 text-white" strokeWidth={1.6} fill="currentColor" />
+    </span>
+  )
+}
 
 export function Eventail({
   cartes,
@@ -145,6 +167,7 @@ export function Eventail({
                       ) : null}
                     </span>
                   ) : null}
+                  {carte.badge === 'video' ? <Pastille /> : null}
                 </>
               ) : (
                 carte.contenu
@@ -152,19 +175,44 @@ export function Eventail({
             </span>
           )
 
+          /* Une carte qui n'est pas au premier plan se ramène d'abord
+             devant : cliquer sur un bord incliné pour partir ailleurs serait
+             une visée involontaire. La règle vaut pour les deux formes de
+             lien, elle est donc écrite une fois. */
+          const auClic = (e) => {
+            if (i !== actif) {
+              e.preventDefault()
+              setActif(i)
+            }
+          }
+
+          /* UNE CARTE `externe` SORT DU SITE, et ne peut donc pas être un
+             `<Link>` : le routeur intercepterait l'adresse et chercherait une
+             page `/p/DgnHJNsjZvi` qui n'existe pas ici. C'est une ancre, dans
+             un nouvel onglet, avec `noopener` — la page ouverte ne doit pas
+             pouvoir toucher à celle-ci par `window.opener`. */
+          if (carte.href && carte.externe) {
+            return (
+              <a
+                key={carte.cle ?? i}
+                href={carte.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={auClic}
+                aria-current={i === actif}
+                className={`${classeCarte} block`}
+                style={style}
+              >
+                {dedans}
+              </a>
+            )
+          }
+
           return carte.href ? (
             <Link
               key={carte.cle ?? i}
               to={carte.href}
-              onClick={(e) => {
-                // Une carte qui n'est pas au premier plan se ramène d'abord
-                // devant : cliquer sur un bord incliné pour partir ailleurs
-                // serait une visée involontaire.
-                if (i !== actif) {
-                  e.preventDefault()
-                  setActif(i)
-                }
-              }}
+              onClick={auClic}
               aria-current={i === actif}
               className={`${classeCarte} block`}
               style={style}

@@ -48,6 +48,33 @@ import { useLangue } from '../../lib/langue'
  */
 const VITESSE = 22
 
+/**
+ * LA LARGEUR D'UNE CARTE DANS LE RUBAN, aux quatre paliers.
+ *
+ * ─── POURQUOI UNE CONSTANTE ET NON DEUX CHAÎNES ─────────────────────────
+ *
+ * Le ruban contient la liste des biens PUIS sa copie, qui sert à refermer
+ * la boucle sans couture. Les deux doivent avoir exactement la même largeur,
+ * sinon le raccord se décale et la boucle sursaute. Écrite deux fois, la
+ * valeur aurait divergé à la première retouche : on ajuste un palier d'un
+ * côté, on oublie l'autre, et le défaut ne se voit qu'au moment du raccord.
+ *
+ * ─── POURQUOI ELLES ONT RÉTRÉCI ─────────────────────────────────────────
+ *
+ * 80 / 46 / 38 / 31 % devenaient 62 / 36 / 28 / 23 %. Sur grand écran on
+ * voit maintenant plus de quatre biens au lieu de trois : un ruban se lit
+ * comme une sélection, et une sélection a besoin qu'on en voie plusieurs
+ * termes à la fois. Sur téléphone, les 62 % laissent voir le bord de la
+ * carte suivante, ce qui dit qu'on peut faire glisser — l'ancienne valeur
+ * remplissait presque tout l'écran et le ruban passait pour une seule carte.
+ *
+ * La même largeur sert aux deux carrousels de l'accueil, « à vendre » et
+ * « en location », qui sont deux montages du même composant : les deux
+ * rangées restent donc alignées l'une sous l'autre.
+ */
+const LARGEUR_CARTE = 'w-[62%] shrink-0 sm:w-[36%] lg:w-[28%] xl:w-[23%]'
+
+
 export function CarrouselBiens({
   intitule,
   titre,
@@ -301,7 +328,7 @@ export function CarrouselBiens({
                 d'accessibilité et du parcours clavier, sinon chaque bien serait
                 annoncé et atteignable deux fois. */}
             {biens.map((bien) => (
-              <li key={bien.reference} className="w-[80%] shrink-0 sm:w-[46%] lg:w-[38%] xl:w-[31%]">
+              <li key={bien.reference} className={LARGEUR_CARTE}>
                 <PropertyCard property={bien} simplifie />
               </li>
             ))}
@@ -310,7 +337,7 @@ export function CarrouselBiens({
                   <li
                     key={`double-${bien.reference}`}
                     aria-hidden="true"
-                    className="w-[80%] shrink-0 sm:w-[46%] lg:w-[38%] xl:w-[31%] [&_a]:pointer-events-none"
+                    className={`${LARGEUR_CARTE} [&_a]:pointer-events-none`}
                   >
                     <PropertyCard property={bien} simplifie />
                   </li>

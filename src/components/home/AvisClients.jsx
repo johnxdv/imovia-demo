@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { Quote, Star } from 'lucide-react'
-import { avis } from '../../data/avis'
+import { avis as avisAgence } from '../../data/avis'
 import { useLangue } from '../../lib/langue'
 import { agency } from '../../data/agency'
+import { useAvisGoogle } from '../../lib/useAvisGoogle'
 import { Eventail } from './Eventail'
 
 /**
@@ -38,16 +39,34 @@ import { Eventail } from './Eventail'
  * se déroule de gauche à droite quand on arrive dessus. Voir `Filet`
  * ci-dessous.
  *
- * ─── AUCUN AVIS N'A ÉTÉ INVENTÉ ─────────────────────────────────────────
+ * ─── D'OÙ VIENNENT LES AVIS, ET DANS QUEL ORDRE ─────────────────────────
  *
- * `src/data/avis.js` est vide et le restera tant que les vrais avis Google
- * n'y auront pas été recopiés. Un avis client est une parole rapportée :
+ * 1. L'API Google Places, à l'exécution. C'est la source officielle, celle
+ *    qui porte l'attribution exigée et qui reste à jour toute seule.
+ * 2. À défaut, `src/data/avis.js`, si l'agence y a recopié des avis avec
+ *    l'accord de leurs auteurs. Le fichier est vide à ce jour.
+ * 3. À défaut encore, une carte qui mène à la fiche Google.
+ *
+ * AUCUN AVIS N'EST ÉCRIT ICI. Un avis client est une parole rapportée :
  * l'écrire à la place de quelqu'un, même « pour l'exemple », c'est publier un
- * faux témoignage sur un site commercial.
+ * faux témoignage sur un site commercial. Et ces textes appartiennent à leurs
+ * auteurs et à Google — on les affiche par la voie prévue pour ça, ou pas du
+ * tout.
  *
- * La note moyenne est CALCULÉE sur les avis présents, donc absente tant qu'il
- * n'y en a aucun. Afficher « 4,9 ★ » sur un fichier vide serait le genre de
- * chiffre que le reste du dépôt s'interdit.
+ * ─── LA NOTE VIENT DE LA FICHE, PAS DES CARTES ──────────────────────────
+ *
+ * Google ne rend que cinq avis au plus. Moyenner ces cinq-là donnerait un
+ * chiffre qui n'est celui de personne : ni la note de la fiche, ni celle des
+ * avis affichés une fois qu'on en a fait défiler trois. La note et le total
+ * sont donc ceux que Google publie, repris tels quels — et absents tant que
+ * la fiche n'a pas répondu.
+ *
+ * ─── RIEN NE SAUTE PENDANT LE CHARGEMENT ────────────────────────────────
+ *
+ * L'éventail garde sa hauteur dès le premier rendu, qu'il montre la carte de
+ * repli ou cinq avis. Une section qui grandirait au moment où la réponse
+ * arrive déplacerait tout ce qui est en dessous, sous les yeux de quelqu'un
+ * qui est peut-être en train de lire.
  */
 
 
@@ -123,25 +142,68 @@ function moyenne(liste) {
   return Math.round((notes.reduce((s, n) => s + n, 0) / notes.length) * 10) / 10
 }
 
-export function AvisClients() {
-  const { t } = useLangue()
-  const note = moyenne(avis)
+/** Une carte d'avis — même dessin, quelle que soit la source. */
+function CarteAvis({ a, mention }) {
+  return (
+    <span className="flex h-full w-full flex-col gap-3 p-5 text-left">
+      <span className="flex items-center justify-between gap-2">
+        <Etoiles note={a.note} />
+        <Quote className="h-4 w-4 text-[#C9A66B]" strokeWidth={1.5} aria-hidden="true" />
+      </span>
 
-  const cartes = avis.length
-    ? avis.map((a, i) => ({
-        cle: i,
-        contenu: (
-          <span className="flex h-full w-full flex-col justify-between p-4 text-left">
-            <Quote className="h-4 w-4 text-[#C9A66B]" strokeWidth={1.5} aria-hidden="true" />
-            <span className="font-display text-[0.95rem] leading-[1.35] tracking-[-0.01em] text-[#F9F2E9]">
-              {a.texte}
-            </span>
-            <span className="flex items-center justify-between gap-2">
-              <span className="text-[0.76rem] text-[#F9F2E9]/70">{a.auteur}</span>
-              <Etoiles note={a.note} />
-            </span>
-          </span>
-        ),
+      {/* `line-clamp` COUPE À L'AFFICHAGE, PAS DANS LA DONNÉE. Le texte entier
+          reste dans la page — un lecteur d'écran le lit en entier, et la carte
+          mène à l'avis complet. Couper la chaîne en JavaScript aurait tronqué
+          la parole de quelqu'un pour de bon. */}
+      <span className="line-clamp-8 flex-1 font-display text-[0.95rem] leading-[1.4] tracking-[-0.01em] text-[#F9F2E9]">
+        {a.texte}
+      </span>
+
+      <span className="block">
+        <span className="block text-[0.78rem] text-[#F9F2E9]/80">{a.auteur}</span>
+        <span className="mt-0.5 block font-mono text-[0.62rem] uppercase tracking-[0.08em] text-[#F9F2E9]/50">
+          {[a.quand, mention].filter(Boolean).join(' · ')}
+        </span>
+      </span>
+    </span>
+  )
+}
+
+/** Une date ISO écrite en toutes lettres, ou rien si elle manque. */
+function dateLongue(iso, langue) {
+  if (!iso) return ''
+  const d = new Date(`${iso}T12:00:00Z`)
+  if (Number.isNaN(d.getTime())) return ''
+  return new Intl.DateTimeFormat(langue === 'de' ? 'de-DE' : 'fr-FR', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(d)
+}
+
+export function AvisClients() {
+  const { t, langue } = useLangue()
+  const google = useAvisGoogle()
+
+  // L'API d'abord, le fichier de l'agence ensuite. `moyenne` ne sert plus
+  // qu'à ce second cas : la note de Google vient de Google.
+  const depuisGoogle = google.avis.length > 0
+  // Les avis du fichier portent une date ISO là où Google rend une tournure
+  // relative (« il y a trois mois »). Une seule carte, deux sources : la
+  // conversion se fait ici, pas dans le gabarit.
+  const liste = depuisGoogle
+    ? google.avis
+    : avisAgence.map((a) => ({ ...a, quand: dateLongue(a.date, langue) }))
+  const note = depuisGoogle ? google.note : moyenne(avisAgence)
+  const total = depuisGoogle ? google.total : avisAgence.length || null
+  const lienFiche = google.lien || agency.googleAvis
+
+  const cartes = liste.length
+    ? liste.map((a, i) => ({
+        cle: a.lien ?? i,
+        href: a.lien ?? lienFiche,
+        externe: true,
+        contenu: <CarteAvis a={a} mention={depuisGoogle ? t('accueil.avisMention') : null} />,
       }))
     : /*
        * TROIS CADRES « À REMPLIR » ÉTAIENT EN LIGNE, VISIBLES PAR LES CLIENTS.
@@ -160,7 +222,8 @@ export function AvisClients() {
       [
         {
           cle: 'fiche',
-          href: agency.googleAvis,
+          href: lienFiche,
+          externe: true,
           contenu: (
             <>
               <Quote className="h-5 w-5 text-[#C9A66B]" strokeWidth={1.4} aria-hidden="true" />
@@ -173,7 +236,7 @@ export function AvisClients() {
       ]
 
   return (
-    <div className="mt-14 sm:mt-16">
+    <div ref={google.ancre} className="mt-14 sm:mt-16">
       <Filet />
 
       <div className="mt-12 flex flex-wrap items-end justify-between gap-5">
@@ -182,7 +245,7 @@ export function AvisClients() {
           <em className="font-normal italic">{t('accueil.avisTitreEm')}</em>
         </h3>
 
-        {note !== null ? (
+        {note !== null && total ? (
           <p className="flex items-center gap-3">
             <span className="font-display text-[2rem] leading-none tracking-[-0.04em]">
               {note.toLocaleString('fr-FR', { minimumFractionDigits: 1 })}
@@ -190,35 +253,38 @@ export function AvisClients() {
             <span>
               <Etoiles note={note} />
               <span className="mt-1 block font-mono text-[0.62rem] uppercase tracking-[0.08em] text-[#F9F2E9]/55">
-                {avis.length} {t('accueil.avisSur')}
+                {total} {t('accueil.avisSur')}
               </span>
             </span>
           </p>
         ) : null}
       </div>
 
+      {/* LE FORMAT A CHANGÉ : « petit » en 4/3, c'étaient des cartes de 150 px
+          de large. On y tenait une citation de huit mots, pas un avis. Le
+          grand 3/4 est le même cadre que les publications juste au-dessus —
+          une seule géométrie pour les deux éventails du bloc. */}
       <div className="mt-8">
         <Eventail
           cartes={cartes}
-          ratio="aspect-[4/3]"
-          taille="petit"
+          ratio="aspect-[3/4]"
           etiquettePrecedent={t('carrousel.precedent')}
           etiquetteSuivant={t('carrousel.suivant')}
         />
       </div>
 
-      {!avis.length ? (
-        <p className="mt-7 text-center">
-          <a
-            href={agency.googleAvis}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-mono text-[0.68rem] uppercase tracking-[0.12em] text-[#C9A66B] underline-offset-4 hover:underline"
-          >
-            {t('accueil.avisGoogle')}
-          </a>
-        </p>
-      ) : null}
+      {/* Le lien vers la fiche reste, avis ou pas : c'est là qu'on en laisse
+          un, et c'est l'attribution de ceux qu'on affiche. */}
+      <p className="mt-7 text-center">
+        <a
+          href={lienFiche}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-mono text-[0.68rem] uppercase tracking-[0.12em] text-[#C9A66B] underline-offset-4 hover:underline"
+        >
+          {t('accueil.avisGoogle')}
+        </a>
+      </p>
     </div>
   )
 }

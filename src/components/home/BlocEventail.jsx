@@ -1,4 +1,5 @@
 import { enMots, useRevele } from '../../lib/useRevele'
+import { OrbesDorees } from '../ui/OrbesDorees'
 import { Eventail } from './Eventail'
 
 /**
@@ -67,11 +68,18 @@ export function BlocEventail({
         data-entete="sombre"
         className={[
           encastre
-            ? `${fond} mx-auto w-full max-w-large overflow-hidden rounded-[10px] px-5 py-16 text-[#F9F2E9] sm:px-8 sm:py-20`
+            ? `${fond} relative isolate mx-auto w-full max-w-large overflow-hidden rounded-[10px] px-5 py-16 text-[#F9F2E9] sm:px-8 sm:py-20`
             : 'container-large',
           revele ? 'revele' : '',
         ].join(' ')}
       >
+        {/* Les orbes ne sont posées que dans la forme ENCASTRÉE : c'est celle
+            de l'accueil, et la seule à porter l'aplat bleu sur une carte. La
+            forme pleine largeur sert ailleurs, sur des fonds qui n'ont pas
+            été pensés pour. `relative isolate` vient d'être ajouté juste
+            au-dessus pour leur donner un cadre sans toucher à la pile
+            existante. */}
+        {encastre ? <OrbesDorees /> : null}
         {revele ? (
           /* Pas de `revele-bloc` ici : le bandeau d'horaires fait entrer ses
              cellules une à une, et une montée d'ensemble par-dessus se serait
