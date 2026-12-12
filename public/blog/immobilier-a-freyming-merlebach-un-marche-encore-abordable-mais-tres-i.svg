@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="Prix au m² des maisons : Freyming-Merlebach et communes voisines (relevé 2026-09)">
+  <rect width="1200" height="630" fill="#10141C" />
+  <text x="70" y="66" fill="#EDEAE3" font-family="Georgia, serif" font-size="32">Prix au m² des maisons : Freyming-Merlebach et communes</text>
+  <text x="70" y="106" fill="#EDEAE3" font-family="Georgia, serif" font-size="32">voisines (relevé 2026-09)</text>
+  <text x="70" y="140" fill="#B08D57" font-family="ui-monospace, SFMono-Regular, monospace" font-size="19" letter-spacing="2.5">€/M²</text>
+  <line x1="70" y1="423" x2="1130" y2="423" stroke="#B08D57" stroke-width="1" />
+  <rect x="93.6" y="219.8" width="70.7" height="203.2" fill="#B08D57" />
+  <text x="128.9" y="252.8" fill="#10141C" font-family="ui-monospace, SFMono-Regular, monospace" font-size="21" font-weight="500" text-anchor="middle">1274</text>
+  <text x="128.9" y="449.0" fill="#EDEAE3" fill-opacity="0.7" font-family="ui-monospace, SFMono-Regular, monospace" font-size="16" text-anchor="end" transform="rotate(-45 128.9 449.0)">Freyming-Merlebach</text>
+  <rect x="211.3" y="209.4" width="70.7" height="213.6" fill="#B08D57" />
+  <text x="246.7" y="242.4" fill="#10141C" font-family="ui-monospace, SFMono-Regular, monospace" font-size="21" font-weight="500" text-anchor="middle">1339</text>
+  <text x="246.7" y="449.0" fill="#EDEAE3" fill-opacity="0.7" font-family="ui-monospace, SFMono-Regular, monospace" font-size="16" text-anchor="end" transform="rotate(-45 246.7 449.0)">Carling</text>
+  <rect x="329.1" y="209.3" width="70.7" height="213.7" fill="#B08D57" />
+  <text x="364.4" y="242.3" fill="#10141C" font-family="ui-monospace, SFMono-Regular, monospace" font-size="21" font-weight="500" text-anchor="middle">1340</text>
+  <text x="364.4" y="449.0" fill="#EDEAE3" fill-opacity="0.7" font-family="ui-monospace, SFMono-Regular, monospace" font-size="16" text-anchor="end" transform="rotate(-45 364.4 449.0)">Morsbach</text>
+  <rect x="446.9" y="203.8" width="70.7" height="219.2" fill="#B08D57" />
+  <text x="482.2" y="236.8" fill="#10141C" font-family="ui-monospace, SFMono-Regular, monospace" font-size="21" font-weight="500" text-anchor="middle">1374</text>
+  <text x="482.2" y="449.0" fill="#EDEAE3" fill-opacity="0.7" font-family="ui-monospace, SFMono-Regular, monospace" font-size="16" text-anchor="end" transform="rotate(-45 482.2 449.0)">L'Hôpital</text>
+  <rect x="564.7" y="199.5" width="70.7" height="223.5" fill="#B08D57" />
+  <text x="600.0" y="232.5" fill="#10141C" font-family="ui-monospace, SFMono-Regular, monospace" font-size="21" font-weight="500" text-anchor="middle">1401</text>
+  <text x="600.0" y="449.0" fill="#EDEAE3" fill-opacity="0.7" font-family="ui-monospace, SFMono-Regular, monospace" font-size="16" text-anchor="end" transform="rotate(-45 600.0 449.0)">Béning-lès-Saint-Avold</text>
+  <rect x="682.4" y="197.8" width="70.7" height="225.2" fill="#B08D57" />
+  <text x="717.8" y="230.8" fill="#10141C" font-family="ui-monospace, SFMono-Regular, monospace" font-size="21" font-weight="500" text-anchor="middle">1412</text>
+  <text x="717.8" y="449.0" fill="#EDEAE3" fill-opacity="0.7" font-family="ui-monospace, SFMono-Regular, monospace" font-size="16" text-anchor="end" transform="rotate(-45 717.8 449.0)">Seingbouse</text>
+  <rect x="800.2" y="191.1" width="70.7" height="231.9" fill="#B08D57" />
+  <text x="835.6" y="224.1" fill="#10141C" font-family="ui-monospace, SFMono-Regular, monospace" font-size="21" font-weight="500" text-anchor="middle">1454</text>
+  <text x="835.6" y="449.0" fill="#EDEAE3" fill-opacity="0.7" font-family="ui-monospace, SFMono-Regular, monospace" font-size="16" text-anchor="end" transform="rotate(-45 835.6 449.0)">Cocheren</text>
+  <rect x="918.0" y="190.7" width="70.7" height="232.3" fill="#B08D57" />
+  <text x="953.3" y="223.7" fill="#10141C" font-family="ui-monospace, SFMono-Regular, monospace" font-size="21" font-weight="500" text-anchor="middle">1456</text>
+  <text x="953.3" y="449.0" fill="#EDEAE3" fill-opacity="0.7" font-family="ui-monospace, SFMono-Regular, monospace" font-size="16" text-anchor="end" transform="rotate(-45 953.3 449.0)">Betting</text>
+  <rect x="1035.8" y="174.0" width="70.7" height="249.0" fill="#B08D57" />
+  <text x="1071.1" y="207.0" fill="#10141C" font-family="ui-monospace, SFMono-Regular, monospace" font-size="21" font-weight="500" text-anchor="middle">1561</text>
+  <text x="1071.1" y="449.0" fill="#EDEAE3" fill-opacity="0.7" font-family="ui-monospace, SFMono-Regular, monospace" font-size="16" text-anchor="end" transform="rotate(-45 1071.1 449.0)">Macheren</text>
+  <text x="1130" y="616" fill="#EDEAE3" fill-opacity="0.35" font-family="ui-monospace, SFMono-Regular, monospace" font-size="15" text-anchor="end">échelle à partir de zéro</text>
+</svg>

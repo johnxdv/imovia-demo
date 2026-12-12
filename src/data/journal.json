@@ -1,6 +1,27 @@
 {
   "entrees": [
     {
+      "date": "2026-12-12",
+      "slug": "immobilier-a-freyming-merlebach-un-marche-encore-abordable-mais-tres-i",
+      "titre": "Immobilier à Freyming-Merlebach : un marché encore abordable, mais très inégal",
+      "sujet": "Immobilier à Freyming-Merlebach : un marché encore abordable, mais très inégal",
+      "commune": "Freyming-Merlebach",
+      "codeInsee": "57240",
+      "motCle": "prix immobilier Freyming-Merlebach",
+      "angle": "Analyse du marché de la troisième ville du bassin : des prix parmi les plus bas du secteur, expliqués par le poids du bâti minier et comparés aux communes voisines de Cocheren, Béning et Hombourg-Haut.",
+      "genre": "analyse de marché",
+      "seoCheck": {
+        "ok": true,
+        "manquants": [],
+        "occurrences": {
+          "agence": 2,
+          "vente": 1,
+          "estimation": 1
+        },
+        "corrections": 0
+      }
+    },
+    {
       "date": "2026-12-06",
       "slug": "acheter-a-saint-avold-quel-secteur-choisir-selon-votre-budget-et-vos-t",
       "titre": "Acheter à Saint-Avold : quel secteur choisir selon votre budget et vos trajets",
