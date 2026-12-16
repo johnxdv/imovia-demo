@@ -1,6 +1,27 @@
 {
   "entrees": [
     {
+      "date": "2026-12-16",
+      "slug": "louer-un-appartement-a-sarreguemines-ce-que-cherchent-vraiment-les-loc",
+      "titre": "Louer un appartement à Sarreguemines : ce que cherchent vraiment les locataires",
+      "sujet": "Louer un appartement à Sarreguemines : ce que cherchent vraiment les locataires",
+      "commune": "Sarreguemines",
+      "codeInsee": "57631",
+      "motCle": "louer appartement Sarreguemines",
+      "angle": "Le marché locatif vu du côté du propriétaire bailleur : quels types de logements partent vite, quels publics (étudiants, soignants, jeunes actifs, frontaliers) et quels quartiers se louent le plus facilement.",
+      "genre": "conseil aux propriétaires bailleurs",
+      "seoCheck": {
+        "ok": true,
+        "manquants": [],
+        "occurrences": {
+          "agence": 2,
+          "vente": 0,
+          "estimation": 1
+        },
+        "corrections": 0
+      }
+    },
+    {
       "date": "2026-12-12",
       "slug": "immobilier-a-freyming-merlebach-un-marche-encore-abordable-mais-tres-i",
       "titre": "Immobilier à Freyming-Merlebach : un marché encore abordable, mais très inégal",
