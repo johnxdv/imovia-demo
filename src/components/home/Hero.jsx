@@ -6,26 +6,66 @@ import { useLangue } from '../../lib/langue'
 import { RechercheHero } from './RechercheHero'
 
 /**
- * LA VIDÉO D'ACCUEIL — un seul fichier, à remplacer tel quel.
+ * LES DEUX PLANS D'ACCUEIL — un par forme d'écran, à remplacer tels quels.
  *
- * C'est le plan qui porte toute la page : un survol en drone, 7,6 secondes,
- * en boucle et sans son. Déposer un autre fichier à la même adresse suffit à
- * changer l'accueil du site.
+ * C'est le plan qui porte toute la page : un survol en drone, en boucle et
+ * sans son. Il en existe deux versions, et ce ne sont pas deux encodages du
+ * même film. Ce sont deux films, cadrés chacun pour la forme de l'écran qui
+ * le reçoit.
+ *
+ *   • `accueil-drone.mp4` — 1280 × 720, 7,65 s, 6,4 Mo. Le parc en paysage,
+ *     pour l'ordinateur et la tablette. Il ne change pas.
+ *   • `accueil-drone-telephone.mp4` — 720 × 1280, 7,00 s, 168 images à
+ *     24 im/s, 2,9 Mo. Tourné en portrait : la caméra recule au-dessus de la
+ *     roseraie, passe la piscine et découvre la demeure. Pour le téléphone.
+ *
+ * ─── POURQUOI DEUX CADRES, ET NON DEUX TAILLES ──────────────────────────
+ *
+ * Le téléphone recevait le même plan paysage, réencodé en 960 × 540.
+ * `object-cover` en faisait ce qu'il pouvait : sur un écran deux fois plus
+ * haut que large, il gardait une colonne centrale et jetait le reste. On
+ * servait quatre mégaoctets pour n'en montrer qu'un tiers, et ce tiers était
+ * le milieu d'un cadre composé pour être vu en entier.
+ *
+ * Un plan tourné en portrait n'a pas ce défaut : il remplit l'écran du
+ * téléphone sans rien perdre, et il pèse 2,9 Mo au lieu de 4,1.
  *
  * ─── CE QU'IL A FALLU EN FAIRE ──────────────────────────────────────────
  *
- * La source était en HEVC avec une piste audio, 1080p, 9,7 Mo. Le HEVC est
- * lu par Safari mais PAS par Chrome ni Firefox sur la plupart des systèmes :
- * servi tel quel, l'accueil aurait été noir pour la majorité des visiteurs.
- * Elle est donc transcodée en H.264, qui se lit partout.
+ * Le plan paysage était en HEVC, que Safari lit mais que Chrome et Firefox
+ * ignorent sur la plupart des systèmes : il est en H.264, qui se lit partout.
+ * Le plan portrait l'était déjà, mais à 12,9 Mbit/s et avec une piste audio,
+ * soit 11,3 Mo pour sept secondes. Réencodé à CRF 24, sans le son et sans ses
+ * métadonnées, il tombe à 2,9 Mo sans que la roseraie ni le gravier des
+ * allées y perdent leur grain.
+ *
+ * La source n'est pas versionnée. Pour refaire le plan portrait à partir
+ * d'un nouveau rush, et son affiche, deux commandes et rien d'autre :
+ *
+ *   ffmpeg -i rush.mp4 -an -map_metadata -1 -c:v libx264 -profile:v high \
+ *     -level 4.0 -pix_fmt yuv420p -crf 24 -preset slow -movflags +faststart \
+ *     public/videos/accueil-drone-telephone.mp4
+ *   ffmpeg -i rush.mp4 -frames:v 1 -q:v 4 \
+ *     public/videos/accueil-drone-telephone-poster.jpg
+ *
+ * `-an` jette le son, que personne n'entendra jamais : la balise est `muted`,
+ * et sans ça un navigateur refuse la lecture automatique. `+faststart`
+ * remonte l'index en tête de fichier, faute de quoi la lecture n'ouvre
+ * qu'une fois les 2,9 Mo arrivés. Si le rush change de cadrage, refaire la
+ * mesure de lisibilité du voile du haut, plus bas dans ce fichier : elle a
+ * été relevée sur CE plan.
  *
  * ─── L'AFFICHE N'EST PAS UN DÉTAIL ──────────────────────────────────────
  *
- * `poster` est la PREMIÈRE IMAGE de cette vidéo, extraite d'elle. Elle
- * s'affiche instantanément pendant que les six méga-octets arrivent, et elle
- * se raccorde donc au plan sans rupture — une autre photographie aurait fait
- * un saut au démarrage. C'est aussi elle que voit quelqu'un dont le
- * navigateur refuse la lecture automatique, ou qui a coupé les vidéos.
+ * `poster` est la PREMIÈRE IMAGE du plan servi, extraite de lui. Elle
+ * s'affiche instantanément pendant que les méga-octets arrivent, et elle se
+ * raccorde donc au plan sans rupture — une autre photographie aurait fait un
+ * saut au démarrage. C'est aussi elle que voit quelqu'un dont le navigateur
+ * refuse la lecture automatique, ou qui a coupé les vidéos.
+ *
+ * Chaque plan a donc la sienne. Servir l'affiche paysage devant le film
+ * portrait aurait recréé exactement le saut qu'elle existe pour éviter, et en
+ * pire : pas un changement de lumière, un changement de cadre.
  *
  * ─── L'ARRIVÉE N'ATTEND PAS LA VIDÉO ────────────────────────────────────
  *
@@ -36,29 +76,50 @@ import { RechercheHero } from './RechercheHero'
  * est prête — sans que personne n'ait attendu.
  */
 const VIDEO = '/videos/accueil-drone.mp4'
-const VIDEO_LEGERE = '/videos/accueil-drone-540.mp4'
 const AFFICHE = '/videos/accueil-drone-poster.jpg'
+const VIDEO_TELEPHONE = '/videos/accueil-drone-telephone.mp4'
+const AFFICHE_TELEPHONE = '/videos/accueil-drone-telephone-poster.jpg'
 
 /**
- * DEUX ENCODAGES, ET LE CHOIX SE FAIT AU MONTAGE.
+ * Le seuil du plan portrait, et c'est celui de `md` dans Tailwind.
  *
- * 6,4 Mo en 720p, 4,1 Mo en 540p. Sur un téléphone en données cellulaires,
- * deux mégaoctets de différence pour une image qui sera de toute façon
- * réduite à la largeur d'une paume, c'est le genre d'arbitrage qui ne se
- * discute pas.
+ * Ce n'est pas une commodité : le voile du haut change de densité au même
+ * endroit, plus bas dans ce fichier, parce qu'il a été mesuré sur ce
+ * plan-là. Deux nombres écrits séparément finiraient par diverger, et le
+ * jour où ils divergeraient, un écran recevrait le film portrait avec le
+ * voile prévu pour le paysage.
+ */
+const SEUIL_TELEPHONE = 768
+
+/**
+ * QUEL PLAN, ET QUAND LE CHOIX SE REFAIT.
  *
- * Le choix est fait UNE FOIS, au montage, et non à chaque redimensionnement :
- * changer la source d'une vidéo en cours de lecture la fait repartir de zéro,
- * et personne ne veut voir le plan redémarrer parce qu'il a tourné son
- * téléphone.
+ * Le choix se faisait UNE FOIS, au montage, et c'était le bon arbitrage tant
+ * que les deux fichiers montraient le même cadre : changer la source d'une
+ * vidéo en cours de lecture la fait repartir de zéro, et personne ne veut
+ * voir le plan redémarrer parce qu'il a tourné son téléphone.
+ *
+ * Les deux plans n'ont plus la même forme, et l'arbitrage s'inverse. Un
+ * téléphone couché garde 390 px de haut pour 844 de large : le film portrait
+ * y serait rogné au quart de sa hauteur, une bande de verdure étirée d'un
+ * bord à l'autre. Un redémarrage dure le temps d'un chargement ; un mauvais
+ * cadre dure tant que l'écran reste tourné.
+ *
+ * On réévalue donc, mais SEULEMENT au franchissement du seuil. C'est ce que
+ * fait `matchMedia` et que ne ferait pas un écouteur de redimensionnement :
+ * il ne se déclenche pas quand on passe de 400 à 420 px, uniquement quand on
+ * change de côté. Une rotation vaut un franchissement ; un clavier qui
+ * s'ouvre, non.
  *
  * `<source media>` aurait été plus déclaratif, mais les navigateurs ne
  * réévaluent pas ces conditions de façon fiable — c'est une mécanique prévue
  * pour les images, pas pour les vidéos.
  */
-function sourceAdaptee() {
-  if (typeof window === 'undefined') return VIDEO
-  return window.innerWidth < 768 ? VIDEO_LEGERE : VIDEO
+function planAdapte() {
+  if (typeof window === 'undefined') return { src: VIDEO, affiche: AFFICHE }
+  return window.innerWidth < SEUIL_TELEPHONE
+    ? { src: VIDEO_TELEPHONE, affiche: AFFICHE_TELEPHONE }
+    : { src: VIDEO, affiche: AFFICHE }
 }
 
 /**
@@ -105,10 +166,43 @@ const lisse = (x) => {
 export function Hero() {
   const reduce = useReducedMotion()
   const { t } = useLangue()
-  const [source] = useState(sourceAdaptee)
+  const [plan, setPlan] = useState(planAdapte)
   const videoRef = useRef(null)
   const sectionRef = useRef(null)
   const fonduRef = useRef(null)
+
+  /*
+     ════════════════════════════════════════════════════════════════════
+     LA ROTATION CHANGE DE PLAN.
+
+     Une seule requête, sur le seuil, et rien d'autre. Elle ne se déclenche
+     pas sur un redimensionnement ordinaire : uniquement quand l'écran
+     passe d'un côté à l'autre des 768 px, c'est-à-dire quand le cadre
+     servi cesse d'être le bon.
+
+     `applique()` est rappelé une fois au montage : entre l'état initial,
+     calculé au premier rendu, et l'installation de l'écouteur, une
+     rotation a le temps de passer. Elle est rare, mais elle laisserait
+     alors un film portrait sur un écran couché jusqu'au franchissement
+     suivant.
+     ════════════════════════════════════════════════════════════════════
+  */
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined
+    const requete = window.matchMedia(`(max-width: ${SEUIL_TELEPHONE - 0.02}px)`)
+    // On garde l'objet précédent quand le fichier ne change pas : un nouvel
+    // objet à chaque appel rendrait la section pour rien, et le jour où l'un
+    // de ces attributs serait réécrit à l'identique, la vidéo repartirait de
+    // zéro sans que personne ait rien demandé.
+    const applique = () =>
+      setPlan((actuel) => {
+        const suivant = planAdapte()
+        return suivant.src === actuel.src ? actuel : suivant
+      })
+    applique()
+    requete.addEventListener('change', applique)
+    return () => requete.removeEventListener('change', applique)
+  }, [])
 
   /*
      ════════════════════════════════════════════════════════════════════
@@ -298,8 +392,8 @@ export function Hero() {
           le plus grand élément de l'écran, donc celui qui décide du temps
           d'affichage perçu. */}
       <video
-        src={source}
-        poster={AFFICHE}
+        src={plan.src}
+        poster={plan.affiche}
         autoPlay
         muted
         loop
@@ -350,9 +444,27 @@ export function Hero() {
           n'assombrissait — façade claire, ciel. Le voile descend donc jusqu'à
           46 % de la hauteur, en s'effaçant progressivement : dense sous la
           barre, presque nul à mi-écran. L'image garde son milieu. */}
+      {/* IL DESCEND PLUS BAS ET PÈSE PLUS LOURD SUR TÉLÉPHONE, PARCE QUE LE
+          PLAN N'Y EST PLUS LE MÊME.
+
+          Le film portrait est un parc en plein soleil : pierre blonde, ciel
+          pâle, gravier clair. Là où le plan paysage laissait l'accroche à
+          4,07 : 1 — déjà court —, celui-ci la descend à 2,93 : 1. Mesuré sur
+          les 168 images, en recomposant les deux voiles au-dessus de chacune
+          et en lisant le 95e centile de luminance sous la boîte du texte,
+          dans une fenêtre de 390 × 844.
+
+          Le voile passe donc à 58 svh et son point médian à 50 % de noir, ce
+          qui remonte l'accroche à 5,40 : 1 et la barre de navigation de
+          4,74 à 6,32. Le bouton, les onglets et le champ n'avaient pas
+          besoin d'aide : ils vivent sous le voile du bas, qui les tient déjà
+          entre 9,7 et 14,8 : 1.
+
+          Au-delà du seuil, les valeurs d'origine reprennent à l'identique :
+          c'est le plan paysage qui s'affiche, et il n'a rien demandé. */}
       <div
         aria-hidden="true"
-        className="intro-voile pointer-events-none absolute inset-x-0 top-0 -z-10 h-[46svh] bg-gradient-to-b from-black/70 via-black/30 to-transparent"
+        className="intro-voile pointer-events-none absolute inset-x-0 top-0 -z-10 h-[58svh] bg-gradient-to-b from-black/70 via-black/50 to-transparent md:h-[46svh] md:via-black/30"
       />
       {/* Le voile du bas est dense, et c'est mesuré : la photographie est
           claire dans sa moitié basse — façade blanche, ciel, eau — et l'accroche
